@@ -1523,6 +1523,19 @@ details, step 0's public-wording rule) goes into it.
    with its plan task ID ("Operational tasks" above). An operational task's
    entry gives its preconditions, procedure and acceptance (and, for a
    deployment, its human-run steps), so `file-tasks` can file it runnable.
+
+   The plan also carries a **`## Reset points`** section, in every plan. It
+   names each planned human stop at which a long `epic-implement` run is
+   expected to reset: for each, the plan tasks it follows and what the human
+   does there. The typical stop is a release that a deployment task, or a
+   later task, needs as a human-gated precondition (the `vrg-release`
+   commands the human runs), or a human-run deployment step. A reset point is
+   a stop the run makes anyway, never a phase boundary with no human action. A
+   plan with no such stop says so in one line. The section is not called
+   Checkpoints, because `epic-create` uses that word for its own stages
+   (`vrg-checkpoint` and its checkpoint pauses). Its layout and position in
+   the plan are the writer's call within that.
+
    Commit it as an ordinary commit.
 
    The delivery table has a **Group** column: the group ID (`G1`, `G2`, …)
@@ -1564,7 +1577,10 @@ details, step 0's public-wording rule) goes into it.
    While walking the human through each plan pushback round, hold the plan to
    "Task sizing" above, and raise any task it marks too big. Hold it also to
    the group rules of step 6, the design-question rule included, and raise any
-   group that breaks one.
+   group that breaks one. In each plan pushback round **and each alignment
+   round**, check that the plan has the `## Reset points` section, that each
+   named reset point sits at a real human stop in the delivery table, and
+   raise any planned release or human-run step the section leaves out.
 8. **`file-tasks`: file the tasks** from the plan, each in the repo where its PR
    lands and linked under the epic: born linked via `vrg-issue-create --epic
    <org>/.github#N --repo <owner>/<repo> …`, or linked after the fact with
