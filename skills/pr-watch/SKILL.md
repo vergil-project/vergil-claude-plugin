@@ -535,8 +535,11 @@ merged once it lands.
 A merged PR is finished: the branch is done for good, and any further
 change is a new follow-up issue, proposed to the human first. Read the
 review comments once more, as
-[Review comments](#review-comments--found-and-handled-here) says, and
-propose a follow-up for each one still unaddressed. `issue-implement`
+[Review comments](#review-comments--found-and-handled-here) says, with
+`vrg-issue-read '<owner>/<repo>#<N>' --pr` (it covers reviews, inline review
+comments and issue-style comments), never a raw `vrg-gh pr view --json
+reviews,comments` read, which the hook guard blocks. Propose a follow-up for
+each one still unaddressed. `issue-implement`
 comes here straight after a submit that merged, for these comments. If no
 finalize run has counted the merge (it merged during a `vrg-pr-await`
 wait), run
