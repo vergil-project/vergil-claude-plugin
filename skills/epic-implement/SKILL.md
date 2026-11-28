@@ -108,7 +108,12 @@ Do **not** rely on any single tool as a state engine. Reconstruct position by:
    stderr with the container and the rule), a blocker list that cannot
    be read in full, or an open child whose body is not trusted: whichever
    it is, show the error and stop (step 5), never building a frontier
-   from a partial task list or without the blockers.
+   from a partial task list or without the blockers. The same JSON
+   (`vrg-epic-audit --epic <epic-ref>` prints only JSON) also carries
+   `groups`, the epic's release groups, each with `group`, `rev`, `members`,
+   `runnable` and `blocked_by`, which step 3 batches from. A JSON without a readable
+   `groups`, or an exit 1 naming a broken group, is a group the audit cannot
+   read: show the error and stop (step 5), never dispatching around it.
 3. Reconciling the two: the **runnable frontier** is every task the plan says is
    ready whose dependencies (per the plan) are closed, which is itself open,
    and whose `blocked` is false. A child with `blocked: true` stays off the
@@ -120,6 +125,9 @@ Do **not** rely on any single tool as a state engine. Reconstruct position by:
 (no `--epic`) may be consulted as a **consistency check** (linking, drift), but
 neither is the source of position: the plan is. Where the plan's ordering is informal (no
 `Blocked-by` links), infer it from the plan text plus issue state.
+
+**One driver per epic.** One `epic-implement` session drives an epic at a
+time, in one place. Running a second session on the same epic is unsupported.
 
 **Plans evolve append-only once execution starts.** The plan is frozen when its
 first task ships. From then on, do not rewrite its task list: record each change
@@ -211,7 +219,8 @@ guidelines in `issue-implement`'s
 [What to batch](../issue-implement/SKILL.md#what-to-batch); the tooling
 enforces the hard rules there itself. Batch only tasks on the runnable
 frontier, which are independent of each other by construction, in the plan's
-order. In the `adhoc` mode there is no plan to make them independent: the
+order; a group's members are the exception, batched by the group rules below.
+In the `adhoc` mode there is no plan to make them independent: the
 confirmed [strategy](#step-3-propose-a-strategy) supplies that independence and
 the order instead, and only the tasks it batches are batched. Substantial tasks keep one run and one PR each. Name each batch, with
 its issues in order, in the plan of work you show the human after rebuilding
@@ -221,6 +230,20 @@ sub-agent with the **batch form** of the
 naming every issue in order; the run starts the batch and works it as
 `issue-implement`'s
 [Batch mode](../issue-implement/SKILL.md#batch-mode--a-list-of-issues) says.
+
+**Release groups.** A group is a set of members that ships in one batch.
+Read the groups from the `groups` key of the step 2 audit JSON. A group with
+`runnable: true` is dispatched as one batch of its `members`, in build order
+(the order `members` lists them): the plan of work and the batch-form prompt
+name its issues in that order. For a group's members, the group's own
+`runnable` and `blocked_by` replace the runnable-frontier rule. Members
+blocked only on each other are fine, since commit order satisfies that. A
+group with `runnable: false` is not dispatched: list it in the plan of work
+with its `blocked_by` refs. Other runnable tasks or groups may join a batch on
+your throughput judgment, still under the batch hard rules above. A group of
+one member goes to the single-issue path, not a batch. A member is never
+dispatched alone, as the batch marker rule below extends. A group the audit
+cannot read is a stop for the human, as step 2 says.
 
 **Check the batch marker before every code-task dispatch**, not only when you
 rebuild state in a new session. In the task repo's main clone, as the
@@ -445,7 +468,8 @@ ready set is complete, **independently of other repos** whose tasks are
 still in flight. This is always safe: concurrently-runnable tasks are
 non-interdependent by construction (an unmerged dependency keeps its
 dependent off the runnable frontier), and interdependent tasks are never in
-the same batch. In the `adhoc` mode the confirmed
+the same batch, except the members of one release group, which ship together
+as one batch and one PR. In the `adhoc` mode the confirmed
 [strategy](#step-3-propose-a-strategy) supplies this instead: it runs at
 the same time only tasks it judged not to overlap, and a task it put after
 an overlapping one waits until that one has merged.
