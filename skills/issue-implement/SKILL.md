@@ -268,7 +268,12 @@ drafts it at the gate.
    sort, and resume at
    [Submit and watch to the merge](#submit-and-watch-to-the-merge),
    running `pr-watch` on the PR, with the writer as that section says,
-   if one is already open for the branch.
+   if one is already open for the branch. Otherwise, if the task's own
+   worktree exists (`vrg-git worktree list` shows
+   `.worktrees/issue-<N>-<slug>` on `feature/<N>-<slug>`), the run stopped
+   during implementation, the stale-definition stop included: skip step 7,
+   `cd` into it, run the [Resume](#resume) sort, and continue at
+   [Implement](#implement) on its work there.
 7. **Create the worktree for this issue** from the repo root and work inside it
    (pick a 2–4 token kebab slug):
 
@@ -357,6 +362,11 @@ Dispatch the writer with the Agent tool:
   - the instruction to end with its result block, exactly as its
     definition gives it.
 
+Before every writer dispatch, the driver records the worktree's `HEAD`
+(`vrg-git -C <worktree> rev-parse HEAD`). The [escalation](#escalation)
+undoes the writer's commits back to it and keeps its changes as
+uncommitted work.
+
 ### Check the writer's result
 
 Check the result before anything else reads it, merge review included:
@@ -365,7 +375,10 @@ Check the result before anything else reads it, merge review included:
    its first line `Implementer result: green` or
    `Implementer result: stuck`, with its `Commits:`, `Validate runs:`,
    `Tried:` and `Notes:` lines. A `stuck`, or a block that is missing or
-   malformed, is a writer failure.
+   malformed, is a writer failure, except a block missing one of those
+   lines altogether: that is a stale definition, not a bad result, and it
+   is handled by the [escalation](#escalation) below, not retried. A first
+   line that is present but reads as neither form is malformed.
 2. **The tree is clean:** `vrg-git -C <worktree> status --porcelain`
    prints nothing.
 3. **The commits are on the branch:** each commit the block names is in
@@ -404,9 +417,29 @@ says. A fabricated `green` never reaches merge review.
 ### Escalation
 
 A writer failure is a `stuck` result, or a `green` that fails the check.
-On the first, dispatch the writer once more as above, adding
-`model: "sonnet"` (exactly that, and no other model), and pass on the first attempt's `Tried:` line or what
-the check found (and the dirty state, if the tree is not clean). Each
+A result block that lacks one of its expected lines (check 1) is not a
+writer failure and is not retried: the writer's definition is older than
+this skill, most likely because a plugin release landed mid-session (the
+[compatibility rule](../../docs/site/docs/agents/models.md#protocol-lines-between-a-skill-and-its-agent)).
+A retry would load the same stale definition. So the run stops at once,
+as a problem the driver cannot resolve. Nothing in the block is acted on,
+so before it shows the message the driver first undoes that dispatch's
+commits with `vrg-git reset --soft <the HEAD recorded before that dispatch>`,
+in the worktree. The soft reset keeps every change in the tree as
+uncommitted work. Do NOT run `clean`: nothing is lost, including uncommitted
+work from an earlier interrupted run. Without the reset, the writer's
+commits would stay on the branch with no ledger line, and a rerun would
+fail check 5 on them; the soft reset removes them from the branch. A rerun's
+existing [Resume](#resume) sort (step 3: no marker, dirty tree) then hands
+the dirty tree to the writer to finish. Then it shows the human this
+message, with the missing line named:
+
+`The implementer's result block lacks the "<line>" line. The vergil:implementer definition loaded in this session is likely older than the issue-implement skill (a plugin release mid-session). Run /reload-plugins in this session, then run issue-implement again to resume. The writer's commits from this dispatch were undone and its changes kept in the tree as uncommitted work, so the rerun hands them to the writer to finish.`
+
+Any other writer failure gets one retry:
+dispatch the writer once more as above, adding `model: "sonnet"` (exactly
+that, and no other model), and pass on the first attempt's `Tried:` line or
+what the check found (and the dirty state, if the tree is not clean). Each
 writer dispatch has one such budget, shared by both kinds of failure:
 the implementation, each merge-review fix and each CI fix get one each.
 A second failure of either kind on the same dispatch stops the run for
@@ -1330,7 +1363,9 @@ is a collapsed batch: see
 4. Continue at the first issue in the list that is not finished. With a
    `merge-review/` directory, resume its merge review from the state the
    directory holds (the skill works out where it stands); with none, from
-   the start of its review, finishing and validating its work first. A
+   the start of its review, finishing and validating its work first (any
+   uncommitted work a stale-definition stop left in the tree is part of
+   that, and the Resume sort in step 3 hands it to the writer). A
    closed review with its commit not yet folded goes straight to the
    fold. If any later issue already has a commit on the branch, stop and
    ask the human.

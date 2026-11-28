@@ -87,7 +87,11 @@ Notes: <deviations from the issue and why; concerns noticed; or "none">
 ```
 
 The driver checks a `green` result for itself (a clean tree, the commits
-on the branch, its own green validate) before merge review.
+on the branch, its own green validate) before merge review. A block that
+lacks one of its lines stops the run with a `/reload-plugins` hint, since
+the agent definition is then older than the skill, rather than being
+retried. The writer's commits from that dispatch are undone and its changes
+kept in the tree as uncommitted work, so a rerun finishes them.
 `scripts/bin/validate-custom` pins its tool list, so it can never gain
 the Agent tool.
 
@@ -166,6 +170,8 @@ Prose for the human follows the block, and the reply ends with the
 `Diff read: <read> of <total> lines` line. A check step's reply also has a
 `Fix diff read: <read> of <total> lines` line just before it. Lines are
 counted as `wc -l` counts them, so the empty line the Read tool shows after
-the final newline is not counted. The reply carries no verdict: the skill
+the final newline is not counted. A reply with one of these lines missing
+entirely stops the skill with `error` and a `/reload-plugins` hint, since
+this agent's definition is then older than the skill. The reply carries no verdict: the skill
 decides from the findings' kinds. A security finding has no summary in the
 block; its details appear only in the prose, which is never posted.

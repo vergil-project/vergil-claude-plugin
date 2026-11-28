@@ -112,6 +112,38 @@ model, the human-run path included.
 dispatches, so it costs little on any model and is not pinned. The human
 may run it on Sonnet by switching the session's model with `/model`.
 
+## Protocol lines between a skill and its agent
+
+An agent's definition loads once per session, at its start or on
+`/reload-plugins`, while a skill is read when it is invoked. A plugin
+release that lands mid-session therefore pairs the new skill text with
+the old agent definition. So when a release changes a protocol line
+exchanged between a skill and its paired agent, the skill follows this
+rule:
+
+- The skill accepts the previous form of that line for one release, and
+  drops it in the next.
+- The absence of a line is never a previous form that is accepted. A line
+  exists to prove something, such as a coverage read or a result, so a
+  missing expected line is a stop with a diagnosis, never a pass.
+- A missing expected line stops the run with a message that names the
+  likely cause and the fix: the agent definition is older than the skill,
+  so run `/reload-plugins` in the session, then run the skill again.
+
+No version stamp is used, and no loaded agent version is compared with an
+installed one. The rule and the diagnosis are the whole mechanism.
+
+The lines covered today, each in its current form:
+
+- `merge-review`'s `Diff read:` and `Fix diff read:` lines, which close the
+  reply of `vergil:merge-reviewer`.
+- The `Implementer result:` block of `vergil:implementer`: its first line,
+  then `Commits:`, `Validate runs:`, `Tried:` and `Notes:`. `issue-implement`
+  checks it.
+- `vergil:task-runner` has no fixed protocol lines of its own. Its final
+  report takes its form from the dispatch prompt, so there is nothing for a
+  skill to accept.
+
 ## Changing or reverting a pin
 
 Each pin is a one-line change:

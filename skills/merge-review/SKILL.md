@@ -60,7 +60,7 @@ The run ends with exactly one of these, and tells its caller which:
 | `stopped: request <id>` | A ruling request is open on the issue: an ordinary one, or an exemption request. | Ends the run, reporting the request ID and its kind. |
 | `waiting: non-review items` | `issue-implement`'s own items were not all settled at the [non-review gate](#non-review-items-first), so the run stopped on them before merge review posted anything. | Ends the run; see [Non-review items first](#non-review-items-first). |
 | `fatal` | `vrg-ruling` exited 4. | Ends the run. The task never reaches report-ready; see [The resume](#the-resume). |
-| `error` | A command failed; nothing was changed on the issue. | Ends the run with the error shown. A rerun resumes. |
+| `error` | A command failed, or a reviewer's reply lacks an expected protocol line, a stale agent definition ([Review](#review) step 5); nothing was changed on the issue. | Ends the run with the error shown. A rerun resumes. |
 
 The **eligibility line** is the closing comment's first line,
 `Merge review: done: <eligible | not-eligible (<reason>)>; accepted-risk <w>`
@@ -157,7 +157,8 @@ the `--ensure-dir` command prints (below). Every file of the run lives in
 
 Steps are `review`, `check`, then `check-<k>` (`k` from 2 to 9) for each
 further check a ruling grants. Finding IDs are `R<n>`, `C<n>` and
-`C<k>.<n>`. Stop items that are not findings are `M1` (result malformed),
+`C<k>.<n>`. Stop items that are not findings are `M1` (result malformed, for
+any malformed result but a missing protocol line, which is an `error`: [Review](#review) step 5),
 `D1` (a design source not fetched), `D2` (a proxy task's design sources
 cannot be resolved from its primary) and `B1` (the fix base was rebased).
 
@@ -578,11 +579,27 @@ means the human wants the review: run it.
    equal to that count. For a check step only, the non-empty line just
    before it must be exactly `Fix diff read: <read> of <total> lines`, with
    `<read>` and `<total>` both equal to `wc -l < <dir>/fix-<step>.patch`.
-   A missing line, a short read or another total, on either line, fails
-   the check. This is a test of those lines alone: the prose is never read
-   for it. A diff too large for the reviewer to page through in one
+   A short read or another total, on either line, fails the check, and so
+   does a missing line, which step 5 handles. This is a test of those lines
+   alone: the prose is never read for it. A diff too large for the reviewer to page through in one
    dispatch is not split here: the builder does not split yet.
-5. **On any other failure**, the coverage check included, the result is not acted on in any part. Build the same
+5. **A missing protocol line**, on a result that passed `vrg-merge-review-check`:
+   the `Diff read:` line, or in a check the `Fix diff read:` line, is absent
+   altogether. The reviewer's definition is then older than this skill, most
+   likely because a plugin release landed mid-session (the
+   [compatibility rule](../../docs/site/docs/agents/models.md#protocol-lines-between-a-skill-and-its-agent)).
+   Building and dispatching again would load the same stale definition, so do
+   neither, and raise no `M1`. The run ends with `error`, showing the human
+   this message, with the missing line named:
+
+   `The reviewer's reply has no "<Diff read | Fix diff read>" line. The vergil:merge-reviewer definition loaded in this session is likely older than the merge-review skill (a plugin release mid-session). Run /reload-plugins in this session, then run merge-review again to resume.`
+
+   Nothing in the reply is acted on or posted. A rerun does not reuse this
+   result: it is not a checked one, so the [resume](#where-the-run-stands)
+   builds the step again.
+
+   **On any other failure**, a wrong count or a short read included, the
+   result is not acted on in any part. Build the same
    step again (the builder gives it a new `request_id`, as the protocol
    requires), clear, dispatch once more, confirm the capture and check. A second failure is a
    stop with item `M1` ([The stop](#the-stop)): `retry` runs the step
