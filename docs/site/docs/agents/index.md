@@ -89,7 +89,9 @@ Notes: <deviations from the issue and why; concerns noticed; or "none">
 The driver checks a `green` result for itself (a clean tree, the commits
 on the branch, its own green validate) before merge review. A block that
 lacks one of its lines stops the run with a `/reload-plugins` hint, since
-the agent definition is then older than the skill, rather than being retried; the writer's work from that dispatch is discarded, and a rerun resumes.
+the agent definition is then older than the skill, rather than being
+retried. The writer's commits from that dispatch are undone and its changes
+kept in the tree as uncommitted work, so a rerun finishes them.
 `scripts/bin/validate-custom` pins its tool list, so it can never gain
 the Agent tool.
 
