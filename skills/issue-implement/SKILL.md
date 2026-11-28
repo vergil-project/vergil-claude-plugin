@@ -268,7 +268,12 @@ drafts it at the gate.
    sort, and resume at
    [Submit and watch to the merge](#submit-and-watch-to-the-merge),
    running `pr-watch` on the PR, with the writer as that section says,
-   if one is already open for the branch.
+   if one is already open for the branch. Otherwise, if the task's own
+   worktree exists (`vrg-git worktree list` shows
+   `.worktrees/issue-<N>-<slug>` on `feature/<N>-<slug>`), the run stopped
+   during implementation, the stale-definition stop included: skip step 7,
+   `cd` into it, run the [Resume](#resume) sort, and continue at
+   [Implement](#implement) on its work there.
 7. **Create the worktree for this issue** from the repo root and work inside it
    (pick a 2–4 token kebab slug):
 
@@ -357,6 +362,10 @@ Dispatch the writer with the Agent tool:
   - the instruction to end with its result block, exactly as its
     definition gives it.
 
+Before every writer dispatch, the driver records the worktree's `HEAD`
+(`vrg-git -C <worktree> rev-parse HEAD`). The [escalation](#escalation)
+rolls the worktree back to it.
+
 ### Check the writer's result
 
 Check the result before anything else reads it, merge review included:
@@ -412,12 +421,17 @@ writer failure and is not retried: the writer's definition is older than
 this skill, most likely because a plugin release landed mid-session (the
 [compatibility rule](../../docs/site/docs/agents/models.md#protocol-lines-between-a-skill-and-its-agent)).
 A retry would load the same stale definition. So the run stops at once,
-as a problem the driver cannot resolve, and shows the human this message,
-with the missing line named:
+as a problem the driver cannot resolve. Nothing in the block is acted on,
+so the driver first discards that dispatch's work, before it shows the
+message: `vrg-git reset --hard <the HEAD recorded before that dispatch>`,
+then `vrg-git clean -fd`, in the worktree (the two commands
+[Batch stops](#batch-stops) uses). Without this, the writer's commits would
+stay on the branch with no ledger line, and a rerun would fail check 5 on
+them. Then it shows the human this message, with the missing line named:
 
-`The implementer's result block lacks the "<line>" line. The vergil:implementer definition loaded in this session is likely older than the issue-implement skill (a plugin release mid-session). Run /reload-plugins in this session, then run issue-implement again to resume.`
+`The implementer's result block lacks the "<line>" line. The vergil:implementer definition loaded in this session is likely older than the issue-implement skill (a plugin release mid-session). Run /reload-plugins in this session, then run issue-implement again to resume. The writer's work from this dispatch was discarded, so the rerun dispatches the writer afresh.`
 
-Nothing in the block is acted on. Any other writer failure gets one retry:
+Any other writer failure gets one retry:
 dispatch the writer once more as above, adding `model: "sonnet"` (exactly
 that, and no other model), and pass on the first attempt's `Tried:` line or
 what the check found (and the dirty state, if the tree is not clean). Each
