@@ -310,8 +310,9 @@ Propose it to the human and file it only as they approve.
   it, with your diagnosis in its prompt, and you check its result; without
   one, you make it. It is committed with `vrg-commit` on a single-issue
   PR, or as a fixup on a batch PR
-  ([Batch PRs](#batch-prs--fold-every-fix-into-its-issues-commit)). It is
-  merge-reviewed before it is pushed.
+  ([Batch PRs](#batch-prs--fold-every-fix-into-its-issues-commit)). On a
+  batch PR the writer's prompt names the owning issue's commit SHA to fix
+  up. It is merge-reviewed before it is pushed.
 
 ## Before every push
 

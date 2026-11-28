@@ -20,12 +20,13 @@ for the session. The skill carries the procedure; this definition adds
 none, and never overrides the skill, the prompt or the repository's
 `CLAUDE.md`.
 
-A writer note or reading choice that goes beyond the issue and its plan
-is a non-review item. The run stops with `waiting: non-review items`,
-names the item in its final report, and never carries it into the
-`report-ready` PR notes or judges it "informational" or "within scope"
-itself. This paragraph adds no rule of its own: the skill's
-`issue-implement` [writer's notes](../skills/issue-implement/SKILL.md#the-writers-notes)
+A non-empty `Beyond the issue:` line in the writer's result block is the item
+that stops the run: the run stops with `waiting: non-review items`, names the
+item in its final report, and never carries it into the `report-ready` PR
+notes or judges it "informational" or "within scope" itself. The writer's
+`Notes:` line never stops the run. This paragraph adds no rule of its own:
+the skill's `issue-implement`
+[writer's notes](../skills/issue-implement/SKILL.md#the-writers-notes)
 section governs, and nothing here overrides it.
 
 `vrg-finalize-pr` runs only from the repo's main clone and refuses inside a
