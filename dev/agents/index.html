@@ -5475,10 +5475,10 @@ as a new finding.</p>
 with no text before it. The block holds a JSON object (the step and request
 ID copied from the request, the findings, and in a check the fix status).
 Prose for the human follows the block, and the reply ends with the
-<code>Diff read: &lt;read&gt; of &lt;total&gt; lines</code> line. A check step's reply also has a
-<code>Fix diff read: &lt;read&gt; of &lt;total&gt; lines</code> line just before it. Lines are
-counted as <code>wc -l</code> counts them, so the empty line the Read tool shows after
-the final newline is not counted. A reply with one of these lines missing
+<code>Diff read: through line &lt;n&gt;</code> line. A check step's reply also has a
+<code>Fix diff read: through line &lt;n&gt;</code> line just before it. Here <code>&lt;n&gt;</code> is the last
+line number the Read tool showed the reviewer, so the reviewer reports it and
+does not count lines; the skill checks it against the diff's line count. A reply with one of these lines missing
 entirely stops the skill with <code>error</code> and a <code>/reload-plugins</code> hint, since
 this agent's definition is then older than the skill. The reply carries no verdict: the skill
 decides from the findings' kinds. A security finding has no summary in the
