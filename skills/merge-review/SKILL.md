@@ -591,17 +591,12 @@ means the human wants the review: run it.
    N = `wc -l < <dir>/fix-<step>.patch`.
    Any other `<n>` fails the check: `<n>` below N, N+1 on a
    patch not ending in a newline, N+2 or more, or a malformed line. A line missing
-   altogether is not judged here: step 5 handles it. This is a
+   altogether is not judged here: step 5 handles it. The old
+   `<read> of <total> lines` form is no longer accepted: a reply ending in it
+   fails the check as a malformed line. This is a
    test of those lines alone: the prose is never read for it.
-   **The old form, for one release.** A reply may still end with
-   `Diff read: <read> of <total> lines` (and `Fix diff read: <read> of <total> lines`)
-   from a reviewer that uses the old form. Under the one-release
-   [compatibility rule](../../docs/site/docs/agents/models.md#protocol-lines-between-a-skill-and-its-agent), that form is accepted for one release, judged by the same rule on the
-   driver's own N: `<read>` is read as `<n>`, and the line passes when `<read>`
-   is N, or N+1 on a newline-ended patch (normalised as above). `<total>` is
-   never consulted, so `80 of 80` on a 114-line diff fails. Acceptance of the
-   old form ends in the plugin release after the first release that carries
-   this change, when the old form is dropped. A diff too large for the reviewer
+
+   A diff too large for the reviewer
    to page through in one dispatch is not split here: the builder does not
    split yet.
 5. **A missing protocol line**, on a result that passed `vrg-merge-review-check`:

@@ -139,7 +139,8 @@ The lines covered today, each in its current form:
 
 - `merge-review`'s `Diff read:` and `Fix diff read:` lines, which close the
   reply of `vergil:merge-reviewer`. The form is `through line <n>`; the old
-  `<read> of <total> lines` form is accepted for one release.
+  `<read> of <total> lines` form is no longer accepted, having been dropped
+  in the first plugin release after v2.1.105.
 - The `Implementer result:` block of `vergil:implementer`: its first line,
   then `Commits:`, `Validate runs:`, `Tried:`, `Notes:` and `Beyond the
   issue:`. `issue-implement` checks it. `Beyond the issue:` is the new line:
@@ -164,8 +165,12 @@ Worked example: on 2026-11-28 the merge reviewer's `Diff read:` line
 changed to `through line <n>` (vergil-project/vergil-claude-plugin#1524).
 Rule 11 of `vrg-merge-review-check` in vergil-tooling knew only the old
 `<read> of <total> lines` form until vergil-project/vergil-tooling#5445
-merged, so the plugin release went first and the vergil-tooling release
-waited for #5445.
+merged, so the plugin release (v2.1.104) went first and the vergil-tooling
+release waited for #5445. v2.1.105 followed, still accepting both forms.
+The plugin's acceptance of the old form ended in the first plugin release
+after v2.1.105 (vergil-project/vergil-claude-plugin#1528), and the
+vergil-tooling side's acceptance ends one tooling release later
+(vergil-project/vergil-tooling#5460).
 
 ## Changing or reverting a pin
 
