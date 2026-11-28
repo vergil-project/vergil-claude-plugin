@@ -112,6 +112,12 @@ The rule applies when the plan is written (step 6), throughout its plan
 pushback rounds (step 7), and during implementation, where `issue-implement`
 proposes a split to the human instead of filing it.
 
+Sub-tasks of a grouped task (the group rules are in step 6) ship in one batch,
+the group, not each on its own PR. When a grouped task is split into lettered
+sub-tasks, the sub-tasks replace it in the group, as the plan's group listing
+gives them. `issue-implement`'s proposed split of a grouped task is the human's
+call, as before.
+
 ## Operational tasks — gating on more than merge
 
 Some steps in an epic are proven not by merging a PR but by *running* something
@@ -708,7 +714,8 @@ last round comment.
   ```
 
   `Epic:` once the epic exists, `Docs task:` once the documentation task exists,
-  and `Tasks filed: yes` only after **every** implementation task is filed.
+  and `Tasks filed: yes` only after **every** implementation task is filed and
+  every release group is recorded.
 - A security run also carries a `Security run: yes` line, alone on its line,
   in its step 0 progress comment (step 0 says when). It is never cleared: no
   later comment removes or overrides it, and a resumed run reads it as step
@@ -787,7 +794,8 @@ checkpoint leaves (what a later stage or a resume reads back), and what
 - **`plan-pushback`** and **`alignment`** (step 7). As `spec-pushback`.
 - **`file-tasks`** (step 8). Ends when every task in the plan is filed, the
   documentation-review and retrospective tasks exist, every advisory is
-  retargeted, and `Tasks filed: yes` is posted. Evidence: the filed tasks,
+  retargeted, every release group the plan lists is recorded, and
+  `Tasks filed: yes` is posted. Evidence: the filed tasks,
   each carrying its `Plan task:` line. Re-entry: [keyed
   filing](#keyed-filing) keys any unkeyed task, then files only the tasks
   that are missing.
@@ -1136,6 +1144,20 @@ anything:
    session remembers: a clear between keying a task and adding its refs
    loses nothing, since the next entry finds the gap here and fills it,
    and a repeat finds nothing missing and writes nothing.
+5. **Record the release groups**, once every ID is filed and step 4 has
+   completed every `Blocked-by:` ref, and before `Tasks filed: yes` is posted,
+   on every entry that reaches this point. For each group in the plan, in the
+   plan's order, run `vrg-release-group set --epic <home>#<N> --group <id>
+   --member <owner>/<repo>#<T> [--member ...] --reason "planned"`, with one
+   `--member` per member in the plan's build order. Take each ref from this
+   listing's key-to-ref map, never from memory. Run it from the members' repo
+   main clone, `~/dev/projects/<owner>/<repo>` (cd there first; a missing clone
+   is the tool's ordinary refusal). `<home>#<N>` is the epic the members are
+   filed under: the home epic, or the proxy epic for a group of proxy tasks. A
+   re-entry re-runs it, and an identical record posts nothing, so nothing
+   depends on what an earlier session remembers. A refusal (a non-zero exit)
+   stops the stage for the human, with the tool's output shown. Never retry
+   with other flags, and never post `Tasks filed: yes`.
 
 **A task created but not linked** (`vrg-issue-create` exits 1 with `created
 <url> but failed to link it`) is resolved before anything else is filed and
@@ -1502,6 +1524,36 @@ details, step 0's public-wording rule) goes into it.
    entry gives its preconditions, procedure and acceptance (and, for a
    deployment, its human-run steps), so `file-tasks` can file it runnable.
    Commit it as an ordinary commit.
+
+   The delivery table has a **Group** column: the group ID (`G1`, `G2`, …)
+   for a task that must ship with others, and `-` for a standalone task.
+   Only the exceptions get a group. The plan lists each group's members in
+   build order, and every group follows these rules (the spec's §5.1):
+
+   - A group is a set of tasks that must ship together. A task with no group
+     is standalone and ships alone, as today. Each group has an ID, never
+     reused within an epic.
+   - The plan lists each group's members in build order. A dependency chain
+     is listed bottom-up: where A builds on B and B on C, the order is C, B, A.
+   - Every member is a code task in one repo: no deployment or validation
+     task, no documentation review, and no task in another repo or org.
+   - No dependency path runs from one member to another through a task
+     outside the group (a deployment task or any other), since the group
+     would then wait on work that waits on the group. So a group sits wholly
+     between deployments.
+   - A group has at least 1 and at most 20 members. A one-member group ships
+     as one PR like a standalone task; it exists only so that a task can be
+     named as a group where planning marks it.
+   - No member's plan entry leaves a design question open. This is a
+     planning judgment; the tool does not check it.
+   - A group exists only in a development epic, or in a proxy epic of one.
+     For a proxy's own-org tasks, the members are tasks of the proxy, all in
+     one repo, and the record lives on the proxy. Never a group in an ad-hoc
+     epic.
+   - Membership is recorded only as a release group record on the epic, made
+     by `vrg-release-group set` in `file-tasks` (step 8). Nothing about a
+     group is written into a task body.
+
    Then run the epic body sync (above), post the stage's progress comment,
    tick `plan`, and take the checkpoint pause.
 7. **`plan-pushback` and `alignment`: Stage 2, plan pushback rounds** (the
@@ -1510,7 +1562,9 @@ details, step 0's public-wording rule) goes into it.
    stage runs until the human stops it, and the stop posts its progress
    comment, then ticks it (`plan-pushback`, then `alignment`).
    While walking the human through each plan pushback round, hold the plan to
-   "Task sizing" above, and raise any task it marks too big.
+   "Task sizing" above, and raise any task it marks too big. Hold it also to
+   the group rules of step 6, the design-question rule included, and raise any
+   group that breaks one.
 8. **`file-tasks`: file the tasks** from the plan, each in the repo where its PR
    lands and linked under the epic: born linked via `vrg-issue-create --epic
    <org>/.github#N --repo <owner>/<repo> …`, or linked after the fact with
@@ -1519,11 +1573,12 @@ details, step 0's public-wording rule) goes into it.
    <fixture>` for a fixture run's tasks), and on every entry to the stage the
    [keyed filing](#keyed-filing) pass lists the tasks already filed, keys
    any that have none, and files only those missing. When the
-   last one is filed (every retarget below has succeeded, and the key
-   pass has completed every task's `Blocked-by:` refs), post the
-   progress comment with `Tasks filed: yes`, tick `file-tasks`, and take the
-   checkpoint pause. The pause comes only at the stage's end, not after each
-   task.
+   last one is filed (every retarget below has succeeded, the key
+   pass has completed every task's `Blocked-by:` refs, and every release
+   group the plan lists is recorded first, [keyed filing](#keyed-filing)
+   step 5), post the progress comment with `Tasks filed: yes`, tick
+   `file-tasks`, and take the checkpoint pause. The pause comes only at the
+   stage's end, not after each task.
    - **The closing bookends are filed here,** with the plan's tasks. **File
      each in the repo where its closing PR will land** (the placement law —
      see Notes). The **retrospective** task lives in `.github`
@@ -1621,9 +1676,14 @@ details, step 0's public-wording rule) goes into it.
        but **only** when the weakness exists only in the design and no
        shipped code has it. A finding about shipped behaviour always goes to a
        fix task that changes the code.
-     - Post `Tasks filed: yes` only after **every** retarget succeeds. While
+     - Post `Tasks filed: yes` only after **every** retarget succeeds and every
+       group is recorded. While
        one has failed or been refused, do not post the marker: report its
        error, naming the advisories not yet retargeted.
+   - **Release groups.** Each group the plan lists is recorded with
+     `vrg-release-group set` once every member is filed and its `Blocked-by:`
+     refs are complete, as [keyed filing](#keyed-filing) step 5 says. A
+     refusal stops the stage for the human.
    - Task titles and bodies follow step 0's public-wording rule.
    - **Before the docs PR, never after.** The docs PR's merge closes the
      planning issue (step 10), and it is submitted and merges right after

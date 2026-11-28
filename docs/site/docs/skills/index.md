@@ -145,6 +145,15 @@ skeleton exists, first abandons the skeleton: the epic and documentation
 task are closed as not planned, the unused docs worktree removed and the
 checklist reset, so a revived item starts afresh.
 
+The plan's delivery table has a **Group** column for the tasks that must
+ship together, with `-` for a standalone task. The plan lists each group's
+members in build order, and the plan pushback rounds hold it to the group
+rules: a group sits wholly between deployments, has at most 20 members, and
+never leaves a design question open. `file-tasks` records each group with
+`vrg-release-group set` once its members are filed and their `Blocked-by:`
+refs are complete, and posts `Tasks filed: yes` only after every group is
+recorded.
+
 At step 0 it checks whether the run is a security run (the planning issue
 carries the `security` label, has a `Security advisory:` line, or is tracked
 by an advisory), stops on any disagreement between the three as a broken
