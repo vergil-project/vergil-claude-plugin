@@ -5913,6 +5913,12 @@ never leaves a design question open. <code>file-tasks</code> records each group 
 <code>vrg-release-group set</code> once its members are filed and their <code>Blocked-by:</code>
 refs are complete, and posts <code>Tasks filed: yes</code> only after every group is
 recorded.</p>
+<p>Every plan carries a <strong>Reset points</strong> section naming the human stops (a
+release, a human-run deployment step) where an
+<a href="#epic-implement">epic-implement</a> run is expected to reset, with the tasks
+each one follows. The plan pushback and alignment rounds check that section
+against the delivery table, and raise any planned release or human-run step
+it leaves out. A plan with no such stop says so in one line.</p>
 <p>At step 0 it checks whether the run is a security run (the planning issue
 carries the <code>security</code> label, has a <code>Security advisory:</code> line, or is tracked
 by an advisory), stops on any disagreement between the three as a broken
@@ -5956,7 +5962,7 @@ currently-runnable task to its gate — routing by kind to
 <code>issue-implement</code> / <code>issue-validate</code> / <code>issue-deploy</code>, and <strong>dispatching
 parallel sub-agents where efficient</strong> — then batches everything needing
 the human once and stops. It is stateless by design: re-invoking after a
-lost or compacted session re-derives position from GitHub.</p>
+lost session re-derives position from GitHub.</p>
 <p>Its frontier is built from the <code>children</code> of <code>vrg-epic-audit --epic</code>: the
 items of the epic's whole chain (the epic and every continuation past
 GitHub's 100-sub-issue limit, the continuations themselves left out) and
@@ -6015,6 +6021,14 @@ what is done, unbatch) is presented at its gate like any other non-review
 item. See its
 <a href="https://github.com/vergil-project/vergil-claude-plugin/blob/develop/skills/epic-implement/SKILL.md#3-work-the-runnable-frontier">Work the runnable frontier</a>
 section.</p>
+<p>At a recorded gate, and always at the plan's reset points, it recommends
+<code>/clear</code> and then re-invoking the skill, never <code>/compact</code>, with both commands
+ready to paste. It recommends a reset only once every item the gate asks for
+is completed and recorded, no dispatched run is in flight and nothing is held
+only in the session; a declined or deferred item holds it back at that gate
+and later ones. It never recommends a reset in the <code>adhoc</code> mode. Each batch's
+rationale is recorded in one line on the epic issue when the batch is
+dispatched.</p>
 <p>It dispatches each runnable release group of the epic as one batch, its
 members in build order. The groups come from the <code>groups</code> key of the JSON
 that <code>vrg-epic-audit --epic &lt;ref&gt;</code> prints. A one-member group takes the
