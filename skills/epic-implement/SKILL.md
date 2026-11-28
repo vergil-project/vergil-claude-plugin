@@ -310,6 +310,8 @@ is runnable without the human. Stop for the human only on:
   a problem you cannot resolve (step 5);
 - a task **blocked on a release or a human-gated deployment
   precondition**, its human-run steps included;
+- a task **run stopped on a release lock** (its submit or push exit 7,
+  see step 4), with the release it names;
 - a task whose body the trust layer refuses (above).
 
 A run in a repo whose CLAUDE.md still says agents never run
@@ -317,6 +319,11 @@ A run in a repo whose CLAUDE.md still says agents never run
 does one whose push GitHub refused for workflow files: its PR waits for
 the human's submit at the gate (step 4), and the tasks it blocks wait
 with it.
+
+The development path keeps the fail-fast default for `vrg-submit-pr`: its
+dispatch prompt does not say to wait for a release. A run whose submit or
+push exits 7 (a release holds the repository's lock; nothing pushed) ends
+reporting a stop that names the release. It is not a failure.
 
 **Documentation items for the sweep.** Whenever a task's run, its merge
 review or this session leaves a documentation fix for the epic's
@@ -402,6 +409,13 @@ each one does and what to paste back:
 - every task whose merge review ended `fatal`: it never reaches
   report-ready, and the human recovers on a new issue (epic 889's spec,
   §10). Its merge-review directory stays until the human deletes it;
+- every task run that stopped on a release lock (its submit or push exited
+  7; nothing pushed), with the release it names. The driver decides, with
+  the human: re-dispatch a new run of the task's `issue-implement` whose
+  prompt says to wait for the release, so that it resumes at its submit,
+  or re-pushes the held fix, with `--wait-for-release`; hold the task and
+  dispatch it after the release; or stop. Recommend waiting unless the task
+  is needed sooner or the release is broken;
 - every run's **non-review** items **awaiting a ruling**, as its final
   report gives them, security details included and shown only here.
   Merge-review items are never among them: they go only through the
@@ -668,6 +682,11 @@ the Agent prompt contract, each dispatched as `vergil:task-runner` with no
 `model`, each Agent `description` in the forms with no
 plan task ID, with the batch-marker check before every
 code-task dispatch, in the order and grouping the strategy set.
+
+Each `issue-implement` dispatch prompt in this mode says to wait for a
+release: the run submits with `vrg-submit-pr --wait-for-release` and passes
+"wait" to `pr-watch`. Ad-hoc tasks are small, independent, background work,
+for which holding until a release finishes is the right behaviour.
 
 ### Step 6: Gate and stop
 

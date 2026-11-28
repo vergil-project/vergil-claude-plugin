@@ -72,6 +72,17 @@ Forward the input to every merge-review run this skill starts
   section says.
 - **Without a writer,** you make every fix in this session, as below.
 
+## Waiting for a release
+
+The caller also says whether this run waits for a release. `issue-implement`
+passes "wait" when its own dispatch said to wait (`epic-implement`'s `adhoc`
+mode does); every other caller passes nothing, which means fail fast. A run
+that waits passes `--wait-for-release` on every `vrg-submit-pr --push`. One
+that does not never passes it, unless the driver rules it after an exit 7
+(see [Before every push](#before-every-push) step 4). Nothing about this
+changes the merge-review rule: a waiting push is judged and reviewed like any
+other.
+
 ## `vrg-pr-await` waits for the merge — one wait per pass, don't poll
 
 `vrg-pr-await <PR_URL>` **blocks** until the PR merges or can no longer
@@ -357,11 +368,31 @@ one can merge unreviewed or unchecked code, because auto-merge stays on.
 4. **Push through the one PR path**, from the worktree, with the new head
    checked out: after a rebase or a fold,
    `vrg-submit-pr --push --force-with-lease`; otherwise
-   `vrg-submit-pr --push`. Never `vrg-git push` to the branch of an open
-   PR, and never a bare `--force`. Push mode judges the head before it
-   pushes it (the PR path, the provenance check and the merge-review
-   gates on `origin/develop...HEAD`) and leaves auto-merge on. Exit 0
-   means the head is pushed. **Any other exit is a stop for the human:**
+   `vrg-submit-pr --push`, with `--wait-for-release` added when this run
+   waits for a release ([Waiting for a release](#waiting-for-a-release)).
+   Never `vrg-git push` to the branch of an open PR, and never a bare
+   `--force`. Push mode judges the head before it pushes it (the PR path,
+   the provenance check and the merge-review gates on
+   `origin/develop...HEAD`) and leaves auto-merge on. Exit 0 means the head
+   is pushed. Two exits come first, both while a release holds the lock:
+   - **Exit 7** means a release holds the lock and the push did not wait.
+     Nothing was pushed, and the push never goes out during a release. The
+     fix stays committed, and merge-reviewed where it needed review, in the
+     worktree. Report the release the output names and stop for the driver,
+     who decides: push the same head again with `--wait-for-release`
+     (keeping `--force-with-lease` where the push needs it), hold the fix to
+     push after the release, or stop.
+   - **Exit 6** (only with `--wait-for-release`) means the wait ran out at
+     `$VRG_FINALIZE_DEADLINE` with the lock still held, and nothing was
+     pushed. Not a failure: report the release it names and re-run the same
+     push.
+
+   After a wait, the tool rebases the head onto `origin/develop` if the
+   release's back-merge moved it, and pushes once. A rebase that conflicts is
+   aborted with nothing pushed, and the message names the conflict: that is a
+   stop for the human.
+
+   **Any other exit is a stop for the human:**
    nothing was pushed, so show them the reason its output names (no open
    PR into `develop`, a PR the path does not accept, a provenance
    violation, a head the gates refuse, a frozen branch, or a step it
@@ -538,6 +569,10 @@ never a mutation of the merged branch.
   and `vrg-pr-await`, `vrg-finalize-pr` and `vrg-submit-pr` exit 6 at the
   deadline. On exit 6, report the release it names and re-run the same
   watch command; never turn auto-merge on by hand, and never treat the
-  exit as a failure. The watch re-arms an unarmed PR itself.
+  exit as a failure. The watch re-arms an unarmed PR itself. A fix push
+  (`vrg-submit-pr --push`) is the same kind of hold, with its own exits:
+  exit 7 while the lock is held (fail fast, nothing pushed), or exit 6 at
+  the deadline when the run waits with `--wait-for-release`. Step 4 of
+  [Before every push](#before-every-push) says what each one means.
 - **Every push can merge.** That is why a fix other than a clean rebase is
   merge-reviewed first, and why a batch PR is checked before every push.

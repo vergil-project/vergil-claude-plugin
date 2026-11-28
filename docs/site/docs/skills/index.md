@@ -276,6 +276,9 @@ at a time, in one place; a second session on the same epic is unsupported.
 Its **`adhoc` mode** works the ad-hoc tasks with the same dispatch, gate
 and batching rules: org-wide with `/vergil:epic-implement adhoc`, or for
 one repo with `adhoc --repo <owner>/<repo>` or that repo's ad-hoc epic ref.
+Its ad-hoc task runs submit and push with `--wait-for-release`, so they hold
+until a release finishes, while the development path fails fast and brings
+an exit 7 to the gate.
 It collects the tasks
 with `vrg-queue adhoc`, summarizes them by repo with the in-flight tasks
 apart (a handed-off one is left alone; one to resume goes through the
@@ -359,6 +362,12 @@ that does not merge it runs [pr-watch](#pr-watch), which fixes it,
 merge-reviews each fix and reruns `vrg-finalize-pr` itself. A watch that
 exits 6 (`held by release`) is not a failure: the agent reports the release
 it names and re-runs the same watch, and never turns auto-merge on by hand.
+A submit that finds a release holding the repository's lock exits 7 with
+nothing pushed (the default is to fail fast). The run then ends reporting a
+stop that names the release, and the driver chooses between re-submitting
+with `--wait-for-release`, holding the work to submit after the release, or
+stopping. Exit 6 also comes from a waiting submit that runs out at its
+deadline; nothing is pushed then, and the run re-runs the submit.
 Releases and promotion stay the human's. It refuses an issue whose epic, as
 `vrg-epic-parent` reads it through the chain, is the intake, planning or
 deferred epic (route it with `epic-review intake`, expand it with
@@ -631,7 +640,10 @@ one PR path refuses to re-arm (`failed: refused`) stops it for the human,
 with the reason the path gives. A release that holds the lock is not a
 failure: the watch exits 6 (`held by release`) at the deadline, and it
 reports the release it names and re-runs the same watch, never arming
-auto-merge by hand. A logbook PR (one titled `Logbook:`) is no exception:
+auto-merge by hand. A fix push during a release exits 7 with nothing pushed,
+and the driver chooses whether to wait, hold the fix or stop; a run told to
+wait pushes with `--wait-for-release`. A logbook PR (one titled
+`Logbook:`) is no exception:
 every fix to it is merge-reviewed like any other.
 
 On a batch PR (one whose body has more than one `Closes` line), every fix
