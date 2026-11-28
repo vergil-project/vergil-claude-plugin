@@ -1,6 +1,6 @@
 ---
 name: issue-implement
-description: Implement a GitHub issue end-to-end as the USER agent. Use whenever the human asks to implement, build, fix, or start work on an issue — "implement #170", "go implement this", "let's do issue N", "build out this issue" — with or without the slash command. Also takes a list of small same-epic issues and implements them as one batch PR, one commit per issue. You implement directly in a worktree, validate to green, run the merge-review skill, then record the PR metadata with `vrg-pr-workflow report-ready`, which writes the `.vergil/pr-workflow.json` that vrg-submit-pr consumes, submit the PR yourself with `vrg-submit-pr` (auto-merge on; it always finalizes), and carry it to the merge through pr-watch's watch procedure, stopping only for a ruling or a failure that needs the human. PR creation is funneled exclusively through vrg-submit-pr (vrg-gh pr create is banned), so hand-rolling the worktree/commit/PR flow instead leaves the work stranded with no path to a PR. Releases stay human: never `--release`. Run as the vergil-user agent.
+description: Implement a GitHub issue end-to-end as the USER agent. Use whenever the human asks to implement, build, fix, or start work on an issue — "implement #170", "go implement this", "let's do issue N", "build out this issue" — with or without the slash command. Also takes a list of same-epic issues and implements them as one batch PR, one commit per issue. You implement directly in a worktree, validate to green, run the merge-review skill, then record the PR metadata with `vrg-pr-workflow report-ready`, which writes the `.vergil/pr-workflow.json` that vrg-submit-pr consumes, submit the PR yourself with `vrg-submit-pr` (auto-merge on; it always finalizes), and carry it to the merge through pr-watch's watch procedure, stopping only for a ruling or a failure that needs the human. PR creation is funneled exclusively through vrg-submit-pr (vrg-gh pr create is banned), so hand-rolling the worktree/commit/PR flow instead leaves the work stranded with no path to a PR. Releases stay human: never `--release`. Run as the vergil-user agent.
 ---
 
 # Issue Implement
@@ -586,6 +586,17 @@ the sub-tasks yourself; splitting creates issues, so the human rules on it.
 An approved split narrows this task's scope: draft the scope change for
 the human as above.
 
+A **grouped task** (one in a release group) splits as one recorded group
+change, and its sub-tasks ship in one batch, never each on its own PR.
+Once the human approves the split, record it with one
+`vrg-release-group set --epic <ref> --group <G> --member <ref>` (repeat
+`--member` for each member the group keeps, the sub-tasks included, and
+not the original task), with `--reason "<one line>"`. Before
+`batch-start` the sub-tasks join the group's batch when it starts. After
+it, the split is a [batch stop](#batch-stops) (with `--at-batch-stop` on
+the group change), followed by [unbatch](#batch-stops), and the fresh
+batch holds the sub-tasks.
+
 For an **ad-hoc task** (one whose epic's kind is `ad-hoc` in
 `vrg-epic-parent`, [Preflight](#preflight) step 4),
 offer a second choice in the same item: route the task to planning, so
@@ -1080,36 +1091,43 @@ says otherwise. A single issue never runs in batch mode.
 
 ### What to batch
 
+A batch is how work that must ship together is released. The unit of
+release is the **release group**: the tasks of one epic that go out in
+one PR, recorded with `vrg-release-group` (`vrg-release-group list
+--epic <ref>` reads them). A batch is how a group is released, not an
+optional saving.
+
 The tooling enforces the **hard rules** and refuses a batch that breaks
 one, at `batch-start`, at report-ready and at submit: every issue is in
 this repo, has the same parent epic (a finite epic or the repo's ad-hoc
 epic, never an operations epic), is not operational, is not directly
 Blocked-by an open deployment task, and was opened by a trusted author,
-and the batch has 2 to 8 issues.
+and the batch has 2 to 20 issues. The ceiling of 20 is a high safety
+limit that refuses only a runaway list.
 
-The **guidelines** are judgment, yours and the human's:
+The rules that follow are the batch's own, and they bind every batch:
 
-- **Batch** issues that look small from the issue body (as
-  `vrg-issue-read` prints it, [Preflight](#preflight) step 5) and plan
-  entry, before any work: a contained bug fix, an error-message or output fix, a
-  narrow refactor, a docs fix, or a config value change, in one area of
-  the repo, adding no command, flag or schema. As a size cue, about 150
-  changed lines and 6 files each at most, tests included.
-- **Never batch** a security-labelled issue, an issue whose plan entry
-  calls for design work, a change to a contract other repositories
-  consume (a CLI interface, a config schema, a reusable workflow), or a
-  documentation review, whose sweep may end with
-  [no change at all](#a-documentation-review-that-changes-nothing).
-- **Cap.** 4 issues by default. Up to 8 only when every item is tiny (a
-  typo, a one-line config value, a wording fix; about 30 lines and 3 files
-  at most).
+- **Whole groups.** A PR that holds any member of a release group holds
+  every member of it. A single-issue PR of a grouped task is refused.
+- **Group order.** Members of a group appear in the batch in the group's
+  build order. A Blocked-by between two members of one group is satisfied
+  by commit order.
 - **Order.** Respect any Blocked-by links between the listed issues, then
-  the plan's order. `epic-implement` batches only ready tasks independent
-  of each other, so this matters for a list the human hands you directly.
+  the plan's order. This matters most for a list the human hands you
+  directly.
+- **Over-batching.** A batch may take other runnable tasks and groups
+  along. Over-batching is allowed.
+- **Security.** A security-labelled issue may be batched. A security
+  finding is a [batch stop](#batch-stops), `batch-extract` refuses while a
+  `security-*.md` details file is under the issue, and public text names
+  security items only as counts.
+- **Documentation review.** Never batch a documentation review, whose
+  sweep may end with
+  [no change at all](#a-documentation-review-that-changes-nothing).
 
-When a list the human gave you breaks a guideline or the order rule, say
-which and ask before starting; never drop, add or reorder an issue
-yourself. Substantial issues keep the single-issue shape.
+When a list the human gave you holds part of a release group, breaks the
+order rule or breaks the documentation-review rule, say which and ask
+before starting; never drop, add or reorder an issue yourself.
 
 ### Starting a batch
 
@@ -1328,12 +1346,12 @@ Stop at an issue boundary, without rewriting a finished issue's commit
 other than through [a fix to it](#a-fix-to-a-finished-issue) with its
 re-review, when the issue you are on:
 
-- proves bigger than it looked (no longer fits the guidelines, needs
-  design, or would need splitting);
+- proves bigger than it looked (needs design, or would need splitting);
 - surfaces a security finding (it goes through the normal security path,
   [doctrine §1.6](../../docs/paad-review-doctrine.md#16-security-findings));
-- turns out to depend on another task's work being merged or deployed
-  first;
+- turns out to depend on work outside its release group being merged or
+  deployed first (a dependency on another member of its own group is
+  satisfied by commit order, so it is no reason to stop);
 - collides with an earlier batch issue in a way that would need that
   issue's commit reworked, or whose fold into an earlier commit, or whose
   rebase onto `origin/develop`, conflicts.
@@ -1357,16 +1375,53 @@ with the word its `Human ruling:` line records
 - **Hand off what is done** (`handoff`): extract the stopped issue and
   every issue after it, then [hand off](#handing-off-a-batch) the
   finished ones.
-- **Unbatch** (`unbatch`): extract every issue; each is redone later as
-  its own PR. The batch worktree is then empty of work and is removed
-  (step 5 below).
+- **Unbatch** (`unbatch`): the batch's markers come off and no issue
+  stays in it. Each whole group then starts afresh as a batch
+  (`batch-start`, its members in the group's build order). A group of
+  one member goes to the single-issue path, since `batch-start` needs at
+  least two issues, and each standalone task is left to its own PR. The
+  members' finished commits stay on the branch for the fresh batch, each
+  merge-reviewed again as the chained gate requires: each record covers
+  its own commit together with every commit before it. The batch
+  worktree is removed only when no work is left in it (step 5 below).
+
+In a batch that holds a release group, every choice moves whole groups
+and standalone tasks, and the stop offers only what it can do that way:
+
+- **Check first.** Before any reset, run
+  `vrg-pr-workflow batch-extract --check --issue <N> [--issue <M> ...]`
+  with the set the ruling would send out: the stopped issue for extract,
+  the stopped issue and every issue after it for handoff, every issue for
+  unbatch. It is read-only and prints `{"ok", "split", "remaining"}` as
+  JSON, exiting 0 when ok and 1 otherwise. `batch-extract` repeats the
+  check and refuses a split as a backstop, naming the group.
+- **Extract, handoff and unbatch** are offered only when the check is ok.
+  A stop that would split a group is never offered, whether the stopped
+  task is grouped or standalone.
+- **A group change** is the other way to act on a stop. Record it with
+  `vrg-release-group set --epic <ref> --group <G> --member <ref>` (repeat
+  `--member` for each member), or `vrg-release-group dissolve --epic <ref>
+  --group <G>`, each with `--reason "<one line>"` and `--at-batch-stop`.
+  `vrg-release-group list --epic <ref>` reads the groups. The group change
+  is followed by the action the human rules.
+- **No command adds an issue to a running batch.** So a group change at a
+  batch stop that adds a member, a split included, is always followed by
+  `unbatch`, never by joining the running batch.
+
+The stop's reason names what was found (for example, the fourth member
+depends on a feature planned later in the epic). The human rules the stop,
+as at every batch stop. A group change needs no approval while the
+membership is open, but once the batch has started any change stops for
+the human, and its Reason line is required. Membership freezes at
+report-ready. A change after that takes the PR back (`vrg-pr-workflow
+unfreeze` before submit, closing the PR after it) and always stops for the
+human.
 
 The issues after the stopped one have no work yet, so an extraction only
-ever discards the work of the stopped issue (and, for unbatch, of the
-finished ones before it). Resetting to the last kept issue's commit keeps
-every finished issue you keep, whether or not the issues after the
-stopped one stay in the batch. **Extracting an issue** discards its work
-and returns it to its epic as an ordinary open task:
+ever discards the work of the stopped issue. Resetting to the last kept
+issue's commit keeps every finished issue you keep, whether or not the
+issues after the stopped one stay in the batch. **Extracting an issue**
+discards its work and returns it to its epic as an ordinary open task:
 
 1. In the batch worktree, discard everything after the last finished
    issue you keep (its commit, or `base_sha` when you keep none),
@@ -1396,7 +1451,9 @@ and returns it to its epic as an ordinary open task:
 5. **Remove the batch worktree when no work is left in it**: when you
    reset to `base_sha` in step 1 and `batch-extract` has left fewer than
    two issues in the batch (an extraction of the batch's first issue
-   with one issue left, or an unbatch). An issue still in the batch then
+   with one issue left). An unbatch keeps the finished commits on the
+   branch, so it leaves work in the worktree and this removal does not
+   apply to it. When the removal applies, an issue still in the batch
    has no commit, so no later run could find the worktree by its
    subject ([Finding its worktree](#a-batch-left-with-one-issue)), and
    the worktree would be stranded. From the main clone, check that it
