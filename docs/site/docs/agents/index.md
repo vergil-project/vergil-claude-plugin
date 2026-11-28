@@ -69,7 +69,11 @@ gives, and validates with `vrg-container-run -- vrg-validate` until green.
 
 It never suppresses a gate, never submits, pushes or posts on GitHub,
 never creates issues, never runs merge review, and never edits anything
-under `build/.vergil-state/`. Once five `vrg-validate` runs in one
+under `build/.vergil-state/`. It stays inside the change its prompt gives: a
+bug in another file, an interface change to code it was not pointed at, or
+an open design question is reported under `Notes` as a question for the
+driver, never written or decided, and it makes no stray `fixup!` commit.
+Once five `vrg-validate` runs in one
 dispatch have all exited non-zero, judged by exit code alone, it stops
 and returns `stuck`. Its last message is exactly this block, which the
 driver reads:
@@ -155,9 +159,10 @@ as a new finding.
 
 ### Reply
 
-The reply opens with one fenced `merge-review-result` block holding a JSON
-object (the step and request ID copied from the request, the findings, and
-in a check the fix status), followed by prose for the human. The reply
-carries no verdict: the skill decides from the findings' kinds. A security
+The reply begins with the opening fence of one `merge-review-result` block,
+with no text before it. The block holds a JSON object (the step and request
+ID copied from the request, the findings, and in a check the fix status).
+Prose for the human follows the block, and the reply ends with the
+`Diff read: <read> of <total> lines` line. The reply carries no verdict: the skill decides from the findings' kinds. A security
 finding has no summary in the block; its details appear only in the prose,
 which is never posted.

@@ -145,6 +145,15 @@ skeleton exists, first abandons the skeleton: the epic and documentation
 task are closed as not planned, the unused docs worktree removed and the
 checklist reset, so a revived item starts afresh.
 
+The plan's delivery table has a **Group** column for the tasks that must
+ship together, with `-` for a standalone task. The plan lists each group's
+members in build order, and the plan pushback rounds hold it to the group
+rules: a group sits wholly between deployments, has at most 20 members, and
+never leaves a design question open. `file-tasks` records each group with
+`vrg-release-group set` once its members are filed and their `Blocked-by:`
+refs are complete, and posts `Tasks filed: yes` only after every group is
+recorded.
+
 At step 0 it checks whether the run is a security run (the planning issue
 carries the `security` label, has a `Security advisory:` line, or is tracked
 by an advisory), stops on any disagreement between the three as a broken
@@ -257,6 +266,13 @@ item. See its
 [Work the runnable frontier](https://github.com/vergil-project/vergil-claude-plugin/blob/develop/skills/epic-implement/SKILL.md#3-work-the-runnable-frontier)
 section.
 
+It dispatches each runnable release group of the epic as one batch, its
+members in build order. The groups come from the `groups` key of the JSON
+that `vrg-epic-audit --epic <ref>` prints. A one-member group takes the
+single-issue path, a member is never dispatched alone, and a group the audit
+cannot read stops for the human. One `epic-implement` session drives an epic
+at a time, in one place; a second session on the same epic is unsupported.
+
 Its **`adhoc` mode** works the ad-hoc tasks with the same dispatch, gate
 and batching rules: org-wide with `/vergil:epic-implement adhoc`, or for
 one repo with `adhoc --repo <owner>/<repo>` or that repo's ad-hoc epic ref.
@@ -367,12 +383,17 @@ exit 1 there stops the run. An ad-hoc task has no bookend at all: a
 documentation gap it finds outside its scope is a follow-up for the
 human's ruling.
 
-Given a list of small same-epic issues, it implements them as one
-**batch**: `vrg-pr-workflow batch-start` checks the batch's hard rules
-and records the list and a fixed base, then each issue is implemented,
-validated, merge-reviewed and folded to one commit in order on one
-branch, and `report-ready` records them as one PR. An issue that turns
-out unsuited to the batch stops it for the human, who may extract it.
+Given a list of same-epic issues, it implements them as one **batch**:
+`vrg-pr-workflow batch-start` checks the batch's hard rules and records
+the list and a fixed base, then each issue is implemented, validated,
+merge-reviewed and folded to one commit in order on one branch, and
+`report-ready` records them as one PR. A batch is how a release group
+ships: a PR that holds one member of a group holds them all. An issue
+that turns out unsuited to the batch stops it for the human, who may
+extract it, continue with it, hand off what is done or unbatch it. A stop
+never offers a split of a release group; a group change, recorded with
+`vrg-release-group`, is the route for that, and a change that adds a
+member is followed by an unbatch.
 A fix to a finished issue's commit in a running batch is folded into that
 commit (`fixup!` and autosquash), and that issue and every later one are
 merge-reviewed again before handoff, since a rewrite voids the record of
@@ -403,7 +424,7 @@ locally before the relay existed — epic
 green `vrg-validate` and the PR: is this change good enough to merge? It
 builds a request with `vrg-merge-review-request`, dispatches the read-only
 [`merge-reviewer`](../agents/index.md) agent, and acts only on a result that
-passes `vrg-merge-review-check`, deciding from the findings' kinds alone.
+passes `vrg-merge-review-check` and whose `Diff read:` line shows the reviewer read the whole diff (a partial read is an incomplete review, never `eligible`), deciding from the findings' kinds alone.
 The loop is one review, then at most one fix and check. Design questions,
 out-of-scope additions, untracked pre-existing problems, disputes, more
 than five blockers and a failed check all stop for the human through one
@@ -617,7 +638,9 @@ is a `vrg-commit --fixup` of its issue's commit, folded with
 rebase included, it runs
 `vrg-pr-workflow batch-check --pr <PR_URL> --head <sha>` on the head about
 to be pushed, and refuses to push on a non-zero exit. A fix owned by no
-single issue, or a fold that conflicts, stops for the human. See its
+single issue, or a fold that conflicts, stops for the human. A fix to one
+issue's commit also makes each later issue's commit due for merge review
+again before the push, since its record covers every commit before it. See its
 [Batch PRs](https://github.com/vergil-project/vergil-claude-plugin/blob/develop/skills/pr-watch/SKILL.md#batch-prs--fold-every-fix-into-its-issues-commit)
 section.
 

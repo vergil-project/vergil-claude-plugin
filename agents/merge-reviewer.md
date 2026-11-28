@@ -43,7 +43,10 @@ is a JSON object (`merge-review-request/1`) with these fields:
 - `base_sha`, `head_sha`: the branch under review.
 - `worktree`: the absolute path of the checkout at `head_sha`. Read the code
   around the change there.
-- `diff_path`: the whole branch's diff. Read all of it.
+- `diff_path`: the whole branch's diff. Read all of it, in pages: see
+  [Read the whole diff](#read-the-whole-diff). If the request carries no
+  line count, page until a `Read` returns no more lines (a page past the
+  end).
 - `change_class`: `docs-only` or `code`, decided by the caller's tools.
 - `design_sources`: the epic's spec and plan, when there are any. Read the
   parts that bear on the change: the design is what decides whether a fix
@@ -114,6 +117,17 @@ Work is `out-of-scope` only when the scope of the issue its commit
 belongs to did not ask for it; another batch issue's work, in that
 issue's own commits, is in scope. Work an issue's scope asks for and its
 own commits do not do is a missing-work defect of that issue.
+
+## Read the whole diff
+
+A single `Read` of a large file comes back truncated, and a review of part
+of the diff is not a review of the branch. So read `diff_path` in pages:
+`Read` with `offset` and `limit` (500 lines a page is a good size), each
+page starting where the last one ended, until you have read the last line.
+Count the lines you read. Never judge or report on a diff you have not read
+to its end. If you cannot read to the end, say so plainly in the prose and
+do not claim full coverage. The same applies to `fix_diff_path` in a check
+step.
 
 ## Two questions
 
@@ -228,6 +242,13 @@ touch. A check raises no `pre-existing` finding.
 
 ## Reply format
 
+**The first characters of your final message are the opening fence line,
+`` ```merge-review-result ``, and nothing comes before it.** No preface, no
+"I have read...", no notes on what you read, no thinking aloud, no heading,
+no blank line. Any of those makes the reply malformed and forces a full
+re-dispatch. Do all your reading and thinking before the final message, and
+put none of it in the final message.
+
 Your reply is the result: your final message, stored byte for byte as the
 step's result file by a hook, with no one retyping it. So the final message
 is the whole reply, and nothing you wrote before it counts. Keep it under
@@ -268,6 +289,8 @@ closing lines is the reply, exactly as you send it.
 ```
 
 R1: the explanation of R1 for the human.
+
+Diff read: 212 of 212 lines
 ````
 
 Top-level fields: `schema` (always `"merge-review-result/1"`), `step`,
@@ -298,3 +321,26 @@ certain, and for a defect what a fix within the design looks like. A
 security finding's details belong here and nowhere else. If you raise
 nothing, say in a sentence or two what you read and why nothing met the
 bar.
+
+The prose ends with one last line, outside the block, exactly
+`Diff read: <read> of <total> lines`: `<total>` is the diff's total line
+count from `diff_path`, and `<read>` the number of its lines you read from
+it. The two are equal when you read all of it. The skill treats a line
+that reads less than the whole diff as an incomplete review, so give the
+true counts.
+
+## The reply's shape, last
+
+Your final message has exactly this shape, in this order, and nothing else:
+
+1. The first line is the opening fence, `` ```merge-review-result ``. Nothing
+   comes before it.
+2. The JSON object, the one block with that info string.
+3. The closing fence, on its own line.
+4. The prose: a paragraph per finding, or a sentence or two when you raise
+   none.
+5. The last line, `Diff read: <read> of <total> lines`. Nothing comes after
+   it.
+
+No surrounding fence, no second block with the info string
+`merge-review-result`, and no preface or notes before the opening fence.
