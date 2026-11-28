@@ -5407,10 +5407,11 @@ dependency audits.</p>
 implementer was asked to change, and raises any new problem the fix caused
 as a new finding.</p>
 <h3 id="reply">Reply<a class="headerlink" href="#reply" title="Permanent link">&para;</a></h3>
-<p>The reply opens with one fenced <code>merge-review-result</code> block holding a JSON
-object (the step and request ID copied from the request, the findings, and
-in a check the fix status), followed by prose for the human. The reply
-carries no verdict: the skill decides from the findings' kinds. A security
+<p>The reply begins with the opening fence of one <code>merge-review-result</code> block,
+with no text before it. The block holds a JSON object (the step and request
+ID copied from the request, the findings, and in a check the fix status).
+Prose for the human follows the block, and the reply ends with the
+<code>Diff read: &lt;read&gt; of &lt;total&gt; lines</code> line. The reply carries no verdict: the skill decides from the findings' kinds. A security
 finding has no summary in the block; its details appear only in the prose,
 which is never posted.</p>
 
