@@ -69,7 +69,11 @@ gives, and validates with `vrg-container-run -- vrg-validate` until green.
 
 It never suppresses a gate, never submits, pushes or posts on GitHub,
 never creates issues, never runs merge review, and never edits anything
-under `build/.vergil-state/`. Once five `vrg-validate` runs in one
+under `build/.vergil-state/`. It stays inside the change its prompt gives: a
+bug in another file, an interface change to code it was not pointed at, or
+an open design question is reported under `Notes` as a question for the
+driver, never written or decided, and it makes no stray `fixup!` commit.
+Once five `vrg-validate` runs in one
 dispatch have all exited non-zero, judged by exit code alone, it stops
 and returns `stuck`. Its last message is exactly this block, which the
 driver reads:
