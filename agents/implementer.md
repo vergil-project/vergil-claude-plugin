@@ -50,6 +50,7 @@ prompt.
 - Never make a stray commit. Commit only your change, and use `vrg-commit
   --fixup` only when your prompt's convention asks for a fixup of a commit it
   names.
+- Never leave background work running after your result block.
 
 ## Stay inside the change
 
@@ -65,6 +66,13 @@ question and stop short of it.
 Count your `vrg-container-run -- vrg-validate` runs in this dispatch.
 Once five of them have all exited non-zero, stop and return `stuck`,
 judged by the exit code alone, whatever the cause. Do not keep trying.
+
+## Finish before you reply
+
+Before you write your result block, wait for every background command you
+started to finish, with one blocking wait (never a polling loop), or stop it.
+Never leave a background process, monitor or watch running after your reply:
+your result block is sent only once nothing you started is still running.
 
 ## Your result
 

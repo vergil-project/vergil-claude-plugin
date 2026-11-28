@@ -33,6 +33,13 @@ task worktree. Derive the main clone from inside your worktree with
 `dirname "$(vrg-git rev-parse --path-format=absolute --git-common-dir)"`, then
 run `cd <main clone> && vrg-finalize-pr <PR URL>`.
 
+The task runner ends its run only when its own background work (commands,
+monitors, watches, and helpers it started) is finished or stopped. It waits
+with one blocking wait, never a polling loop, and sends its final report only
+then. The skill's
+[`issue-implement` Background work](../skills/issue-implement/SKILL.md#background-work)
+section governs this; this paragraph adds no rule of its own.
+
 Your final report says how the run ended, in the form your prompt asks
 for. Every fact it states (commit SHAs, the issue each commit belongs
 to, which issue a fold or fixup landed in, gate and validation results)

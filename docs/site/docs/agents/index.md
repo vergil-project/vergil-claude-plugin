@@ -55,7 +55,8 @@ skill end to end under the
 its prompt names. Its definition adds no procedure of its own: the skills
 carry it. It needs the Agent and Skill tools, so it has no tool list.
 Only `epic-implement` dispatches it, and never with a per-invocation
-`model`, which would outrank its pin.
+`model`, which would outrank its pin. It ends its run only when its own
+background work has finished or been stopped.
 
 ## Implementer Agent
 
@@ -72,7 +73,8 @@ never creates issues, never runs merge review, and never edits anything
 under `build/.vergil-state/`. It stays inside the change its prompt gives: a
 bug in another file, an interface change to code it was not pointed at, or
 an open design question is reported under `Notes` as a question for the
-driver, never written or decided, and it makes no stray `fixup!` commit.
+driver, never written or decided, and it makes no stray `fixup!` commit. It also never leaves background work
+running after its result block.
 Once five `vrg-validate` runs in one
 dispatch have all exited non-zero, judged by exit code alone, it stops
 and returns `stuck`. Its last message is exactly this block, which the
