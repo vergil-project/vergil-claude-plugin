@@ -5925,6 +5925,12 @@ what is done, unbatch) is presented at its gate like any other non-review
 item. See its
 <a href="https://github.com/vergil-project/vergil-claude-plugin/blob/develop/skills/epic-implement/SKILL.md#3-work-the-runnable-frontier">Work the runnable frontier</a>
 section.</p>
+<p>It dispatches each runnable release group of the epic as one batch, its
+members in build order. The groups come from the <code>groups</code> key of the JSON
+that <code>vrg-epic-audit --epic &lt;ref&gt;</code> prints. A one-member group takes the
+single-issue path, a member is never dispatched alone, and a group the audit
+cannot read stops for the human. One <code>epic-implement</code> session drives an epic
+at a time, in one place; a second session on the same epic is unsupported.</p>
 <p>Its <strong><code>adhoc</code> mode</strong> works the ad-hoc tasks with the same dispatch, gate
 and batching rules: org-wide with <code>/vergil:epic-implement adhoc</code>, or for
 one repo with <code>adhoc --repo &lt;owner&gt;/&lt;repo&gt;</code> or that repo's ad-hoc epic ref.
