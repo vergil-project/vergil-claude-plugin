@@ -1764,7 +1764,7 @@ details, step 0's public-wording rule) goes into it.
       states): the docs PR does not close it, and `vrg-queue planning`
       never shows it `ready-to-close`. Once it would otherwise be
       `ready-to-close`, the queue note is the `held:` note. It has one part
-      per cause, joined by `; `, then the command that hands each advisory
+      per cause, joined by `` ; ``, then the command that hands each advisory
       on:
       - `<k> advisory still tracks` (one) or `<k> advisories still track`
         (several) `this planning issue (<GHSA-id>[, <GHSA-id>…])`: run the

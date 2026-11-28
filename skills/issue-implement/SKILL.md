@@ -542,9 +542,13 @@ before.
 
 Each line records one commit, tab separated:
 
+<!-- markdownlint-disable MD010 -->
+
 ```text
 <kind>	<sha>	<subject>
 ```
+
+<!-- markdownlint-enable MD010 -->
 
 The kind is `writer`, `security-fix` or `rebase`. Check 5 matches the
 subject; the SHA is kept for the record and never matched. Lines are only
@@ -1093,6 +1097,7 @@ human sign-off is needed:
      ```bash
      git reset --hard ORIG_HEAD
      ```
+
 3. `vrg-container-run -- vrg-validate` until green — **never** suppress a gate.
    A failure to fix once the rebase has finished is a change to the
    task's tracked files: the writer makes it, as [The writer](#the-writer)
@@ -1103,7 +1108,7 @@ A rebase in the middle of a [merge review](#merge-review), between its
 review and its check, is caught by the skill (its `B1` stop): the human
 rules a fresh review or a stop.
 
-**Force-pushing your _own_ feature branch after a rebase is a normal,
+**Force-pushing your *own* feature branch after a rebase is a normal,
 pre-authorized part of this workflow** — not an exceptional action requiring
 human approval. The general "never force-push without explicit request" rule
 guards shared/protected history; it does **not** apply to rebasing your own

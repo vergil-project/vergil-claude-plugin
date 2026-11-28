@@ -213,7 +213,7 @@ with the ID the first word of their `Plan task:` key (`Plan task: 7 python-lib`
 gives `Task 7 vergil-project/vergil-fixture-python-lib#88`). A free-form
 wording such as `Implement <repo>#N` or `Fixture change <repo>#N` is never
 used, and a retry or re-dispatch takes the same form exactly, with no
-` (retry)` suffix.
+`` (retry) `` suffix.
 
 **Batching ready tasks.** You may batch independent ready code tasks of one
 repo into one `issue-implement` run, on your own judgment, under the

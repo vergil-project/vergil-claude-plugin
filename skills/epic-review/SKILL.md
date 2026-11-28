@@ -130,7 +130,7 @@ says how a `!` item is repaired.
 **A missing queue is an empty queue, not a failure.** If `vrg-queue` exits 1
 with `no open 'Epic (<kind>): <name>' <kind> epic in <home>`, nothing has
 ever been placed in that queue (its epic is created on first use). Report
-"no <kind> queue yet — nothing to review" and stop. Do not retry, and do not
+"no \<kind> queue yet — nothing to review" and stop. Do not retry, and do not
 create the epic. Any other exit 1 is a real failure: report it and stop.
 
 #### Epic size
