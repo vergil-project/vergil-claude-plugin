@@ -791,6 +791,8 @@
       
         
       
+        
+      
     
     
     
@@ -843,6 +845,34 @@
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
             
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../releases/v2.1.104/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.1.104
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
               
             
               
@@ -5243,6 +5273,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#protocol-lines-between-a-skill-and-its-agent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Protocol lines between a skill and its agent
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#changing-or-reverting-a-pin" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5355,6 +5396,17 @@
     <span class="md-ellipsis">
       
         Skills
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#protocol-lines-between-a-skill-and-its-agent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Protocol lines between a skill and its agent
       
     </span>
   </a>
@@ -5653,6 +5705,36 @@ model, the human-run path included.</p>
 <p><code>epic-implement</code>'s own session mostly waits on the task runs it
 dispatches, so it costs little on any model and is not pinned. The human
 may run it on Sonnet by switching the session's model with <code>/model</code>.</p>
+<h2 id="protocol-lines-between-a-skill-and-its-agent">Protocol lines between a skill and its agent<a class="headerlink" href="#protocol-lines-between-a-skill-and-its-agent" title="Permanent link">&para;</a></h2>
+<p>An agent's definition loads once per session, at its start or on
+<code>/reload-plugins</code>, while a skill is read when it is invoked. A plugin
+release that lands mid-session therefore pairs the new skill text with
+the old agent definition. So when a release changes a protocol line
+exchanged between a skill and its paired agent, the skill follows this
+rule:</p>
+<ul>
+<li>The skill accepts the previous form of that line for one release, and
+  drops it in the next.</li>
+<li>The absence of a line is never a previous form that is accepted. A line
+  exists to prove something, such as a coverage read or a result, so a
+  missing expected line is a stop with a diagnosis, never a pass.</li>
+<li>A missing expected line stops the run with a message that names the
+  likely cause and the fix: the agent definition is older than the skill,
+  so run <code>/reload-plugins</code> in the session, then run the skill again.</li>
+</ul>
+<p>No version stamp is used, and no loaded agent version is compared with an
+installed one. The rule and the diagnosis are the whole mechanism.</p>
+<p>The lines covered today, each in its current form:</p>
+<ul>
+<li><code>merge-review</code>'s <code>Diff read:</code> and <code>Fix diff read:</code> lines, which close the
+  reply of <code>vergil:merge-reviewer</code>.</li>
+<li>The <code>Implementer result:</code> block of <code>vergil:implementer</code>: its first line,
+  then <code>Commits:</code>, <code>Validate runs:</code>, <code>Tried:</code> and <code>Notes:</code>. <code>issue-implement</code>
+  checks it.</li>
+<li><code>vergil:task-runner</code> has no fixed protocol lines of its own. Its final
+  report takes its form from the dispatch prompt, so there is nothing for a
+  skill to accept.</li>
+</ul>
 <h2 id="changing-or-reverting-a-pin">Changing or reverting a pin<a class="headerlink" href="#changing-or-reverting-a-pin" title="Permanent link">&para;</a></h2>
 <p>Each pin is a one-line change:</p>
 <ul>
