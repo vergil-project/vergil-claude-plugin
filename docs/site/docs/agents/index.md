@@ -163,6 +163,9 @@ The reply begins with the opening fence of one `merge-review-result` block,
 with no text before it. The block holds a JSON object (the step and request
 ID copied from the request, the findings, and in a check the fix status).
 Prose for the human follows the block, and the reply ends with the
-`Diff read: <read> of <total> lines` line. The reply carries no verdict: the skill decides from the findings' kinds. A security
-finding has no summary in the block; its details appear only in the prose,
-which is never posted.
+`Diff read: <read> of <total> lines` line. A check step's reply also has a
+`Fix diff read: <read> of <total> lines` line just before it. Lines are
+counted as `wc -l` counts them, so the empty line the Read tool shows after
+the final newline is not counted. The reply carries no verdict: the skill
+decides from the findings' kinds. A security finding has no summary in the
+block; its details appear only in the prose, which is never posted.

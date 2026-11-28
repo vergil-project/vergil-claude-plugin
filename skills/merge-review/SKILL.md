@@ -561,15 +561,20 @@ means the human wants the review: run it.
    the check passed: it is too long to post whole in the step comment,
    whose limit on GitHub is 65,536 characters.
    Then, on exit 0, the **coverage check**, for every step (a review or a
-   check): the reviewer must have read the whole diff. Count the lines of
-   `<dir>/diff-<step>.patch` (`wc -l < <dir>/diff-<step>.patch`; a check's
-   diff is the whole branch too). The last non-empty line of
-   `result-<step>.md` must be exactly `Diff read: <read> of <total> lines`,
-   with `<read>` and `<total>` both equal to that count. A missing line, a
-   short read or another total fails the check. This is a test of that line
-   alone: the prose is never read for it. A diff too large for the reviewer
-   to page through in one dispatch is not split here: the builder does not
-   split yet.
+   check): the reviewer must have read the whole diff. The driver counts
+   the lines of `<dir>/diff-<step>.patch` as `wc -l < <dir>/diff-<step>.patch`,
+   the newline count. The reviewer counts the same way: the `Read` tool
+   shows an empty line after the final newline, and the reviewer never
+   counts it, so the driver's count is the reviewer's `<total>`. The last
+   non-empty line of `result-<step>.md` must be exactly
+   `Diff read: <read> of <total> lines`, with `<read>` and `<total>` both
+   equal to that count. For a check step only, the non-empty line just
+   before it must be exactly `Fix diff read: <read> of <total> lines`, with
+   `<read>` and `<total>` both equal to `wc -l < <dir>/fix-<step>.patch`.
+   A missing line, a short read or another total, on either line, fails
+   the check. This is a test of those lines alone: the prose is never read
+   for it. A diff too large for the reviewer to page through in one
+   dispatch is not split here: the builder does not split yet.
 5. **On any other failure**, the coverage check included, the result is not acted on in any part. Build the same
    step again (the builder gives it a new `request_id`, as the protocol
    requires), clear, dispatch once more, confirm the capture and check. A second failure is a
