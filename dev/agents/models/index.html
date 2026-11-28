@@ -5794,7 +5794,8 @@ installed one. The rule and the diagnosis are the whole mechanism.</p>
 <ul>
 <li><code>merge-review</code>'s <code>Diff read:</code> and <code>Fix diff read:</code> lines, which close the
   reply of <code>vergil:merge-reviewer</code>. The form is <code>through line &lt;n&gt;</code>; the old
-  <code>&lt;read&gt; of &lt;total&gt; lines</code> form is accepted for one release.</li>
+  <code>&lt;read&gt; of &lt;total&gt; lines</code> form is no longer accepted, having been dropped
+  in the first plugin release after v2.1.105.</li>
 <li>The <code>Implementer result:</code> block of <code>vergil:implementer</code>: its first line,
   then <code>Commits:</code>, <code>Validate runs:</code>, <code>Tried:</code>, <code>Notes:</code> and <code>Beyond the
   issue:</code>. <code>issue-implement</code> checks it. <code>Beyond the issue:</code> is the new line:
@@ -5817,8 +5818,12 @@ the paired task and the release order.</p>
 changed to <code>through line &lt;n&gt;</code> (vergil-project/vergil-claude-plugin#1524).
 Rule 11 of <code>vrg-merge-review-check</code> in vergil-tooling knew only the old
 <code>&lt;read&gt; of &lt;total&gt; lines</code> form until vergil-project/vergil-tooling#5445
-merged, so the plugin release went first and the vergil-tooling release
-waited for #5445.</p>
+merged, so the plugin release (v2.1.104) went first and the vergil-tooling
+release waited for #5445. v2.1.105 followed, still accepting both forms.
+The plugin's acceptance of the old form ended in the first plugin release
+after v2.1.105 (vergil-project/vergil-claude-plugin#1528), and the
+vergil-tooling side's acceptance ends one tooling release later
+(vergil-project/vergil-tooling#5460).</p>
 <h2 id="changing-or-reverting-a-pin">Changing or reverting a pin<a class="headerlink" href="#changing-or-reverting-a-pin" title="Permanent link">&para;</a></h2>
 <p>Each pin is a one-line change:</p>
 <ul>
