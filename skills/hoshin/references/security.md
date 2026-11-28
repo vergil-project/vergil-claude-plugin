@@ -109,6 +109,40 @@ the worktree:
 - `screen-literals.txt`: every alert URL the review read.
 - `screen-numbers.txt`: every alert number the review read.
 
+**Creating the directory.** Before its first write, the run creates the
+directory from the docs main clone. Each level (`build/.vergil-state`,
+`build/.vergil-state/hoshin` and `build/.vergil-state/hoshin/<date>-<mode>`)
+must be a real directory, not a symlink, at mode 700. Never create one with
+`mkdir -p` or a plain `mkdir`: both leave mode 755, and merge review refuses a
+directory that is not mode 700. If `build` itself is absent, create it with a
+plain `mkdir build`; [doctrine §1.5](../../../docs/paad-review-doctrine.md#15-state-directories)
+allows that for `build` alone. Then create the other levels with the same
+checked loop as the
+[writer-commits ledger](../../issue-implement/SKILL.md#the-writer-commits-ledger),
+with the three hoshin levels, in this order:
+
+```bash
+for d in build/.vergil-state build/.vergil-state/hoshin \
+    build/.vergil-state/hoshin/<date>-<mode>; do
+  if [ -e "$d" ] || [ -L "$d" ]; then
+    test ! -L "$d" && test -d "$d" \
+      || { echo "not a real directory: $d" >&2; exit 1; }
+  fi
+  install -d -m 700 "$d"
+  if [ "$(uname)" = Darwin ]; then
+    mode=$(stat -f %Lp "$d")
+  else
+    mode=$(stat -c %a "$d")
+  fi
+  test "$mode" = 700 \
+    || { echo "mode $mode, want 700: $d" >&2; exit 1; }
+done
+```
+
+If any check fails, the run stops and asks the human, and does not read the
+directory. Before each later write to the screen terms, the run repeats the
+mode check on every existing level.
+
 Numbers are matched only in the forms that can name an alert, never as any
 substring, so the dates and times every header and index line carries
 (`2026-11-18T08:05-05:00`) never hit: as a bare `#<n>` (with no repo name
