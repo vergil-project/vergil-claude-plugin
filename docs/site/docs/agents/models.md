@@ -125,7 +125,9 @@ rule:
   drops it in the next.
 - The absence of a line is never a previous form that is accepted. A line
   exists to prove something, such as a coverage read or a result, so a
-  missing expected line is a stop with a diagnosis, never a pass.
+  missing expected line is a stop with a diagnosis, never a pass. The one
+  exception is the new `Beyond the issue:` line listed below, for one
+  release only.
 - A missing expected line stops the run with a message that names the
   likely cause and the fix: the agent definition is older than the skill,
   so run `/reload-plugins` in the session, then run the skill again.
@@ -136,13 +138,34 @@ installed one. The rule and the diagnosis are the whole mechanism.
 The lines covered today, each in its current form:
 
 - `merge-review`'s `Diff read:` and `Fix diff read:` lines, which close the
-  reply of `vergil:merge-reviewer`.
+  reply of `vergil:merge-reviewer`. The form is `through line <n>`; the old
+  `<read> of <total> lines` form is accepted for one release.
 - The `Implementer result:` block of `vergil:implementer`: its first line,
-  then `Commits:`, `Validate runs:`, `Tried:` and `Notes:`. `issue-implement`
-  checks it.
+  then `Commits:`, `Validate runs:`, `Tried:`, `Notes:` and `Beyond the
+  issue:`. `issue-implement` checks it. `Beyond the issue:` is the new line:
+  for one release, a block without it is read under the previous rule, so
+  its `Notes:` line is judged as the old rule judged it, and the stale
+  definition is named in the final report as a deviation. It is never
+  silently accepted. Acceptance of that old form ends in the plugin release
+  after the first release that carries the line.
 - `vergil:task-runner` has no fixed protocol lines of its own. Its final
   report takes its form from the dispatch prompt, so there is nothing for a
   skill to accept.
+
+### Releasing a protocol change
+
+When a protocol line between a skill and its agent is also checked in
+vergil-tooling, each side accepts both forms for one release, under the
+compatibility rule above. Whichever side would reject the other's new
+form must not be released first. The PR that changes either side names
+the paired task and the release order.
+
+Worked example: on 2026-11-28 the merge reviewer's `Diff read:` line
+changed to `through line <n>` (vergil-project/vergil-claude-plugin#1524).
+Rule 11 of `vrg-merge-review-check` in vergil-tooling knew only the old
+`<read> of <total> lines` form until vergil-project/vergil-tooling#5445
+merged, so the plugin release went first and the vergil-tooling release
+waited for #5445.
 
 ## Changing or reverting a pin
 

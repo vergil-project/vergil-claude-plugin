@@ -55,7 +55,8 @@ skill end to end under the
 its prompt names. Its definition adds no procedure of its own: the skills
 carry it. It needs the Agent and Skill tools, so it has no tool list.
 Only `epic-implement` dispatches it, and never with a per-invocation
-`model`, which would outrank its pin.
+`model`, which would outrank its pin. It ends its run only when its own
+background work has finished or been stopped.
 
 ## Implementer Agent
 
@@ -71,8 +72,10 @@ It never suppresses a gate, never submits, pushes or posts on GitHub,
 never creates issues, never runs merge review, and never edits anything
 under `build/.vergil-state/`. It stays inside the change its prompt gives: a
 bug in another file, an interface change to code it was not pointed at, or
-an open design question is reported under `Notes` as a question for the
-driver, never written or decided, and it makes no stray `fixup!` commit.
+an open design question is reported under `Beyond the issue` as a question for
+the driver, never written or decided. It makes no `fixup!` commit its prompt
+does not name, and the driver refuses one if it does. It also never leaves
+background work running after its result block.
 Once five `vrg-validate` runs in one
 dispatch have all exited non-zero, judged by exit code alone, it stops
 and returns `stuck`. Its last message is exactly this block, which the
@@ -83,7 +86,8 @@ Implementer result: green|stuck
 Commits: <sha> <subject>   (one line each, oldest first; "none" if none)
 Validate runs: <n>, last exit <code>
 Tried: <stuck only: what was tried and what still fails>
-Notes: <deviations from the issue and why; concerns noticed; or "none">
+Notes: <what the change does and how you made it; informational; or "none">
+Beyond the issue: <scope choices, changes the issue did not ask for, open questions, or "none">
 ```
 
 The driver checks a `green` result for itself (a clean tree, the commits
@@ -91,7 +95,21 @@ on the branch, its own green validate) before merge review. A block that
 lacks one of its lines stops the run with a `/reload-plugins` hint, since
 the agent definition is then older than the skill, rather than being
 retried. The writer's commits from that dispatch are undone and its changes
-kept in the tree as uncommitted work, so a rerun finishes them.
+kept in the tree as uncommitted work, so a rerun finishes them. The one
+line whose absence is not a stop is `Beyond the issue:`, added in this
+release: a block without it is read under the previous rule for one release,
+and the driver says so in its final report.
+
+`Notes` is informational and never stops a run. `Beyond the issue` is the
+line that does: any entry other than `none` is posted under `Awaiting a
+ruling` and the run waits for the human, with no classification by the
+driver. The line is split out for a reason. Two runs stopped falsely when
+every writer note stopped the run: vergil-project/vergil-tooling#5463 stopped
+on a note that only described how the writer committed, and
+vergil-project/vergil-claude-plugin#1533 stopped on its own note, which
+described a section placed and then moved, and one over-long line that
+validation passed. Neither note was a scope question, so neither belonged in
+the line that stops a run.
 `scripts/bin/validate-custom` pins its tool list, so it can never gain
 the Agent tool.
 

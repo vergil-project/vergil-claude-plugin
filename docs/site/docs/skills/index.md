@@ -154,6 +154,13 @@ never leaves a design question open. `file-tasks` records each group with
 refs are complete, and posts `Tasks filed: yes` only after every group is
 recorded.
 
+Every plan carries a **Reset points** section naming the human stops (a
+release, a human-run deployment step) where an
+[epic-implement](#epic-implement) run is expected to reset, with the tasks
+each one follows. The plan pushback and alignment rounds check that section
+against the delivery table, and raise any planned release or human-run step
+it leaves out. A plan with no such stop says so in one line.
+
 At step 0 it checks whether the run is a security run (the planning issue
 carries the `security` label, has a `Security advisory:` line, or is tracked
 by an advisory), stops on any disagreement between the three as a broken
@@ -201,7 +208,7 @@ currently-runnable task to its gate — routing by kind to
 `issue-implement` / `issue-validate` / `issue-deploy`, and **dispatching
 parallel sub-agents where efficient** — then batches everything needing
 the human once and stops. It is stateless by design: re-invoking after a
-lost or compacted session re-derives position from GitHub.
+lost session re-derives position from GitHub.
 
 Its frontier is built from the `children` of `vrg-epic-audit --epic`: the
 items of the epic's whole chain (the epic and every continuation past
@@ -266,6 +273,15 @@ item. See its
 [Work the runnable frontier](https://github.com/vergil-project/vergil-claude-plugin/blob/develop/skills/epic-implement/SKILL.md#3-work-the-runnable-frontier)
 section.
 
+At a recorded gate, and always at the plan's reset points, it recommends
+`/clear` and then re-invoking the skill, never `/compact`, with both commands
+ready to paste. It recommends a reset only once every item the gate asks for
+is completed and recorded, no dispatched run is in flight and nothing is held
+only in the session; a declined or deferred item holds it back at that gate
+and later ones. It never recommends a reset in the `adhoc` mode. Each batch's
+rationale is recorded in one line on the epic issue when the batch is
+dispatched.
+
 It dispatches each runnable release group of the epic as one batch, its
 members in build order. The groups come from the `groups` key of the JSON
 that `vrg-epic-audit --epic <ref>` prints. A one-member group takes the
@@ -273,8 +289,9 @@ single-issue path, a member is never dispatched alone, and a group the audit
 cannot read stops for the human. One `epic-implement` session drives an epic
 at a time, in one place; a second session on the same epic is unsupported.
 
-Its **`adhoc` mode** works the ad-hoc tasks with the same dispatch, gate
-and batching rules: org-wide with `/vergil:epic-implement adhoc`, or for
+Its **`adhoc` mode** works the ad-hoc tasks with the same dispatch and
+batching rules and the same gate, but without the development path's reset
+recommendation: org-wide with `/vergil:epic-implement adhoc`, or for
 one repo with `adhoc --repo <owner>/<repo>` or that repo's ad-hoc epic ref.
 Its ad-hoc task runs submit and push with `--wait-for-release`, so they hold
 until a release finishes, while the development path fails fast and brings
@@ -284,7 +301,8 @@ with `vrg-queue adhoc`, summarizes them by repo with the in-flight tasks
 apart (a handed-off one is left alone; one to resume goes through the
 development path's re-entry steps), proposes a strategy that judges overlap
 per repo and names what runs at the same time, takes one confirmation, then
-dispatches and gates as the development path does. Its records go on the
+dispatches and gates as the development path does, without its reset
+recommendation. Its records go on the
 ad-hoc epic of the repo concerned. It reads no plan and drafts no
 retrospective: ad-hoc epics have no plan and never close. Given an intake,
 planning or deferred queue it refuses and points to `epic-review`; given

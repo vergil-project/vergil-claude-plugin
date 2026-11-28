@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.1.105] - 2026-11-28
+
+### Bug fixes
+
+- make the writer and task runner finish their background work before replying (#1533)
+- make the writer's fixup and note rules mechanical (#1536)
+- abort and account for commits on a driver rebase (#1537)
+- name vrg-issue-read --pr for the post-merge comment check (#1541)
+
+### Documentation
+
+- note the release order for a paired protocol change (#1531)
+- state that the adhoc mode's gate has no reset recommendation (#1370) (#1539)
+
+### Features
+
+- add a Reset points section to every epic-create plan, checked in plan pushback and alignment (#1368)
+- recommend /clear resets at recorded gates and record each batch's rationale at dispatch (#1369)
+
 ## [2.1.104] - 2026-11-28
 
 ### Bug fixes

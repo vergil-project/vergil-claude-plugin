@@ -303,15 +303,20 @@ vrg-pr-workflow batch-show --issue '<ref>'
   gets back to green) is `vrg-commit --fixup <the issue's first commit>`,
   never a plain `vrg-commit`, so the issue still folds to one commit; its
   fixups are folded into the issue's own commit only, never into another
-  issue's. With no later issue's commit on the branch the run never folds
+  issue's. With a writer, its prompt names that commit's SHA. With no later
+  issue's commit on the branch the run never folds
   (`vrg-git rebase -i --autosquash`): `issue-implement` folds once the run
   has ended `eligible` or `not-eligible`, so each step's judged `HEAD`
   stays on the branch and no fix base is rewritten. With later issues'
   commits on the branch, a fixup would sit after them, and the tooling
   refuses a fixup with another commit between it and its commit; so
   `issue-implement` folds the fix at once, onto the previous issue's
-  commit (its rebase, a conflict aborting it into an `error`). The fold
-  moves `HEAD`, so the check that follows stops with `B1` and the human
+  commit (its rebase, a conflict aborting it into an `error`). The fold is
+  a driver rebase, checked as [After a driver rebase](../issue-implement/SKILL.md#after-a-driver-rebase)
+  says: a `fatal:` from git aborts it and it is retried once, and every
+  ledger subject must still be on the branch exactly once, a missing or
+  duplicated subject being an `error` that names the subject, never
+  repaired silently. The fold moves `HEAD`, so the check that follows stops with `B1` and the human
   rules a fresh review of the new `HEAD`.
 - **Any other exit,** `<ref>` missing from the printed list, no single
   previous issue's commit, or a first commit that does not carry `<ref>`:
@@ -367,8 +372,8 @@ report-ready removed the batch markers. A PR whose body has more than one
 `vrg-issue-read '<owner>/<repo>#<PR number>'`, [Ground rules](#ground-rules)).
 On it, every commit the run makes (a fix, a revert, a fix that gets back
 to green) is `vrg-commit --fixup <the commit of <ref>>`, the one commit in
-`origin/develop..HEAD` whose subject ends in a space and `(#<N>)`. The run
-never folds: `pr-watch` folds after the run ends, and the fold changes no
+`origin/develop..HEAD` whose subject ends in a space and `(#<N>)`. With a writer, its prompt
+names that commit's SHA. The run never folds: `pr-watch` folds after the run ends, and the fold changes no
 tree, so no step is re-run. A defect whose fix belongs to no single
 issue's commit is an `error`: show the human the defect and the issues it
 touches, and commit nothing; a rerun resumes at its fix. On a
@@ -817,7 +822,10 @@ has none.
      reviewer's findings to fix, by ID and text, with every security
      item left out, and the rulings that call for a code change, a
      security item's ruling never. No security item's details reach it,
-     in its prompt or in a file it reads.
+     in its prompt or in a file it reads. In a batch (or on a batch PR)
+     the prompt also names the SHA of the issue's first commit as the
+     commit to fix up, since the driver refuses a `fixup!` commit the
+     dispatch did not name.
   3. The driver [checks the writer's result](../issue-implement/SKILL.md#check-the-writers-result);
      its own green `vrg-validate` at `HEAD` there covers the security
      fixes too. The check includes the commit accounting, so a commit the

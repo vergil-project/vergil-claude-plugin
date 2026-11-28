@@ -290,9 +290,11 @@ Propose it to the human and file it only as they approve.
   same submit merged first, and the PR conflicts with it or needs its
   changes. Rebase onto it: `vrg-git fetch origin`, then
   `vrg-git rebase origin/develop` (with a writer, under the marker, as
-  [Who fixes](#who-fixes--the-writer-input) says). A rebase that applies
-  with **no conflict** changes none of the branch's own code: it is routine, needs
-  no merge review and no human sign-off, and goes straight to the
+  [Who fixes](#who-fixes--the-writer-input) says). The rebase is checked as
+  [After a driver rebase](../issue-implement/SKILL.md#after-a-driver-rebase)
+  says. A rebase that applies with **no conflict** changes none of the
+  branch's own code: it is routine, needs no merge review and no human
+  sign-off, and goes straight to the
   validate, batch check and push of
   [Before every push](#before-every-push). Force-pushing your *own*
   in-flight PR after a rebase is pre-authorized; see *Resolving conflicts
@@ -302,7 +304,9 @@ Propose it to the human and file it only as they approve.
   writer or without, since a conflict can only be resolved inside the
   stopped rebase; with a writer, under the marker
   ([Who fixes](#who-fixes--the-writer-input)). It is a fix, merge-reviewed
-  before it is pushed. If the rebase goes wrong while still in progress,
+  before it is pushed. The rebase is checked as
+  [After a driver rebase](../issue-implement/SKILL.md#after-a-driver-rebase)
+  says. If the rebase goes wrong while still in progress,
   `vrg-git rebase --abort` returns the branch to where it was; once it has
   completed, do not undo it yourself: stop and ask the human.
 - **A CI fix or a review-comment change.** Any other code change. You
@@ -310,8 +314,9 @@ Propose it to the human and file it only as they approve.
   it, with your diagnosis in its prompt, and you check its result; without
   one, you make it. It is committed with `vrg-commit` on a single-issue
   PR, or as a fixup on a batch PR
-  ([Batch PRs](#batch-prs--fold-every-fix-into-its-issues-commit)). It is
-  merge-reviewed before it is pushed.
+  ([Batch PRs](#batch-prs--fold-every-fix-into-its-issues-commit)). On a
+  batch PR the writer's prompt names the owning issue's commit SHA to fix
+  up. It is merge-reviewed before it is pushed.
 
 ## Before every push
 
@@ -319,8 +324,10 @@ Every push to the PR goes through these steps in order. A push that skips
 one can merge unreviewed or unchecked code, because auto-merge stays on.
 
 1. **Validate** on the committed branch until green:
-   `vrg-container-run -- vrg-validate`. Never suppress a gate. With a
-   writer, a failure to fix is the writer's, as
+   `vrg-container-run -- vrg-validate`. Never suppress a gate. A push that
+   follows a rebase or a fold is checked first, as
+   [After a driver rebase](../issue-implement/SKILL.md#after-a-driver-rebase)
+   says. With a writer, a failure to fix is the writer's, as
    [Who fixes](#who-fixes--the-writer-input) says (after a writer's fix,
    your own green run in the check of its result is this step); without
    one, you fix it.
@@ -452,6 +459,10 @@ like this:
    vrg-git rebase -i --autosquash "$(vrg-git merge-base HEAD origin/develop)"
    ```
 
+   The fold is checked as
+   [After a driver rebase](../issue-implement/SKILL.md#after-a-driver-rebase)
+   says, its ledger check included.
+
    A fold onto `origin/develop` itself would also rebase the branch
    whenever `develop` has moved since the last fetch, as it often does
    while other PRs of the same submit land. Folding onto the merge base
@@ -524,8 +535,11 @@ merged once it lands.
 A merged PR is finished: the branch is done for good, and any further
 change is a new follow-up issue, proposed to the human first. Read the
 review comments once more, as
-[Review comments](#review-comments--found-and-handled-here) says, and
-propose a follow-up for each one still unaddressed. `issue-implement`
+[Review comments](#review-comments--found-and-handled-here) says, with
+`vrg-issue-read '<owner>/<repo>#<N>' --pr` (it covers reviews, inline review
+comments and issue-style comments), never a raw `vrg-gh pr view --json
+reviews,comments` read, which the hook guard blocks. Propose a follow-up for
+each one still unaddressed. `issue-implement`
 comes here straight after a submit that merged, for these comments. If no
 finalize run has counted the merge (it merged during a `vrg-pr-await`
 wait), run
