@@ -451,7 +451,16 @@ before the single fold, review and push, so long as they belong to one
 issue; fixes to several issues' commits are reviewed one issue at a time,
 each review before the next fix is made. A routine rebase is unchanged on
 a batch PR: it rewrites every commit but keeps one per issue, and the
-batch check confirms that before it is pushed.
+batch check confirms that before it is pushed. It changes no commit's own
+diff, so it voids no merge-review record.
+
+A fix to one issue's commit voids the record of that commit and of every
+later issue's, since each record covers its own commit together with every
+commit before it. So on a batch PR, before the push, merge-review each
+later issue again, in the list's order, with that issue as `<ref>`, as
+[issue-implement's fix to a finished issue](../issue-implement/SKILL.md#a-fix-to-a-finished-issue)
+says. The batch check and the push then go on the head those reviews
+judged. A push that finds a later record out of date is refused.
 
 A **single-issue PR** commits each fix as a new commit, and squash-merges.
 
