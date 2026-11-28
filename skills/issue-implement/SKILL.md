@@ -364,7 +364,8 @@ Dispatch the writer with the Agent tool:
 
 Before every writer dispatch, the driver records the worktree's `HEAD`
 (`vrg-git -C <worktree> rev-parse HEAD`). The [escalation](#escalation)
-rolls the worktree back to it.
+undoes the writer's commits back to it and keeps its changes as
+uncommitted work.
 
 ### Check the writer's result
 
@@ -422,14 +423,18 @@ this skill, most likely because a plugin release landed mid-session (the
 [compatibility rule](../../docs/site/docs/agents/models.md#protocol-lines-between-a-skill-and-its-agent)).
 A retry would load the same stale definition. So the run stops at once,
 as a problem the driver cannot resolve. Nothing in the block is acted on,
-so the driver first discards that dispatch's work, before it shows the
-message: `vrg-git reset --hard <the HEAD recorded before that dispatch>`,
-then `vrg-git clean -fd`, in the worktree (the two commands
-[Batch stops](#batch-stops) uses). Without this, the writer's commits would
-stay on the branch with no ledger line, and a rerun would fail check 5 on
-them. Then it shows the human this message, with the missing line named:
+so before it shows the message the driver first undoes that dispatch's
+commits with `vrg-git reset --soft <the HEAD recorded before that dispatch>`,
+in the worktree. The soft reset keeps every change in the tree as
+uncommitted work. Do NOT run `clean`: nothing is lost, including uncommitted
+work from an earlier interrupted run. Without the reset, the writer's
+commits would stay on the branch with no ledger line, and a rerun would
+fail check 5 on them; the soft reset removes them from the branch. A rerun's
+existing [Resume](#resume) sort (step 3: no marker, dirty tree) then hands
+the dirty tree to the writer to finish. Then it shows the human this
+message, with the missing line named:
 
-`The implementer's result block lacks the "<line>" line. The vergil:implementer definition loaded in this session is likely older than the issue-implement skill (a plugin release mid-session). Run /reload-plugins in this session, then run issue-implement again to resume. The writer's work from this dispatch was discarded, so the rerun dispatches the writer afresh.`
+`The implementer's result block lacks the "<line>" line. The vergil:implementer definition loaded in this session is likely older than the issue-implement skill (a plugin release mid-session). Run /reload-plugins in this session, then run issue-implement again to resume. The writer's commits from this dispatch were undone and its changes kept in the tree as uncommitted work, so the rerun hands them to the writer to finish.`
 
 Any other writer failure gets one retry:
 dispatch the writer once more as above, adding `model: "sonnet"` (exactly
@@ -1358,7 +1363,9 @@ is a collapsed batch: see
 4. Continue at the first issue in the list that is not finished. With a
    `merge-review/` directory, resume its merge review from the state the
    directory holds (the skill works out where it stands); with none, from
-   the start of its review, finishing and validating its work first. A
+   the start of its review, finishing and validating its work first (any
+   uncommitted work a stale-definition stop left in the tree is part of
+   that, and the Resume sort in step 3 hands it to the writer). A
    closed review with its commit not yet folded goes straight to the
    fold. If any later issue already has a commit on the branch, stop and
    ask the human.
