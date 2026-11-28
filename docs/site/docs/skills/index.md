@@ -403,7 +403,7 @@ locally before the relay existed — epic
 green `vrg-validate` and the PR: is this change good enough to merge? It
 builds a request with `vrg-merge-review-request`, dispatches the read-only
 [`merge-reviewer`](../agents/index.md) agent, and acts only on a result that
-passes `vrg-merge-review-check`, deciding from the findings' kinds alone.
+passes `vrg-merge-review-check` and whose `Diff read:` line shows the reviewer read the whole diff (a partial read is an incomplete review, never `eligible`), deciding from the findings' kinds alone.
 The loop is one review, then at most one fix and check. Design questions,
 out-of-scope additions, untracked pre-existing problems, disputes, more
 than five blockers and a failed check all stop for the human through one
