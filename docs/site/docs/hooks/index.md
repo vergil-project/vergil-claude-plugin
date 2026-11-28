@@ -252,21 +252,6 @@ for the original motivating incident.
 **Alternative.** Open the PR with `vrg-submit-pr`. It turns
 auto-merge on, so the PR merges by itself once its checks pass.
 
-### block-github-contents-api
-
-**What.** Denies `gh api` calls that write (PUT/POST/DELETE) to the
-GitHub Contents API. Reads (GET) are allowed.
-
-**Why.** Writing files via the API bypasses the local workflow
-entirely — no validation, no commit standards, no PR template. File
-changes go through the worktree: edit, `vrg-commit`, hand off with
-`vrg-pr-workflow report-ready`, and open the PR with the agent's own
-`vrg-submit-pr`.
-(`vrg-gh` denies `gh api` outright; this hook catches raw `gh`.)
-
-**Alternative.** Make the change in your worktree and follow the
-local workflow.
-
 ## PreToolUse Hooks — Write|Edit
 
 ### block-worktree-bypass-write
@@ -716,6 +701,27 @@ nothing left to remind.
 **Don't re-add this.** Re-adding a session-end finalize gate
 would block the standard PR submission workflow and force agents
 into broken cleanup behavior just to satisfy the hook.
+
+### Contents API write check
+
+The plugin no longer ships `block-github-contents-api`, a PreToolUse
+hook that denied `gh api` calls writing to the GitHub Contents API.
+It was removed in
+[#1508](https://github.com/vergil-project/vergil-claude-plugin/issues/1508).
+
+**Why removed.** It was a redundant layer. In a managed repo raw
+`gh` is already refused by the per-repo
+[hook guard](https://github.com/vergil-project/vergil-tooling/blob/develop/docs/site/docs/reference/hooks/pre-commit.md)
+(`vrg-hook-guard`), and `vrg-gh` denies `gh api` entirely.
+
+**What replaces it.** Nothing needs to: file changes go through the
+worktree. Edit the files, commit with `vrg-commit`, hand off with
+`vrg-pr-workflow report-ready`, and open the PR with the agent's own
+`vrg-submit-pr`.
+
+**Don't re-add this.** A hook that matches the text of `gh api`
+command lines duplicates the hook guard and `vrg-gh` with a weaker
+check.
 
 ## How hooks work — technical
 

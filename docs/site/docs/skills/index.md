@@ -276,6 +276,9 @@ at a time, in one place; a second session on the same epic is unsupported.
 Its **`adhoc` mode** works the ad-hoc tasks with the same dispatch, gate
 and batching rules: org-wide with `/vergil:epic-implement adhoc`, or for
 one repo with `adhoc --repo <owner>/<repo>` or that repo's ad-hoc epic ref.
+Its ad-hoc task runs submit and push with `--wait-for-release`, so they hold
+until a release finishes, while the development path fails fast and brings
+an exit 7 to the gate.
 It collects the tasks
 with `vrg-queue adhoc`, summarizes them by repo with the in-flight tasks
 apart (a handed-off one is left alone; one to resume goes through the
@@ -359,6 +362,12 @@ that does not merge it runs [pr-watch](#pr-watch), which fixes it,
 merge-reviews each fix and reruns `vrg-finalize-pr` itself. A watch that
 exits 6 (`held by release`) is not a failure: the agent reports the release
 it names and re-runs the same watch, and never turns auto-merge on by hand.
+A submit that finds a release holding the repository's lock exits 7 with
+nothing pushed (the default is to fail fast). The run then ends reporting a
+stop that names the release, and the driver chooses between re-submitting
+with `--wait-for-release`, holding the work to submit after the release, or
+stopping. Exit 6 also comes from a waiting submit that runs out at its
+deadline; nothing is pushed then, and the run re-runs the submit.
 Releases and promotion stay the human's. It refuses an issue whose epic, as
 `vrg-epic-parent` reads it through the chain, is the intake, planning or
 deferred epic (route it with `epic-review intake`, expand it with
@@ -393,7 +402,11 @@ that turns out unsuited to the batch stops it for the human, who may
 extract it, continue with it, hand off what is done or unbatch it. A stop
 never offers a split of a release group; a group change, recorded with
 `vrg-release-group`, is the route for that, and a change that adds a
-member is followed by an unbatch.
+member is followed by an unbatch. An unbatch restarts each whole group as
+a fresh batch and sends each other issue to its own worktree from
+`origin/develop`: its finished commit may be cherry-picked there, and the
+batch worktree goes only once every such issue's work is carried over or
+dropped on purpose.
 A fix to a finished issue's commit in a running batch is folded into that
 commit (`fixup!` and autosquash), and that issue and every later one are
 merge-reviewed again before handoff, since a rewrite voids the record of
@@ -424,7 +437,7 @@ locally before the relay existed — epic
 green `vrg-validate` and the PR: is this change good enough to merge? It
 builds a request with `vrg-merge-review-request`, dispatches the read-only
 [`merge-reviewer`](../agents/index.md) agent, and acts only on a result that
-passes `vrg-merge-review-check` and whose `Diff read:` line shows the reviewer read the whole diff (a partial read is an incomplete review, never `eligible`), deciding from the findings' kinds alone. A check's `Fix diff read:` line must show the whole fix diff was read too. Both lines are counted as `wc -l` counts them.
+passes `vrg-merge-review-check` and whose `Diff read:` line shows the reviewer read the whole diff (a partial read is an incomplete review, never `eligible`), deciding from the findings' kinds alone. A check's `Fix diff read:` line must show the whole fix diff was read too. Each of the two lines is `through line <n>`, the last line number the reviewer's `Read` showed it. The skill compares `<n>` with the diff's own `wc -l` count N: it passes when `<n>` is N, or N+1 on a patch ending in a newline (the empty line the `Read` tool shows after the final newline). A line that reads N+1 is recorded as normalised in the step comment. For one release the old `Diff read: <read> of <total> lines` form is also accepted under the one-release compatibility rule, judged the same way on N and never on the reviewer's total, so `80 of 80` for a 114-line diff fails. A reply with one of these lines missing entirely ends the run with `error` instead, because the reviewer's agent definition is older than the skill: run `/reload-plugins` in the session, then run `merge-review` again. That acceptance ends in the plugin release after the first release that carries this change, when the old form is dropped.
 The loop is one review, then at most one fix and check. Design questions,
 out-of-scope additions, untracked pre-existing problems, disputes, more
 than five blockers and a failed check all stop for the human through one
@@ -627,7 +640,10 @@ one PR path refuses to re-arm (`failed: refused`) stops it for the human,
 with the reason the path gives. A release that holds the lock is not a
 failure: the watch exits 6 (`held by release`) at the deadline, and it
 reports the release it names and re-runs the same watch, never arming
-auto-merge by hand. A logbook PR (one titled `Logbook:`) is no exception:
+auto-merge by hand. A fix push during a release exits 7 with nothing pushed,
+and the driver chooses whether to wait, hold the fix or stop; a run told to
+wait pushes with `--wait-for-release`. A logbook PR (one titled
+`Logbook:`) is no exception:
 every fix to it is merge-reviewed like any other.
 
 On a batch PR (one whose body has more than one `Closes` line), every fix

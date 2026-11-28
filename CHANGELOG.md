@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.1.104] - 2026-11-28
+
+### Bug fixes
+
+- resolve GHSA-8mqc-j6w7-2fxp and GHSA-94p8-hq6c-5r6h (#1513)
+- judge a marked fix commit against the fix it was meant to make (#1516)
+- diagnose a stale agent definition mid-session and state the compatibility rule (#1520)
+- accept the Read phantom line in the coverage check (#1515) (#1524)
+
+### Documentation
+
+- state how an unbatch starts each issue and removes the batch worktree (#1503)
+- drop the --base instruction for a batch member's review (#1504)
+
+### Features
+
+- handle the release lock's exit 7 and the wait flag in the submit skills (#1521)
+
 ## [2.1.103] - 2026-11-28
 
 ### Bug fixes

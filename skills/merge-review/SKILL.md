@@ -60,7 +60,7 @@ The run ends with exactly one of these, and tells its caller which:
 | `stopped: request <id>` | A ruling request is open on the issue: an ordinary one, or an exemption request. | Ends the run, reporting the request ID and its kind. |
 | `waiting: non-review items` | `issue-implement`'s own items were not all settled at the [non-review gate](#non-review-items-first), so the run stopped on them before merge review posted anything. | Ends the run; see [Non-review items first](#non-review-items-first). |
 | `fatal` | `vrg-ruling` exited 4. | Ends the run. The task never reaches report-ready; see [The resume](#the-resume). |
-| `error` | A command failed; nothing was changed on the issue. | Ends the run with the error shown. A rerun resumes. |
+| `error` | A command failed, or a reviewer's reply lacks an expected protocol line, a stale agent definition ([Review](#review) step 5); nothing was changed on the issue. | Ends the run with the error shown. A rerun resumes. |
 
 The **eligibility line** is the closing comment's first line,
 `Merge review: done: <eligible | not-eligible (<reason>)>; accepted-risk <w>`
@@ -157,7 +157,8 @@ the `--ensure-dir` command prints (below). Every file of the run lives in
 
 Steps are `review`, `check`, then `check-<k>` (`k` from 2 to 9) for each
 further check a ruling grants. Finding IDs are `R<n>`, `C<n>` and
-`C<k>.<n>`. Stop items that are not findings are `M1` (result malformed),
+`C<k>.<n>`. Stop items that are not findings are `M1` (result malformed, for
+any malformed result but a missing protocol line, which is an `error`: [Review](#review) step 5),
 `D1` (a design source not fetched), `D2` (a proxy task's design sources
 cannot be resolved from its primary) and `B1` (the fix base was rebased).
 
@@ -284,10 +285,15 @@ vrg-pr-workflow batch-show --issue '<ref>'
     `<previous issue's commit>..HEAD`. Its subject must end in a space and
     `(#<N>)` for `<ref>`, and must not start with `fixup!`.
 
-  `<base>` is the previous issue's commit as a full SHA, never a moving
-  `origin/develop`: a moved `develop` would put other work in the diff.
-  Read it afresh on every start and resume, since a fold or a clean rebase
-  changes the SHAs. The review and every check use this same `<base>`.
+  The run passes `--base origin/develop` on every request, the review and
+  each check, batch member or not. For a batch member the builder takes the
+  base from the branch (the parent of the issue's own commit) and ignores
+  `--base`, so a batch member never passes the previous issue's commit as
+  `--base`. The run still needs the previous issue's commit as a full SHA
+  for the first-commit and fold steps below, and it never uses a moving
+  `origin/develop` for them: a moved `develop` would put other work in the
+  diff. Read the SHAs afresh on every start and resume, since a fold or a
+  clean rebase changes them.
   The issue's record covers its own commit alone (its first commit with
   its fixups, whichever commits come after it), so the run **may review
   issue `<ref>` while later issues' commits sit on the branch**, as it does
@@ -495,12 +501,14 @@ means the human wants the review: run it.
 3. **The request.**
 
    ```bash
-   vrg-merge-review-request --issue '<ref>' --base <base> --step review \
+   vrg-merge-review-request --issue '<ref>' --base origin/develop --step review \
      [--design-source <dir>/design-<n>-<basename>]... [--pr <PR_URL>]
    ```
 
-   `<base>` is `origin/develop`, or in a batch the previous issue's commit
-   ([In a batch](#in-a-batch)). `--pr` is given on a
+   `--base origin/develop` is passed for a single issue and for a batch
+   member alike. For a batch member the builder takes its base from the
+   branch and ignores `--base`, so the previous issue's commit is never
+   passed as `--base` ([In a batch](#in-a-batch)). `--pr` is given on a
    [fix to an open PR](#fix-to-an-open-pr) only. It prints the request's path. It refuses unless the worktree is clean and
    the last `vrg-validate` was a full, clean run at `HEAD` that passed every
    stage: commit, run `vrg-container-run -- vrg-validate` to green, and run
@@ -561,21 +569,53 @@ means the human wants the review: run it.
    the check passed: it is too long to post whole in the step comment,
    whose limit on GitHub is 65,536 characters.
    Then, on exit 0, the **coverage check**, for every step (a review or a
-   check): the reviewer must have read the whole diff. The driver counts
-   the lines of `<dir>/diff-<step>.patch` as `wc -l < <dir>/diff-<step>.patch`,
-   the newline count. The reviewer counts the same way: the `Read` tool
-   shows an empty line after the final newline, and the reviewer never
-   counts it, so the driver's count is the reviewer's `<total>`. The last
-   non-empty line of `result-<step>.md` must be exactly
-   `Diff read: <read> of <total> lines`, with `<read>` and `<total>` both
-   equal to that count. For a check step only, the non-empty line just
-   before it must be exactly `Fix diff read: <read> of <total> lines`, with
-   `<read>` and `<total>` both equal to `wc -l < <dir>/fix-<step>.patch`.
-   A missing line, a short read or another total, on either line, fails
-   the check. This is a test of those lines alone: the prose is never read
-   for it. A diff too large for the reviewer to page through in one
-   dispatch is not split here: the builder does not split yet.
-5. **On any other failure**, the coverage check included, the result is not acted on in any part. Build the same
+   check): the reviewer must have read the whole diff. Let N be
+   `wc -l < <dir>/diff-<step>.patch`, the newline count. The last non-empty
+   line of `result-<step>.md` must be exactly
+   `Diff read: through line <n>`, where `<n>` is the last line number the
+   reviewer's `Read` showed it. The line passes when `<n>` is N. It also
+   passes when the patch ends with a newline (its last byte is `\n`:
+   `tail -c1 <dir>/diff-<step>.patch | od -An -c` shows `\n`) and `<n>` is
+   N+1. The `Read` tool shows an empty line after the final newline, and the
+   reviewer reports it when `Read` showed it, so N+1 means the reviewer read
+   through that empty line, past every diff line; the driver treats it as a
+   full read of N lines and records that it normalised the count (see
+   [Records](#records)). Each line is normalised on its own. For a check
+   step only, the non-empty line just before it must be exactly
+   `Fix diff read: through line <n>`, judged by the same rule with
+   N = `wc -l < <dir>/fix-<step>.patch`.
+   Any other `<n>` fails the check: `<n>` below N, N+1 on a
+   patch not ending in a newline, N+2 or more, or a malformed line. A line missing
+   altogether is not judged here: step 5 handles it. This is a
+   test of those lines alone: the prose is never read for it.
+   **The old form, for one release.** A reply may still end with
+   `Diff read: <read> of <total> lines` (and `Fix diff read: <read> of <total> lines`)
+   from a reviewer that uses the old form. Under the one-release
+   [compatibility rule](../../docs/site/docs/agents/models.md#protocol-lines-between-a-skill-and-its-agent), that form is accepted for one release, judged by the same rule on the
+   driver's own N: `<read>` is read as `<n>`, and the line passes when `<read>`
+   is N, or N+1 on a newline-ended patch (normalised as above). `<total>` is
+   never consulted, so `80 of 80` on a 114-line diff fails. Acceptance of the
+   old form ends in the plugin release after the first release that carries
+   this change, when the old form is dropped. A diff too large for the reviewer
+   to page through in one dispatch is not split here: the builder does not
+   split yet.
+5. **A missing protocol line**, on a result that passed `vrg-merge-review-check`:
+   the `Diff read:` line, or in a check the `Fix diff read:` line, is absent
+   altogether. The reviewer's definition is then older than this skill, most
+   likely because a plugin release landed mid-session (the
+   [compatibility rule](../../docs/site/docs/agents/models.md#protocol-lines-between-a-skill-and-its-agent)).
+   Building and dispatching again would load the same stale definition, so do
+   neither, and raise no `M1`. The run ends with `error`, showing the human
+   this message, with the missing line named:
+
+   `The reviewer's reply has no "<Diff read | Fix diff read>" line. The vergil:merge-reviewer definition loaded in this session is likely older than the merge-review skill (a plugin release mid-session). Run /reload-plugins in this session, then run merge-review again to resume.`
+
+   Nothing in the reply is acted on or posted. A rerun does not reuse this
+   result: it is not a checked one, so the [resume](#where-the-run-stands)
+   builds the step again.
+
+   **On any other failure**, a wrong count or a short read included, the
+   result is not acted on in any part. Build the same
    step again (the builder gives it a new `request_id`, as the protocol
    requires), clear, dispatch once more, confirm the capture and check. A second failure is a
    stop with item `M1` ([The stop](#the-stop)): `retry` runs the step
@@ -803,16 +843,18 @@ The steps, steps 1 and 2 made by whoever **Who fixes** names:
    the previous check for `check-<k>`.
 
    ```bash
-   vrg-merge-review-request --issue '<ref>' --base <base> --step <step> \
+   vrg-merge-review-request --issue '<ref>' --base origin/develop --step <step> \
      [--design-source <path>]... [--pr <PR_URL>] \
      --fix-base <head_sha of request-<prev>.json> \
      --earlier-result <dir>/result-review.md [--earlier-result <dir>/result-check.md ...] \
      --fix-id <ID>... [--ruled-id <ID>...]
    ```
 
-   - `<base>` is the one the review used
-     ([In a batch](#in-a-batch)), and `--pr` is given exactly when the
-     review gave it ([Fix to an open PR](#fix-to-an-open-pr)).
+   - `--base origin/develop` is given as the review gave it, for a single
+     issue and for a batch member alike; a batch member's builder ignores it
+     and takes its base from the branch ([In a batch](#in-a-batch)). `--pr`
+     is given exactly when the review gave it
+     ([Fix to an open PR](#fix-to-an-open-pr)).
    - `--fix-base` is exactly the `head_sha` recorded in
      `request-<prev>.json`, the `HEAD` the previous step judged. Never pass
      any other commit, such as the current `HEAD` or a guess at the
@@ -1081,6 +1123,7 @@ Request: <request_id>
 - R2: security finding, details given privately
 - R4 pre-existing, docs/y.md: <summary> Tracked: owner/repo#N
 Fix status: R1 fixed, R3 not fixed
+Count normalised: <Diff read | Fix diff read | both>: read through line N+1 as N
 Edited human comments left out: <e>
 Reviewer usage: <tokens, duration, when the completion notice gave it>
 
@@ -1127,6 +1170,10 @@ Reviewer usage: <tokens, duration, when the completion notice gave it>
   `request-review.json` is above 0; `<e>` is that number. It tells the
   human that the reviewer did not see those comments, so a scope change
   made by editing a comment did not reach it.
+- `Count normalised:` appears in a step comment only when the coverage
+  check normalised a count (a line that reads through line N+1 is taken as
+  N, see [Review](#review) step 4); name the line or lines it normalised, or
+  `both`. Omit the line otherwise.
 
 **The closing comment**, one per run, posted after any `vrg-ruling respond`
 and before report-ready (on an open PR, before `pr-watch` pushes). It is

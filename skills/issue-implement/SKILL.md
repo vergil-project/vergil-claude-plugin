@@ -268,7 +268,12 @@ drafts it at the gate.
    sort, and resume at
    [Submit and watch to the merge](#submit-and-watch-to-the-merge),
    running `pr-watch` on the PR, with the writer as that section says,
-   if one is already open for the branch.
+   if one is already open for the branch. Otherwise, if the task's own
+   worktree exists (`vrg-git worktree list` shows
+   `.worktrees/issue-<N>-<slug>` on `feature/<N>-<slug>`), the run stopped
+   during implementation, the stale-definition stop included: skip step 7,
+   `cd` into it, run the [Resume](#resume) sort, and continue at
+   [Implement](#implement) on its work there.
 7. **Create the worktree for this issue** from the repo root and work inside it
    (pick a 2–4 token kebab slug):
 
@@ -357,6 +362,11 @@ Dispatch the writer with the Agent tool:
   - the instruction to end with its result block, exactly as its
     definition gives it.
 
+Before every writer dispatch, the driver records the worktree's `HEAD`
+(`vrg-git -C <worktree> rev-parse HEAD`). The [escalation](#escalation)
+undoes the writer's commits back to it and keeps its changes as
+uncommitted work.
+
 ### Check the writer's result
 
 Check the result before anything else reads it, merge review included:
@@ -365,7 +375,10 @@ Check the result before anything else reads it, merge review included:
    its first line `Implementer result: green` or
    `Implementer result: stuck`, with its `Commits:`, `Validate runs:`,
    `Tried:` and `Notes:` lines. A `stuck`, or a block that is missing or
-   malformed, is a writer failure.
+   malformed, is a writer failure, except a block missing one of those
+   lines altogether: that is a stale definition, not a bad result, and it
+   is handled by the [escalation](#escalation) below, not retried. A first
+   line that is present but reads as neither form is malformed.
 2. **The tree is clean:** `vrg-git -C <worktree> status --porcelain`
    prints nothing.
 3. **The commits are on the branch:** each commit the block names is in
@@ -404,9 +417,29 @@ says. A fabricated `green` never reaches merge review.
 ### Escalation
 
 A writer failure is a `stuck` result, or a `green` that fails the check.
-On the first, dispatch the writer once more as above, adding
-`model: "sonnet"` (exactly that, and no other model), and pass on the first attempt's `Tried:` line or what
-the check found (and the dirty state, if the tree is not clean). Each
+A result block that lacks one of its expected lines (check 1) is not a
+writer failure and is not retried: the writer's definition is older than
+this skill, most likely because a plugin release landed mid-session (the
+[compatibility rule](../../docs/site/docs/agents/models.md#protocol-lines-between-a-skill-and-its-agent)).
+A retry would load the same stale definition. So the run stops at once,
+as a problem the driver cannot resolve. Nothing in the block is acted on,
+so before it shows the message the driver first undoes that dispatch's
+commits with `vrg-git reset --soft <the HEAD recorded before that dispatch>`,
+in the worktree. The soft reset keeps every change in the tree as
+uncommitted work. Do NOT run `clean`: nothing is lost, including uncommitted
+work from an earlier interrupted run. Without the reset, the writer's
+commits would stay on the branch with no ledger line, and a rerun would
+fail check 5 on them; the soft reset removes them from the branch. A rerun's
+existing [Resume](#resume) sort (step 3: no marker, dirty tree) then hands
+the dirty tree to the writer to finish. Then it shows the human this
+message, with the missing line named:
+
+`The implementer's result block lacks the "<line>" line. The vergil:implementer definition loaded in this session is likely older than the issue-implement skill (a plugin release mid-session). Run /reload-plugins in this session, then run issue-implement again to resume. The writer's commits from this dispatch were undone and its changes kept in the tree as uncommitted work, so the rerun hands them to the writer to finish.`
+
+Any other writer failure gets one retry:
+dispatch the writer once more as above, adding `model: "sonnet"` (exactly
+that, and no other model), and pass on the first attempt's `Tried:` line or
+what the check found (and the dirty state, if the tree is not clean). Each
 writer dispatch has one such budget, shared by both kinds of failure:
 the implementation, each merge-review fix and each CI fix get one each.
 A second failure of either kind on the same dispatch stops the run for
@@ -936,14 +969,24 @@ notification; do not poll it. Never pass `--release`, and never use the
 branch-list or `--issue`/`--summary`/`--title` modes: submit refuses them
 for agents.
 
+**The release lock.** While a release holds the repository's lock,
+`vrg-submit-pr` pushes nothing and opens no PR, in every mode, and exits 7.
+Fail fast is the default, and the run keeps it. Pass `--wait-for-release`
+only when the prompt that dispatched the run says to wait for a release
+(`epic-implement`'s `adhoc` mode does, as ad-hoc tasks are background work)
+or the driver rules it after an exit 7. The submit then polls the lock until
+it clears, within `$VRG_FINALIZE_DEADLINE`, and goes on as usual; submitting
+that way is the same consent to merge. Never wait on your own judgment.
+
 Act on its exit status:
 
 | Exit | Then |
 | --- | --- |
 | 0 | The PR merged and `develop` is settled. Run the **`pr-watch`** skill (`vergil:pr-watch`) on the PR too: its preflight sees it merged and goes straight to its [The PR merged](../pr-watch/SKILL.md#the-pr-merged) step, which reads the review comments posted during the wait and proposes a follow-up for each one still unaddressed. Finalize has already counted the merge, so it is not rerun. Then tell the human it merged, with its URL. The task is done. |
-| 3 | Not merged (or merged with a provenance violation). If no PR opened, show submit's output and stop: its refusal names the cause, and a re-run once it is fixed submits normally. Otherwise run the **`pr-watch`** skill (`vergil:pr-watch`) on the PR, starting from the reason finalize's report gives it, and pass it "writer" ([its writer input](../pr-watch/SKILL.md#who-fixes--the-writer-input)), so the code of its fixes goes to the writer. |
+| 3 | Not merged (or merged with a provenance violation). If no PR opened, show submit's output and stop: its refusal names the cause, and a re-run once it is fixed submits normally. Otherwise run the **`pr-watch`** skill (`vergil:pr-watch`) on the PR, starting from the reason finalize's report gives it, and pass it "writer" ([its writer input](../pr-watch/SKILL.md#who-fixes--the-writer-input)), so the code of its fixes goes to the writer, and also "wait" when this run's own dispatch said to wait for a release. |
 | 4 | `develop` did not validate after the settle. Stop and tell the human, with the output. |
-| 6 | Held by release: a release holds the lock and the PR is still held at the deadline. Not a failure. Report the release it names (version and stage), then re-run the same watch from the main clone: `cd <main clone> && vrg-finalize-pr <PR URL>` (it is open), never with `--release`, and never turn auto-merge on by hand. Repeat until it exits 0, 3 or 4, then act as those rows say. |
+| 6 | Held by release, at the deadline. Not a failure. Report the release it names (version and stage). If a PR is open (finalize's watch ran out, the PR still held by the release), re-run the watch from the main clone: `cd <main clone> && vrg-finalize-pr <PR URL>`, never with `--release`, and never turn auto-merge on by hand. If the submit itself waited (`--wait-for-release`) and ran out at the deadline, nothing was pushed and no PR was opened, so re-run the same `vrg-submit-pr --wait-for-release` from the worktree. Repeat until it exits 0, 3 or 4, then act as those rows say. |
+| 7 | Held by release, and the submit did not wait: nothing pushed, and no PR opened by the submit (the branch is already pushed and reported ready by `report-ready`). Not a failure, and the run does not decide. End the run reporting a stop that names the release (its holder, version, stage and health, as the output gives them) and says the PR is not opened. The driver decides: re-submit waiting (a new run of this skill resumes at this step, its prompt saying to wait for the release, so the run submits with `--wait-for-release`), hold the work to submit after the release, or stop. With the human present, ask them which. Never retry with other flags, and never push by hand. |
 | 1, or any other | A refusal or a tool error. Show its output and stop; never retry with other flags. |
 
 `vrg-finalize-pr` runs only from the repo's main clone and refuses inside a
@@ -1330,7 +1373,9 @@ is a collapsed batch: see
 4. Continue at the first issue in the list that is not finished. With a
    `merge-review/` directory, resume its merge review from the state the
    directory holds (the skill works out where it stands); with none, from
-   the start of its review, finishing and validating its work first. A
+   the start of its review, finishing and validating its work first (any
+   uncommitted work a stale-definition stop left in the tree is part of
+   that, and the Resume sort in step 3 hands it to the writer). A
    closed review with its commit not yet folded goes straight to the
    fold. If any later issue already has a commit on the branch, stop and
    ask the human.
@@ -1377,13 +1422,25 @@ with the word its `Human ruling:` line records
   finished ones.
 - **Unbatch** (`unbatch`): the batch's markers come off and no issue
   stays in it. Each whole group then starts afresh as a batch
-  (`batch-start`, its members in the group's build order). A group of
-  one member goes to the single-issue path, since `batch-start` needs at
-  least two issues, and each standalone task is left to its own PR. The
-  members' finished commits stay on the branch for the fresh batch, each
+  (`batch-start`, its members in the group's build order). The members'
+  finished commits stay on the branch for the fresh batch, each
   merge-reviewed again as the chained gate requires: each record covers
-  its own commit together with every commit before it. The batch
-  worktree is removed only when no work is left in it (step 5 below).
+  its own commit together with every commit before it. A group of one
+  member goes to the single-issue path, since `batch-start` needs at
+  least two issues, and each standalone task is left to its own PR. For
+  each issue on the single-issue path:
+  - it gets its own worktree `.worktrees/issue-<N>-<slug>` on
+    `feature/<N>-<slug>` from `origin/develop`, and runs the ordinary
+    single-issue path from [Preflight](#preflight) step 7;
+  - its finished batch commit may be cherry-picked onto that branch with
+    `vrg-git cherry-pick <sha>` when it applies cleanly. The issue then
+    gets a full merge review as a fresh review, since its old record does
+    not carry over to the new base. A pick that conflicts is aborted with
+    `vrg-git cherry-pick --abort`, and the issue is redone in its own
+    worktree.
+
+  The batch worktree and branch are removed under step 5 below, once
+  every such issue's work is carried over or deliberately dropped.
 
 In a batch that holds a release group, every choice moves whole groups
 and standalone tasks, and the stop offers only what it can do that way:
@@ -1451,13 +1508,16 @@ discards its work and returns it to its epic as an ordinary open task:
 5. **Remove the batch worktree when no work is left in it**: when you
    reset to `base_sha` in step 1 and `batch-extract` has left fewer than
    two issues in the batch (an extraction of the batch's first issue
-   with one issue left). An unbatch keeps the finished commits on the
-   branch, so it leaves work in the worktree and this removal does not
-   apply to it. When the removal applies, an issue still in the batch
-   has no commit, so no later run could find the worktree by its
-   subject ([Finding its worktree](#a-batch-left-with-one-issue)), and
-   the worktree would be stranded. From the main clone, check that it
-   holds no edit and no commit, then remove it and its branch:
+   with one issue left). An unbatch that restarts a group as a batch
+   keeps the finished commits on the branch, so this removal does not
+   apply to it. An unbatch that sends every issue to the single-issue
+   path does remove it, once each such issue's work is on its own branch
+   (carried over or redone there) or the human ruled it dropped. When
+   the removal applies, an issue still in the batch has no commit, so no
+   later run could find the worktree by its subject
+   ([Finding its worktree](#a-batch-left-with-one-issue)), and the
+   worktree would be stranded. From the main clone, check that it holds
+   no edit and no commit, then remove it and its branch:
 
    ```bash
    (cd .worktrees/issue-<M>-batch-<slug> && vrg-git status --porcelain)
@@ -1466,13 +1526,19 @@ discards its work and returns it to its epic as an ordinary open task:
    vrg-git branch -D feature/<M>-batch-<slug>
    ```
 
-   Both checks must print nothing. If either prints anything or fails,
-   or `worktree remove` refuses, stop and ask the human: never pass
-   `--force`, and never remove a worktree holding uncommitted edits or a
-   commit. An issue left in the batch is then an ordinary open task. If
-   the human ruled that the batch goes on with it, run it as a single
-   issue from [Preflight](#preflight) step 7, in a new worktree of its
-   own.
+   The status check must print nothing in either case. After an
+   extraction the log check must print nothing too. After an unbatch the
+   log check lists the batch's commits that were carried over, so each
+   commit it lists must either be present on its issue's own branch
+   (carried over, or redone there; check with
+   `vrg-git log --oneline origin/develop..feature/<N>-<slug>`) or be
+   ruled dropped by the human. If any check shows otherwise or fails, or
+   `worktree remove` refuses, stop and ask the human: never pass
+   `--force`, and never remove a worktree holding uncommitted edits or
+   unaccounted commits. An issue left in the batch is then an ordinary
+   open task. If the human ruled that the batch goes on with it, run it
+   as a single issue from [Preflight](#preflight) step 7, in a new
+   worktree of its own.
 6. Record the ruling as §1.7 says.
 
 ### A batch left with one issue
