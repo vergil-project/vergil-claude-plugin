@@ -55,6 +55,15 @@ is a JSON object (`merge-review-request/1`) with these fields:
 - `epic_open_tasks`: the epic's open tasks, `{ref, title}`; work already
   planned there. On a batch PR it leaves out every issue of the batch.
 
+A `--pr` request, one made after the PR was submitted, adds these two fields
+as well. A request without `--pr` carries neither, and either field may be
+absent:
+
+- `pr_head_sha`: the PR's head as submitted.
+- `fix_commits`: every commit from `pr_head_sha` to `head_sha`, oldest first,
+  each `{sha, subject}`. An empty list means no fix commits; `null` means the
+  fix commits could not be told. See [Fix commits](#fix-commits).
+
 A step on a **batch PR** (one PR closing several issues, one commit each)
 adds:
 
@@ -117,6 +126,28 @@ Work is `out-of-scope` only when the scope of the issue its commit
 belongs to did not ask for it; another batch issue's work, in that
 issue's own commits, is in scope. Work an issue's scope asks for and its
 own commits do not do is a missing-work defect of that issue.
+
+## Fix commits
+
+A `--pr` request marks the commits made after the PR was submitted. Judge
+each fix commit against the fix it was meant to make, not against its own
+subject or original description. The fix's text is the issue's after-submit
+text (what the issue says after the PR was submitted: its after-submit
+section, or edits the human recorded in `issue_comments`) or a trusted human
+ruling in `issue_comments`. On a batch PR, a fix commit answers to the
+after-submit text of the issue its subject's `(#N)` names. Never use the
+unamended body or the commit's description as that text. A fix that does
+what that text or ruling says is not a finding. The security rules still
+apply to a fix.
+
+- Empty `fix_commits`, or no field: there are no fix commits to mark, so
+  nothing in this section changes. Judge as the rest of this prompt says.
+- `fix_commits: null`: the PR's head is not an ancestor of `head_sha`, so
+  the branch was rebased after submit and the fix commits could not be told.
+  Judge every commit against the issue's after-submit text and the human's
+  rulings, and say plainly in the prose, before the final `Diff read` line,
+  that you could not identify the fix commits. Do not guess which commits
+  are fixes.
 
 ## Read the whole diff
 
