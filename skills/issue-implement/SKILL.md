@@ -1377,13 +1377,25 @@ with the word its `Human ruling:` line records
   finished ones.
 - **Unbatch** (`unbatch`): the batch's markers come off and no issue
   stays in it. Each whole group then starts afresh as a batch
-  (`batch-start`, its members in the group's build order). A group of
-  one member goes to the single-issue path, since `batch-start` needs at
-  least two issues, and each standalone task is left to its own PR. The
-  members' finished commits stay on the branch for the fresh batch, each
+  (`batch-start`, its members in the group's build order). The members'
+  finished commits stay on the branch for the fresh batch, each
   merge-reviewed again as the chained gate requires: each record covers
-  its own commit together with every commit before it. The batch
-  worktree is removed only when no work is left in it (step 5 below).
+  its own commit together with every commit before it. A group of one
+  member goes to the single-issue path, since `batch-start` needs at
+  least two issues, and each standalone task is left to its own PR. For
+  each issue on the single-issue path:
+  - it gets its own worktree `.worktrees/issue-<N>-<slug>` on
+    `feature/<N>-<slug>` from `origin/develop`, and runs the ordinary
+    single-issue path from [Preflight](#preflight) step 7;
+  - its finished batch commit may be cherry-picked onto that branch with
+    `vrg-git cherry-pick <sha>` when it applies cleanly. The issue then
+    gets a full merge review as a fresh review, since its old record does
+    not carry over to the new base. A pick that conflicts is aborted with
+    `vrg-git cherry-pick --abort`, and the issue is redone in its own
+    worktree.
+
+  The batch worktree and branch are removed under step 5 below, once
+  every such issue's work is carried over or deliberately dropped.
 
 In a batch that holds a release group, every choice moves whole groups
 and standalone tasks, and the stop offers only what it can do that way:
@@ -1451,13 +1463,16 @@ discards its work and returns it to its epic as an ordinary open task:
 5. **Remove the batch worktree when no work is left in it**: when you
    reset to `base_sha` in step 1 and `batch-extract` has left fewer than
    two issues in the batch (an extraction of the batch's first issue
-   with one issue left). An unbatch keeps the finished commits on the
-   branch, so it leaves work in the worktree and this removal does not
-   apply to it. When the removal applies, an issue still in the batch
-   has no commit, so no later run could find the worktree by its
-   subject ([Finding its worktree](#a-batch-left-with-one-issue)), and
-   the worktree would be stranded. From the main clone, check that it
-   holds no edit and no commit, then remove it and its branch:
+   with one issue left). An unbatch that restarts a group as a batch
+   keeps the finished commits on the branch, so this removal does not
+   apply to it. An unbatch that sends every issue to the single-issue
+   path does remove it, once each such issue's work is on its own branch
+   (carried over or redone there) or the human ruled it dropped. When
+   the removal applies, an issue still in the batch has no commit, so no
+   later run could find the worktree by its subject
+   ([Finding its worktree](#a-batch-left-with-one-issue)), and the
+   worktree would be stranded. From the main clone, check that it holds
+   no edit and no commit, then remove it and its branch:
 
    ```bash
    (cd .worktrees/issue-<M>-batch-<slug> && vrg-git status --porcelain)
@@ -1466,13 +1481,19 @@ discards its work and returns it to its epic as an ordinary open task:
    vrg-git branch -D feature/<M>-batch-<slug>
    ```
 
-   Both checks must print nothing. If either prints anything or fails,
-   or `worktree remove` refuses, stop and ask the human: never pass
-   `--force`, and never remove a worktree holding uncommitted edits or a
-   commit. An issue left in the batch is then an ordinary open task. If
-   the human ruled that the batch goes on with it, run it as a single
-   issue from [Preflight](#preflight) step 7, in a new worktree of its
-   own.
+   The status check must print nothing in either case. After an
+   extraction the log check must print nothing too. After an unbatch the
+   log check lists the batch's commits that were carried over, so each
+   commit it lists must either be present on its issue's own branch
+   (carried over, or redone there; check with
+   `vrg-git log --oneline origin/develop..feature/<N>-<slug>`) or be
+   ruled dropped by the human. If any check shows otherwise or fails, or
+   `worktree remove` refuses, stop and ask the human: never pass
+   `--force`, and never remove a worktree holding uncommitted edits or
+   unaccounted commits. An issue left in the batch is then an ordinary
+   open task. If the human ruled that the batch goes on with it, run it
+   as a single issue from [Preflight](#preflight) step 7, in a new
+   worktree of its own.
 6. Record the ruling as §1.7 says.
 
 ### A batch left with one issue
