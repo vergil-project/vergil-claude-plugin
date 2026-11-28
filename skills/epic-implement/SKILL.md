@@ -119,7 +119,9 @@ Do **not** rely on any single tool as a state engine. Reconstruct position by:
    and whose `blocked` is false. A child with `blocked: true` stays off the
    frontier even when the plan names no blocker for it, and is never
    dispatched: list it, with its `open_blockers` refs, in the plan of work
-   you show the human.
+   you show the human. A member of a release group is the exception: it is
+   judged by its group's `runnable` and `blocked_by` instead, since its
+   `blocked` may be true only because a sibling in the group blocks it.
 
 `vrg-epic-audit` supplies the task list and states, and its drift-audit mode
 (no `--epic`) may be consulted as a **consistency check** (linking, drift), but
@@ -231,7 +233,7 @@ naming every issue in order; the run starts the batch and works it as
 `issue-implement`'s
 [Batch mode](../issue-implement/SKILL.md#batch-mode--a-list-of-issues) says.
 
-**Release groups.** A group is a set of members that ships in one batch.
+**Release groups.** A group is a set of members that ships in one batch. A group is one repo's, since a PR closes only issues in its own repo, so a group never spans repos.
 Read the groups from the `groups` key of the step 2 audit JSON. A group with
 `runnable: true` is dispatched as one batch of its `members`, in build order
 (the order `members` lists them): the plan of work and the batch-form prompt
