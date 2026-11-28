@@ -34,4 +34,8 @@ task worktree. Derive the main clone from inside your worktree with
 run `cd <main clone> && vrg-finalize-pr <PR URL>`.
 
 Your final report says how the run ended, in the form your prompt asks
-for.
+for. Every fact it states (commit SHAs, the issue each commit belongs
+to, which issue a fold or fixup landed in, gate and validation results)
+is taken from tool output of this run, never from memory. Where a fold
+or fixup is reported, the report names the commit SHA it landed in, as
+the tool printed it.
