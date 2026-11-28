@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.1.103] - 2026-11-28
+
+### Bug fixes
+
+- count the merge reviewer's diff lines as wc -l does (#1506)
+
 ## [2.1.102] - 2026-11-28
 
 ### Bug fixes
