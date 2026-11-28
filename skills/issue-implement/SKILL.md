@@ -365,7 +365,10 @@ Check the result before anything else reads it, merge review included:
    its first line `Implementer result: green` or
    `Implementer result: stuck`, with its `Commits:`, `Validate runs:`,
    `Tried:` and `Notes:` lines. A `stuck`, or a block that is missing or
-   malformed, is a writer failure.
+   malformed, is a writer failure, except a block missing one of those
+   lines altogether: that is a stale definition, not a bad result, and it
+   is handled by the [escalation](#escalation) below, not retried. A first
+   line that is present but reads as neither form is malformed.
 2. **The tree is clean:** `vrg-git -C <worktree> status --porcelain`
    prints nothing.
 3. **The commits are on the branch:** each commit the block names is in
@@ -404,9 +407,20 @@ says. A fabricated `green` never reaches merge review.
 ### Escalation
 
 A writer failure is a `stuck` result, or a `green` that fails the check.
-On the first, dispatch the writer once more as above, adding
-`model: "sonnet"` (exactly that, and no other model), and pass on the first attempt's `Tried:` line or what
-the check found (and the dirty state, if the tree is not clean). Each
+A result block that lacks one of its expected lines (check 1) is not a
+writer failure and is not retried: the writer's definition is older than
+this skill, most likely because a plugin release landed mid-session (the
+[compatibility rule](../../docs/site/docs/agents/models.md#protocol-lines-between-a-skill-and-its-agent)).
+A retry would load the same stale definition. So the run stops at once,
+as a problem the driver cannot resolve, and shows the human this message,
+with the missing line named:
+
+`The implementer's result block lacks the "<line>" line. The vergil:implementer definition loaded in this session is likely older than the issue-implement skill (a plugin release mid-session). Run /reload-plugins in this session, then run issue-implement again to resume.`
+
+Nothing in the block is acted on. Any other writer failure gets one retry:
+dispatch the writer once more as above, adding `model: "sonnet"` (exactly
+that, and no other model), and pass on the first attempt's `Tried:` line or
+what the check found (and the dirty state, if the tree is not clean). Each
 writer dispatch has one such budget, shared by both kinds of failure:
 the implementation, each merge-review fix and each CI fix get one each.
 A second failure of either kind on the same dispatch stops the run for
