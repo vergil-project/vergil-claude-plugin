@@ -201,7 +201,7 @@ Loop:
    row of [`vrg-pr-await` waits for the merge](#vrg-pr-await-waits-for-the-merge--one-wait-per-pass-dont-poll)
    says, and re-run the same wait, looping from step 2. It is never a
    tool error. Any other exit is an error: show it to the human and stop.
-4. Once a fix is pushed, the rerun of `vrg-finalize-pr`
+4. Once a fix is pushed, the rerun of `vrg-finalize-pr` from the main clone
    ([Before every push](#before-every-push) step 5) is the next wait, in
    place of `vrg-pr-await`; act on its exit as that step says, then
    **loop** from step 1. The new head re-triggers CI, and auto-merge lands
@@ -367,9 +367,13 @@ one can merge unreviewed or unchecked code, because auto-merge stays on.
    violation, a head the gates refuse, a frozen branch, or a step it
    could not complete). Never retry with other flags, and never work
    around it with `vrg-git push`.
-5. **Rerun `vrg-finalize-pr <PR>` yourself**, never with `--release`. It
-   watches the fixed head until the PR lands, then counts it as merged
-   and settles `develop`. The merge-review judgment of the fixed head is
+5. **Rerun `vrg-finalize-pr` yourself**, never with `--release`. It runs
+   only from the repo's main clone and refuses inside a task worktree, so
+   the rerun is `cd <main clone> && vrg-finalize-pr <PR URL>`, where the
+   main clone is `dirname "$(vrg-git rev-parse --path-format=absolute --git-common-dir)"`,
+   run from the worktree. Every rerun of `vrg-finalize-pr` in this skill
+   follows this rule. It watches the fixed head until the PR lands, then
+   counts it as merged and settles `develop`. The merge-review judgment of the fixed head is
    made by the push itself (`vrg-submit-pr --push`, step 4), not by this
    rerun, which only waits and counts. Wait for
    it as for `vrg-pr-await`: a background command where the harness
@@ -381,7 +385,7 @@ one can merge unreviewed or unchecked code, because auto-merge stays on.
    | 0 | Go to [The PR merged](#the-pr-merged); finalize has counted it. |
    | 3 | Act on the PR's reason in its report, as [Finalize's reasons](#finalizes-reasons--what-to-do-for-each) says, then loop. |
    | 4 | `develop` did not validate. Stop and tell the human, with the output. Push nothing. |
-   | 6 | A release holds the lock and the PR is still held at the deadline. Not a failure: report the release it names (version and stage) and re-run `vrg-finalize-pr <PR>`. Never arm auto-merge by hand. |
+   | 6 | A release holds the lock and the PR is still held at the deadline. Not a failure: report the release it names (version and stage) and re-run `vrg-finalize-pr` from the main clone, as step 5's rule says. Never arm auto-merge by hand. |
    | anything else | A tool error: show it to the human and stop. Push nothing. |
 
 ## Batch PRs — fold every fix into its issue's commit
@@ -465,10 +469,11 @@ itself.
 | `failed: refused (<reason>)` | Stop and tell the human, naming the reason the one PR path gave for refusing to re-arm the PR. Push nothing, and never arm auto-merge by hand. |
 | `failed: closed` | Stop and tell the human. Never reopen it. |
 | `failed: not a develop PR` | Stop and tell the human. Finalize does not watch it, and neither does this skill. |
-| `held by release <version> (stage <stage>, ...)` | Not a failure. A release holds the lock: report the release it names, then re-run `vrg-finalize-pr <PR>` (the same watch). Never arm auto-merge by hand. |
+| `held by release <version> (stage <stage>, ...)` | Not a failure. A release holds the lock: report the release it names, then re-run the same watch from the main clone: `cd <main clone> && vrg-finalize-pr <PR URL>` ([Before every push](#before-every-push) step 5). Never arm auto-merge by hand. |
 | merged, with a provenance violation flagged | Nothing to fix on the branch. Tell the human, who investigates it; push nothing. |
 
-After any fix is pushed, you rerun `vrg-finalize-pr <PR>`
+After any fix is pushed, you rerun `vrg-finalize-pr` from the main clone,
+`cd <main clone> && vrg-finalize-pr <PR URL>`
 ([Before every push](#before-every-push) step 5), which counts the PR as
 merged once it lands.
 
@@ -482,8 +487,8 @@ propose a follow-up for each one still unaddressed. `issue-implement`
 comes here straight after a submit that merged, for these comments. If no
 finalize run has counted the merge (it merged during a `vrg-pr-await`
 wait), run
-`vrg-finalize-pr <PR>` yourself, never with `--release`, so it counts the
-PR and settles `develop`, and act on its exit as
+`cd <main clone> && vrg-finalize-pr <PR URL>` yourself, never with
+`--release`, so it counts the PR and settles `develop`, and act on its exit as
 [Before every push](#before-every-push) step 5 says. Once the merge is
 counted, the PR's `writer-commits` ledger goes (each member issue's, for a
 batch), as [issue-implement](../issue-implement/SKILL.md#submit-and-watch-to-the-merge)
