@@ -5281,6 +5281,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Protocol lines between a skill and its agent">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#releasing-a-protocol-change" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Releasing a protocol change
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -5410,6 +5427,23 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Protocol lines between a skill and its agent">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#releasing-a-protocol-change" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Releasing a protocol change
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -5727,7 +5761,8 @@ installed one. The rule and the diagnosis are the whole mechanism.</p>
 <p>The lines covered today, each in its current form:</p>
 <ul>
 <li><code>merge-review</code>'s <code>Diff read:</code> and <code>Fix diff read:</code> lines, which close the
-  reply of <code>vergil:merge-reviewer</code>.</li>
+  reply of <code>vergil:merge-reviewer</code>. The form is <code>through line &lt;n&gt;</code>; the old
+  <code>&lt;read&gt; of &lt;total&gt; lines</code> form is accepted for one release.</li>
 <li>The <code>Implementer result:</code> block of <code>vergil:implementer</code>: its first line,
   then <code>Commits:</code>, <code>Validate runs:</code>, <code>Tried:</code> and <code>Notes:</code>. <code>issue-implement</code>
   checks it.</li>
@@ -5735,6 +5770,18 @@ installed one. The rule and the diagnosis are the whole mechanism.</p>
   report takes its form from the dispatch prompt, so there is nothing for a
   skill to accept.</li>
 </ul>
+<h3 id="releasing-a-protocol-change">Releasing a protocol change<a class="headerlink" href="#releasing-a-protocol-change" title="Permanent link">&para;</a></h3>
+<p>When a protocol line between a skill and its agent is also checked in
+vergil-tooling, each side accepts both forms for one release, under the
+compatibility rule above. Whichever side would reject the other's new
+form must not be released first. The PR that changes either side names
+the paired task and the release order.</p>
+<p>Worked example: on 2026-11-28 the merge reviewer's <code>Diff read:</code> line
+changed to <code>through line &lt;n&gt;</code> (vergil-project/vergil-claude-plugin#1524).
+Rule 11 of <code>vrg-merge-review-check</code> in vergil-tooling knew only the old
+<code>&lt;read&gt; of &lt;total&gt; lines</code> form until vergil-project/vergil-tooling#5445
+merged, so the plugin release went first and the vergil-tooling release
+waited for #5445.</p>
 <h2 id="changing-or-reverting-a-pin">Changing or reverting a pin<a class="headerlink" href="#changing-or-reverting-a-pin" title="Permanent link">&para;</a></h2>
 <p>Each pin is a one-line change:</p>
 <ul>
