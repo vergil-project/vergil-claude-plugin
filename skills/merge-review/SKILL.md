@@ -311,13 +311,16 @@ vrg-pr-workflow batch-show --issue '<ref>'
   commits on the branch, a fixup would sit after them, and the tooling
   refuses a fixup with another commit between it and its commit; so
   `issue-implement` folds the fix at once, onto the previous issue's
-  commit (its rebase, a conflict aborting it into an `error`). The fold is
-  a driver rebase, checked as [After a driver rebase](../issue-implement/SKILL.md#after-a-driver-rebase)
+  commit (its rebase). A conflicting fold is `vrg-git rebase --abort` and a
+  [batch stop](../issue-implement/SKILL.md#batch-stops), as
+  [issue-implement's Each issue, in order](../issue-implement/SKILL.md#each-issue-in-order)
+  step 3 says. The fold is a driver rebase, checked as
+  [After a driver rebase](../issue-implement/SKILL.md#after-a-driver-rebase)
   says: a `fatal:` from git aborts it and it is retried once, and every
   ledger subject must still be on the branch exactly once, a missing or
   duplicated subject being an `error` that names the subject, never
-  repaired silently. The fold moves `HEAD`, so the check that follows stops with `B1` and the human
-  rules a fresh review of the new `HEAD`.
+  repaired silently. The fold moves `HEAD`, so the check that follows stops
+  with `B1` and the human rules a fresh review of the new `HEAD`.
 - **Any other exit,** `<ref>` missing from the printed list, no single
   previous issue's commit, or a first commit that does not carry `<ref>`:
   an `error`. Show the human the output and stop. Never fall back to
@@ -1207,8 +1210,9 @@ vrg-merge-review-close --issue '<ref>' --outcome '<eligible | not-eligible (<rea
 ```
 
 `--outcome` is exactly the eligibility line's. The command computes the
-head and the change fingerprint itself (for an issue of a batch, that
-issue's own change from the previous issue's commit), adds the record
+head and the change fingerprint itself (for an issue of a batch, the
+issue's own commit alone, diffed from that commit's parent: the previous
+issue's commit once it is folded to one commit), adds the record
 line right below the eligibility line (below the branch line, when there
 is one),
 `Merge review record: head=<sha> fingerprint=<hex> outcome=<outcome>`,
