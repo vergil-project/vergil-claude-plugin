@@ -311,8 +311,12 @@ vrg-pr-workflow batch-show --issue '<ref>'
   commits on the branch, a fixup would sit after them, and the tooling
   refuses a fixup with another commit between it and its commit; so
   `issue-implement` folds the fix at once, onto the previous issue's
-  commit (its rebase, a conflict aborting it into an `error`). The fold
-  moves `HEAD`, so the check that follows stops with `B1` and the human
+  commit (its rebase, a conflict aborting it into an `error`). The fold is
+  a driver rebase, checked as [After a driver rebase](../issue-implement/SKILL.md#after-a-driver-rebase)
+  says: a `fatal:` from git aborts it and it is retried once, and every
+  ledger subject must still be on the branch exactly once, a missing or
+  duplicated subject being an `error` that names the subject, never
+  repaired silently. The fold moves `HEAD`, so the check that follows stops with `B1` and the human
   rules a fresh review of the new `HEAD`.
 - **Any other exit,** `<ref>` missing from the printed list, no single
   previous issue's commit, or a first commit that does not carry `<ref>`:
