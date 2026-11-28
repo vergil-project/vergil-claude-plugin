@@ -21,5 +21,8 @@ vrg-vm update --all
 versions = ["latest"]
 integration-tests = false
 
+[markdownlint]
+paths = ["skills/"]
+
 [dependencies]
 vergil = "v2.1"

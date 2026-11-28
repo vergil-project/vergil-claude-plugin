@@ -270,7 +270,7 @@ fixture-run <epic-ref> <fixture>[,<fixture>…] --validates <what> --after <owne
 For each fixture, in the order given, file (a), then (r), then (b), each
 with `vrg-issue-create` and a body file. Write the body files to a fresh
 scratch directory (`mktemp -d`), one per task, filled from the
-[templates](#templates). A `## ` line in an operational body file starts a
+[templates](#templates). A `` ## `` line in an operational body file starts a
 section, so a template uses `###` or bold text inside a section, never `##`.
 
 ```bash
