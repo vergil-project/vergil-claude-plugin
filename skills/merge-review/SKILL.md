@@ -284,10 +284,15 @@ vrg-pr-workflow batch-show --issue '<ref>'
     `<previous issue's commit>..HEAD`. Its subject must end in a space and
     `(#<N>)` for `<ref>`, and must not start with `fixup!`.
 
-  `<base>` is the previous issue's commit as a full SHA, never a moving
-  `origin/develop`: a moved `develop` would put other work in the diff.
-  Read it afresh on every start and resume, since a fold or a clean rebase
-  changes the SHAs. The review and every check use this same `<base>`.
+  The run passes `--base origin/develop` on every request, the review and
+  each check, batch member or not. For a batch member the builder takes the
+  base from the branch (the parent of the issue's own commit) and ignores
+  `--base`, so a batch member never passes the previous issue's commit as
+  `--base`. The run still needs the previous issue's commit as a full SHA
+  for the first-commit and fold steps below, and it never uses a moving
+  `origin/develop` for them: a moved `develop` would put other work in the
+  diff. Read the SHAs afresh on every start and resume, since a fold or a
+  clean rebase changes them.
   The issue's record covers its own commit alone (its first commit with
   its fixups, whichever commits come after it), so the run **may review
   issue `<ref>` while later issues' commits sit on the branch**, as it does
@@ -495,12 +500,14 @@ means the human wants the review: run it.
 3. **The request.**
 
    ```bash
-   vrg-merge-review-request --issue '<ref>' --base <base> --step review \
+   vrg-merge-review-request --issue '<ref>' --base origin/develop --step review \
      [--design-source <dir>/design-<n>-<basename>]... [--pr <PR_URL>]
    ```
 
-   `<base>` is `origin/develop`, or in a batch the previous issue's commit
-   ([In a batch](#in-a-batch)). `--pr` is given on a
+   `--base origin/develop` is passed for a single issue and for a batch
+   member alike. For a batch member the builder takes its base from the
+   branch and ignores `--base`, so the previous issue's commit is never
+   passed as `--base` ([In a batch](#in-a-batch)). `--pr` is given on a
    [fix to an open PR](#fix-to-an-open-pr) only. It prints the request's path. It refuses unless the worktree is clean and
    the last `vrg-validate` was a full, clean run at `HEAD` that passed every
    stage: commit, run `vrg-container-run -- vrg-validate` to green, and run
@@ -803,16 +810,18 @@ The steps, steps 1 and 2 made by whoever **Who fixes** names:
    the previous check for `check-<k>`.
 
    ```bash
-   vrg-merge-review-request --issue '<ref>' --base <base> --step <step> \
+   vrg-merge-review-request --issue '<ref>' --base origin/develop --step <step> \
      [--design-source <path>]... [--pr <PR_URL>] \
      --fix-base <head_sha of request-<prev>.json> \
      --earlier-result <dir>/result-review.md [--earlier-result <dir>/result-check.md ...] \
      --fix-id <ID>... [--ruled-id <ID>...]
    ```
 
-   - `<base>` is the one the review used
-     ([In a batch](#in-a-batch)), and `--pr` is given exactly when the
-     review gave it ([Fix to an open PR](#fix-to-an-open-pr)).
+   - `--base origin/develop` is given as the review gave it, for a single
+     issue and for a batch member alike; a batch member's builder ignores it
+     and takes its base from the branch ([In a batch](#in-a-batch)). `--pr`
+     is given exactly when the review gave it
+     ([Fix to an open PR](#fix-to-an-open-pr)).
    - `--fix-base` is exactly the `head_sha` recorded in
      `request-<prev>.json`, the `HEAD` the previous step judged. Never pass
      any other commit, such as the current `HEAD` or a guess at the
