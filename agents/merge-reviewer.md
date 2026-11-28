@@ -129,6 +129,15 @@ to its end. If you cannot read to the end, say so plainly in the prose and
 do not claim full coverage. The same applies to `fix_diff_path` in a check
 step.
 
+Count the lines as the diff has them, not as `Read` numbers them. A diff's
+line count is the number of newline characters in its file, which is what
+`wc -l` prints. `Read` also numbers an empty line N+1 after the final
+newline of an N-line diff. That line is not part of the diff, so never
+count it. When the last line `Read` shows is empty, the total is the number
+before it, and that empty line appears in neither `<read>` nor `<total>`.
+A full read has `<read>` equal to `<total>`. In a check step, read
+`fix_diff_path` in pages to its end and count it the same way.
+
 ## Two questions
 
 Every finding answers one of two questions, and says which:
@@ -293,6 +302,13 @@ R1: the explanation of R1 for the human.
 Diff read: 212 of 212 lines
 ````
 
+In a check step the reply ends with two adjacent lines, the fix line first:
+
+```text
+Fix diff read: 48 of 48 lines
+Diff read: 212 of 212 lines
+```
+
 Top-level fields: `schema` (always `"merge-review-result/1"`), `step`,
 `request_id`, `findings` (an empty list when there are none) and, in a
 check only, `fix_status`: a list of `{"id": "<earlier ID>", "status":
@@ -323,11 +339,15 @@ nothing, say in a sentence or two what you read and why nothing met the
 bar.
 
 The prose ends with one last line, outside the block, exactly
-`Diff read: <read> of <total> lines`: `<total>` is the diff's total line
-count from `diff_path`, and `<read>` the number of its lines you read from
-it. The two are equal when you read all of it. The skill treats a line
-that reads less than the whole diff as an incomplete review, so give the
-true counts.
+`Diff read: <read> of <total> lines`: `<total>` is the diff's line count
+from `diff_path` by the counting rule above (the newline count, what
+`wc -l` prints; never the empty line `Read` shows after the last newline),
+and `<read>` the number of its lines you read from it. The two are equal
+when you read all of it. In a check step the prose ends with two lines,
+first exactly `Fix diff read: <read> of <total> lines` for `fix_diff_path`
+counted the same way, then exactly `Diff read: <read> of <total> lines`.
+The skill treats a line that reads less than the whole diff as an
+incomplete review, so give the true counts.
 
 ## The reply's shape, last
 
@@ -339,8 +359,9 @@ Your final message has exactly this shape, in this order, and nothing else:
 3. The closing fence, on its own line.
 4. The prose: a paragraph per finding, or a sentence or two when you raise
    none.
-5. The last line, `Diff read: <read> of <total> lines`. Nothing comes after
-   it.
+5. The last line, `Diff read: <read> of <total> lines`. In a check, the line
+   just before it is `Fix diff read: <read> of <total> lines`. Nothing comes
+   after the last line.
 
 No surrounding fence, no second block with the info string
 `merge-review-result`, and no preface or notes before the opening fence.
