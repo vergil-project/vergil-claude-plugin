@@ -569,20 +569,36 @@ means the human wants the review: run it.
    the check passed: it is too long to post whole in the step comment,
    whose limit on GitHub is 65,536 characters.
    Then, on exit 0, the **coverage check**, for every step (a review or a
-   check): the reviewer must have read the whole diff. The driver counts
-   the lines of `<dir>/diff-<step>.patch` as `wc -l < <dir>/diff-<step>.patch`,
-   the newline count. The reviewer counts the same way: the `Read` tool
-   shows an empty line after the final newline, and the reviewer never
-   counts it, so the driver's count is the reviewer's `<total>`. The last
-   non-empty line of `result-<step>.md` must be exactly
-   `Diff read: <read> of <total> lines`, with `<read>` and `<total>` both
-   equal to that count. For a check step only, the non-empty line just
-   before it must be exactly `Fix diff read: <read> of <total> lines`, with
-   `<read>` and `<total>` both equal to `wc -l < <dir>/fix-<step>.patch`.
-   A short read or another total, on either line, fails the check, and so
-   does a missing line, which step 5 handles. This is a test of those lines
-   alone: the prose is never read for it. A diff too large for the reviewer to page through in one
-   dispatch is not split here: the builder does not split yet.
+   check): the reviewer must have read the whole diff. Let N be
+   `wc -l < <dir>/diff-<step>.patch`, the newline count. The last non-empty
+   line of `result-<step>.md` must be exactly
+   `Diff read: through line <n>`, where `<n>` is the last line number the
+   reviewer's `Read` showed it. The line passes when `<n>` is N. It also
+   passes when the patch ends with a newline (its last byte is `\n`:
+   `tail -c1 <dir>/diff-<step>.patch | od -An -c` shows `\n`) and `<n>` is
+   N+1. The `Read` tool shows an empty line after the final newline, and the
+   reviewer reports it when `Read` showed it, so N+1 means the reviewer read
+   through that empty line, past every diff line; the driver treats it as a
+   full read of N lines and records that it normalised the count (see
+   [Records](#records)). Each line is normalised on its own. For a check
+   step only, the non-empty line just before it must be exactly
+   `Fix diff read: through line <n>`, judged by the same rule with
+   N = `wc -l < <dir>/fix-<step>.patch`.
+   Any other `<n>` fails the check: `<n>` below N, N+1 on a
+   patch not ending in a newline, N+2 or more, or a malformed line. A line missing
+   altogether is not judged here: step 5 handles it. This is a
+   test of those lines alone: the prose is never read for it.
+   **The old form, for one release.** A reply may still end with
+   `Diff read: <read> of <total> lines` (and `Fix diff read: <read> of <total> lines`)
+   from a reviewer that uses the old form. Under the one-release
+   [compatibility rule](../../docs/site/docs/agents/models.md#protocol-lines-between-a-skill-and-its-agent), that form is accepted for one release, judged by the same rule on the
+   driver's own N: `<read>` is read as `<n>`, and the line passes when `<read>`
+   is N, or N+1 on a newline-ended patch (normalised as above). `<total>` is
+   never consulted, so `80 of 80` on a 114-line diff fails. Acceptance of the
+   old form ends in the plugin release after the first release that carries
+   this change, when the old form is dropped. A diff too large for the reviewer
+   to page through in one dispatch is not split here: the builder does not
+   split yet.
 5. **A missing protocol line**, on a result that passed `vrg-merge-review-check`:
    the `Diff read:` line, or in a check the `Fix diff read:` line, is absent
    altogether. The reviewer's definition is then older than this skill, most
@@ -1107,6 +1123,7 @@ Request: <request_id>
 - R2: security finding, details given privately
 - R4 pre-existing, docs/y.md: <summary> Tracked: owner/repo#N
 Fix status: R1 fixed, R3 not fixed
+Count normalised: <Diff read | Fix diff read | both>: read through line N+1 as N
 Edited human comments left out: <e>
 Reviewer usage: <tokens, duration, when the completion notice gave it>
 
@@ -1153,6 +1170,10 @@ Reviewer usage: <tokens, duration, when the completion notice gave it>
   `request-review.json` is above 0; `<e>` is that number. It tells the
   human that the reviewer did not see those comments, so a scope change
   made by editing a comment did not reach it.
+- `Count normalised:` appears in a step comment only when the coverage
+  check normalised a count (a line that reads through line N+1 is taken as
+  N, see [Review](#review) step 4); name the line or lines it normalised, or
+  `both`. Omit the line otherwise.
 
 **The closing comment**, one per run, posted after any `vrg-ruling respond`
 and before report-ready (on an open PR, before `pr-watch` pushes). It is
