@@ -75,7 +75,7 @@ Do **not** rely on any single tool as a state engine. Reconstruct position by:
 
 1. Reading the epic issue and its **referenced plan** (`epics/<N>-<slug>/plan.md`
    in the epic's home repo) — the plan is the **authoritative execution driver**:
-   the intended task sequence and the terminal bookends live there. Read the
+   the intended task sequence and the terminal bookends live there. The run reads the plan's `## Reset points` section with the rest of the plan: a plan written before `epic-create` wrote that section has none, and the run then relies on the judgment rule alone (step 4). Read the
    epic issue through the trust layer, never with a raw `vrg-gh` body or
    comment read:
 
@@ -141,7 +141,7 @@ whole chain and its proxy tasks) stay the authoritative live task list; the log
 is the *why* behind any gap between them and the plan, and `epic-retrospective`
 builds its "How the plan evolved" section from it. Before the first task ships,
 edit the plan freely. Evolution that concerns a proxy task is recorded in the
-**primary's** plan, the one this run drives: a proxy has no plan.
+**primary's** plan, the one this run drives: a proxy has no plan. A release or human-run deployment task that an entry under `## Evolution during execution` adds is a named reset point, as if the plan's `## Reset points` section listed it (step 4), and the entry that adds it says so. A plan written before `epic-create` wrote that section has none, so its run relies on the judgment rule alone.
 
 ## 3. Work the runnable frontier
 
@@ -245,7 +245,7 @@ with its `blocked_by` refs. Other runnable tasks or groups may join a batch on
 your throughput judgment, still under the batch hard rules above. A group of
 one member goes to the single-issue path, not a batch. A member is never
 dispatched alone, as the batch marker rule below extends. A group the audit
-cannot read is a stop for the human, as step 2 says.
+cannot read is a stop for the human, as step 2 says. When you dispatch a batch, record in one line why its issues were batched together, in a comment on the epic issue (in the `adhoc` mode, on the epic its records go to, under [Where an adhoc run writes its records](#where-an-adhoc-run-writes-its-records)): the comment that already carries the run's items, or a new comment if there is none. Screen the line against [§1.6](../../docs/paad-review-doctrine.md#16-security-findings) first, as a sweep item is: a security-class reason is posted only as "security-related", and its details are kept as a non-review security item's are (step 5).
 
 **Check the batch marker before every code-task dispatch**, not only when you
 rebuild state in a new session. In the task repo's main clone, as the
@@ -463,8 +463,9 @@ each one does and what to paste back:
   issue, **continues** with it, **hands off what is done**, or **unbatches**
   (extraction for every issue, each redone as its own PR). While the
   batching guidelines are new, the human also asks why the issues were
-  batched together, to refine the guidelines: answer from what you knew
-  when you batched them. Relay the ruling, with any comment the human
+  batched together, to refine the guidelines: answer from the rationale line recorded
+  when you dispatched the batch (step 3), not from a reconstruction; after a
+  reset, a line posted as "security-related" is answered as that alone. Relay the ruling, with any comment the human
   approved for an extracted issue, in the dispatch prompt of one new run of
   the same list (the one `batch-show` prints), as the bullet above does for
   any non-review ruling;
@@ -476,6 +477,78 @@ each one does and what to paste back:
 - any problems you got stuck on (see step 5), including a merge review
   that ended `error`: once the cause is fixed, dispatching the task again
   resumes it.
+
+**Recommend a reset once the gate is recorded.** This applies on the
+development path only, not in the `adhoc` mode. At a gate where the human
+must act, the rule covers the **whole gate**: every item the run is blocked on
+there, not one action alone. Recommend a reset, instead of continuing in the
+same session, once all three of these hold:
+
+- every item the gate asks the human for is completed, and everything that
+  came from it is recorded (pasted output, a deployment outcome, a relayed
+  ruling);
+- no run the session dispatched is still in flight, and every finished run's
+  final report is taken in and recorded (its sweep items posted on the
+  bookend, its non-review items relayed or listed);
+- nothing at the gate is held only in the session (the session-only list
+  below).
+
+The recommendation is the two commands the human pastes, in this order, each
+in its own copy-paste block:
+
+```text
+/clear
+```
+
+```text
+/vergil:epic-implement <epic-ref>
+```
+
+`/clear` empties the session's context, and the re-invocation rebuilds state
+from GitHub, the plan and the local state directories.
+
+**A declined or deferred item blocks the reset.** An item the human declines or
+defers (a deployment step not run, a ruling put off) is not completed. It
+blocks the reset at this gate and at every later gate until it is ruled or
+run. A named reset point (step 2) is then skipped, and the agent says at the
+gate that the reset is skipped and names the item that holds it.
+
+**A run in flight blocks the reset.** A dispatched run's final report comes
+back only to the session that dispatched it. That holds at a gate a per-repo
+handoff opens (the "PRs left for the human, per repository" paragraph below)
+while another repo's tasks are still in flight: no reset until that run reports and its report is recorded.
+
+**The up-front form.** Where every item at the gate leaves its own durable
+record and needs nothing pasted back (a release recorded by `vrg-release`, say),
+nothing at the gate is held only in the session, and no run the session
+dispatched is in flight, the gate can say so up front: complete these items,
+then clear and re-invoke rather than saying continue. If any item fails one of
+those conditions, the reset is recommended only after the human reports back
+and everything is recorded.
+
+**The reset verifies nothing itself.** The fresh run rebuilds task state as
+step 2 does. A release that was missed or failed surfaces when the task that
+depends on it checks its own precondition.
+
+**Named reset points and judgment.** At a reset point the plan names (its
+`## Reset points` section, or an Evolution entry, step 2), the agent always
+recommends the reset once these conditions hold. At any other human stop it may
+recommend one, on its own judgment, under the same conditions. Either way the
+human decides, and may continue in the session instead.
+
+**The session-only list.** The reset is blocked while the session holds
+something not recorded elsewhere: evidence the human pasted that the agent has
+not yet recorded, or the details of a non-review or follow-up security item,
+which exist only in the conversation. If an item may only live in the session,
+the agent does not recommend the reset at that stop. A merge-review security
+item's details are kept in the task's `merge-review/security-<ID>.md`, so they
+count as recorded. The details of a batching rationale posted only as
+"security-related" (step 3) do not block a reset either: a fresh run needs only
+the kind of reason, so losing those details is accepted.
+
+**`/clear`, never `/compact`.** The reset is always `/clear`. A clear gives a
+clean rebuild from the durable record, while a compacted summary can carry
+stale or wrong state into the run, so the agent never recommends `/compact`.
 
 **PRs left for the human, per repository.** `vrg-submit-pr` takes a branch
 list *within a single repo*, so present the PRs a run left for the human's
@@ -501,9 +574,10 @@ the same task: its Preflight finds the task reported ready and resumes at
 [Submit and watch to the merge](../issue-implement/SKILL.md#submit-and-watch-to-the-merge),
 running `pr-watch` on the PR under its driver, so every fix runs in the
 task run, on its pinned model. Never hand the watch back to the human to run.
-When the human returns and says
-continue (or re-invokes this skill), re-run steps 2–4: re-derive state and
-advance to the next frontier.
+When the human returns, the reset
+leaves two paths open: they continue in this session, or, after a reset the
+agent recommended, they clear and re-invoke this skill. Either way, re-run
+steps 2–4: re-derive state and advance to the next frontier.
 
 **Every reported-ready branch is frozen — do not reopen it on re-entry.** Once a
 sub-agent records `report-ready`, that branch is done: `vrg-commit` and the
@@ -690,7 +764,7 @@ for which holding until a release finishes is the right behaviour.
 
 ### Step 6: Gate and stop
 
-Gate and stop exactly as the development path's step 4 does: present
+Gate and stop as the development path's step 4 does, without that step's reset rule ("Recommend a reset once the gate is recorded"): present
 everything needing the human once, relay rulings to stopped runs, give
 the human any PRs a run left for their submit, one command per repo, and
 stop. A task's PR that did not merge, and a reported-ready task with no
@@ -709,7 +783,7 @@ home's own ad-hoc epic (`Epic (ad hoc): .github` in `<owner>/.github`).
 ### What the mode does not do
 
 The development path's plan reading (step 2), plan evolution log, terminal
-handoff (step 6) and retrospective drafting. Ad-hoc epics have no plan and
+handoff (step 6), retrospective drafting and its reset rule (step 4, "Recommend a reset once the gate is recorded"). Ad-hoc epics have no plan and
 never close.
 
 ## Notes
