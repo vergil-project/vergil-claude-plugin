@@ -147,7 +147,7 @@ the `--ensure-dir` command prints (below). Every file of the run lives in
 | `screen-<step>.json` | this skill | The step's [screen](#the-screen): `{"request_id": "<id>", "security_ids": [<ID>...], "withhold": <bool>}`. |
 | `ruling-<step>.json` | this skill | The items of a ruling request (`vrg-ruling`'s request items file). |
 | `draft-<step>.json` | this skill | The reply items for `vrg-ruling draft`, human present only. |
-| `open-request.json` | this skill | `{"request": <id>, "step": "<step>", "last": "<request_id>"}`, gaining `"reply": <id>` once the reply is read and `"responded": true` once the response lands. `last` is the `request_id` of the latest checked result when the request was posted, or `null` before any. An exemption request also has `"kind": "merge-review-exemption"` and `"head"`, the full SHA of `HEAD` when it was posted; its `<step>` is `exemption`. |
+| `open-request.json` | this skill | `{"request": <id>, "step": "<step>", "last": "<request_id>"}`, gaining `"reply": <id>` once the reply is read and `"responded": true` once the response lands. `vrg-ruling respond` adds `"reply": <id>`, `"response": <id>` (the response comment ID) and `"responded": true` itself once the response lands, keeping every other key. For an exemption request the skill also records `"reply"` itself after reading the reply, because the typed-reply path reads it from this file. `last` is the `request_id` of the latest checked result when the request was posted, or `null` before any. An exemption request also has `"kind": "merge-review-exemption"` and `"head"`, the full SHA of `HEAD` when it was posted; its `<step>` is `exemption`. |
 | `exemptions.json` | this skill | One entry per answered exemption request, oldest first: `{"request": <id>, "reply": <id>, "head": "<sha>", "decision": "approve" \| "refuse"}`. |
 | `respond-<step>.json` | this skill | The response items, kept until `respond` succeeds. |
 | `reask.json` | this skill | Request items still to be asked: a reply's unclear items, and an `M1`, `D1`, `D2` or `B1` reached while carrying out a reply. |
@@ -941,12 +941,14 @@ vrg-ruling read --issue '<ref>' --request <id> --json
 ```
 
 - **Exit 0:** stdout is one JSON object, `{"request", "reply", "body"}`.
-  Add `"reply": <reply>` to `open-request.json`. For an exemption
-  request (`open-request.json` has `"kind": "merge-review-exemption"`),
-  go to [A typed reply](#a-typed-reply). Any other `"kind"` (a
-  `protected-change` request left open by an earlier release) is an
-  `error`: show the human `open-request.json` and stop, recording
-  nothing. Otherwise read `body`, and do the
+  If `open-request.json` has `"kind": "merge-review-exemption"`, add
+  `"reply": <reply>` to `open-request.json` and go to
+  [A typed reply](#a-typed-reply), which reads `reply` from this file. Any other
+  `"kind"` (a `protected-change` request left open by an earlier release)
+  is an `error`: show the human `open-request.json` and stop, recording
+  nothing. For any other request, `respond` records `reply` in
+  `open-request.json`, so do not add it by hand. Otherwise read `body`,
+  and do the
   work it calls for, posting nothing on the issue:
   - carry out every clear ruling: [Filing](#filing), then
     [Fix and check](#fix-and-check) if any ruling or remaining defect
@@ -969,11 +971,14 @@ vrg-ruling read --issue '<ref>' --request <id> --json
   vrg-ruling respond --issue '<ref>' --request <id> --reply <reply> --items <dir>/respond-<step>.json
   ```
 
-  - exit 0: set `"responded": true` in `open-request.json`, delete
-    `respond-<step>.json`, and go to [After the response](#after-the-response);
-  - exit 1: keep both files and end with `error`. A rerun that finds
-    `respond-<step>.json` retries only the `respond`; 889 makes that safe,
-    reporting a landed response instead of posting it twice;
+  - exit 0: `respond` has marked `open-request.json` itself (`responded`,
+    `reply`, `response`), so delete `respond-<step>.json` and go to
+    [After the response](#after-the-response);
+  - exit 1: keep both files and end with `error`. Exit 1 may also mean the
+    response is posted but the marking of `open-request.json` failed. A rerun
+    of the same command retries only the marking and posts nothing; a rerun
+    that finds `respond-<step>.json` retries only the `respond`, and 889
+    makes that safe, reporting a landed response instead of posting it twice;
   - exit 4: as for `read` below.
 - **Exit 3** (no reply yet): end with `stopped: request <id>`, nothing
   changed.
@@ -1026,7 +1031,7 @@ item into `reask.json`.
 
 Once `respond` has succeeded, nothing may be read or responded to on the
 answered request again: any later trusted comment makes both fatal.
-`open-request.json`, marked `"responded": true`, stays until a new request
+`open-request.json`, marked by `respond` with `"responded": true`, stays until a new request
 replaces it or the run hands off.
 
 Continue from [Where the run stands](#where-the-run-stands). If the work ran
