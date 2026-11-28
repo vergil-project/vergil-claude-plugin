@@ -1453,7 +1453,7 @@ discards its work and returns it to its epic as an ordinary open task:
    two issues in the batch (an extraction of the batch's first issue
    with one issue left). An unbatch keeps the finished commits on the
    branch, so it leaves work in the worktree and this removal does not
-   apply to it. An issue still in the batch then
+   apply to it. When the removal applies, an issue still in the batch
    has no commit, so no later run could find the worktree by its
    subject ([Finding its worktree](#a-batch-left-with-one-issue)), and
    the worktree would be stranded. From the main clone, check that it

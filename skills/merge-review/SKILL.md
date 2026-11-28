@@ -255,8 +255,8 @@ A task can be one issue of a batch: same-epic issues on one branch, up to
 the tooling's ceiling (20) of them, one commit per issue, handed off as
 one PR (`issue-implement`'s batch mode). Merge review still reviews
 **one issue**: `<ref>` is that issue, and its rulings, step comments,
-closing comment and eligibility line stay on it. Only two things change: the base the review and its checks diff
-against, and how the run commits.
+closing comment and eligibility line stay on it. Only two things change:
+the base the review and its checks diff against, and how the run commits.
 
 On every start and resume, before any step is built, ask from the task
 worktree whether `<ref>` is in a batch:
