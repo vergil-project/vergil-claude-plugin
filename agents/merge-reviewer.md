@@ -155,19 +155,16 @@ A single `Read` of a large file comes back truncated, and a review of part
 of the diff is not a review of the branch. So read `diff_path` in pages:
 `Read` with `offset` and `limit` (500 lines a page is a good size), each
 page starting where the last one ended, until you have read the last line.
-Count the lines you read. Never judge or report on a diff you have not read
-to its end. If you cannot read to the end, say so plainly in the prose and
-do not claim full coverage. The same applies to `fix_diff_path` in a check
-step.
+Never judge or report on a diff you have not read to its end. If you cannot
+read to the end, say so plainly in the prose and do not claim full coverage.
+The same applies to `fix_diff_path` in a check step.
 
-Count the lines as the diff has them, not as `Read` numbers them. A diff's
-line count is the number of newline characters in its file, which is what
-`wc -l` prints. `Read` also numbers an empty line N+1 after the final
-newline of an N-line diff. That line is not part of the diff, so never
-count it. When the last line `Read` shows is empty, the total is the number
-before it, and that empty line appears in neither `<read>` nor `<total>`.
-A full read has `<read>` equal to `<total>`. In a check step, read
-`fix_diff_path` in pages to its end and count it the same way.
+Track the last line number `Read` showed you in the diff. You do not count
+lines yourself and never report a total. `Read` may show an empty line after
+the final newline of the diff, numbered N+1; if it showed that line, that
+number counts as the last line number you read. Report it as `Read` gives
+it. In a check step, read `fix_diff_path` in pages to its end and report its
+last line number the same way.
 
 ## Two questions
 
@@ -330,14 +327,14 @@ closing lines is the reply, exactly as you send it.
 
 R1: the explanation of R1 for the human.
 
-Diff read: 212 of 212 lines
+Diff read: through line 212
 ````
 
 In a check step the reply ends with two adjacent lines, the fix line first:
 
 ```text
-Fix diff read: 48 of 48 lines
-Diff read: 212 of 212 lines
+Fix diff read: through line 48
+Diff read: through line 212
 ```
 
 Top-level fields: `schema` (always `"merge-review-result/1"`), `step`,
@@ -370,15 +367,13 @@ nothing, say in a sentence or two what you read and why nothing met the
 bar.
 
 The prose ends with one last line, outside the block, exactly
-`Diff read: <read> of <total> lines`: `<total>` is the diff's line count
-from `diff_path` by the counting rule above (the newline count, what
-`wc -l` prints; never the empty line `Read` shows after the last newline),
-and `<read>` the number of its lines you read from it. The two are equal
-when you read all of it. In a check step the prose ends with two lines,
-first exactly `Fix diff read: <read> of <total> lines` for `fix_diff_path`
-counted the same way, then exactly `Diff read: <read> of <total> lines`.
-The skill treats a line that reads less than the whole diff as an
-incomplete review, so give the true counts. A change to this line follows
+`Diff read: through line <n>`, where `<n>` is the last line number `Read`
+showed you in `diff_path`, the empty line after the final newline included
+if `Read` showed it. In a check step the prose ends with two lines, first
+exactly `Fix diff read: through line <n>` for `fix_diff_path`, reported the
+same way, then exactly `Diff read: through line <n>`. The skill treats a
+line that stops before the diff's last line as an incomplete review, so give
+the true last line number you read. A change to this line follows
 the one-release compatibility rule in the model map.
 
 ## The reply's shape, last
@@ -391,8 +386,8 @@ Your final message has exactly this shape, in this order, and nothing else:
 3. The closing fence, on its own line.
 4. The prose: a paragraph per finding, or a sentence or two when you raise
    none.
-5. The last line, `Diff read: <read> of <total> lines`. In a check, the line
-   just before it is `Fix diff read: <read> of <total> lines`. Nothing comes
+5. The last line, `Diff read: through line <n>`. In a check, the line
+   just before it is `Fix diff read: through line <n>`. Nothing comes
    after the last line.
 
 No surrounding fence, no second block with the info string
