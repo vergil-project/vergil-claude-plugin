@@ -154,6 +154,13 @@ never leaves a design question open. `file-tasks` records each group with
 refs are complete, and posts `Tasks filed: yes` only after every group is
 recorded.
 
+Every plan carries a **Reset points** section naming the human stops (a
+release, a human-run deployment step) where an
+[epic-implement](#epic-implement) run is expected to reset, with the tasks
+each one follows. The plan pushback and alignment rounds check that section
+against the delivery table, and raise any planned release or human-run step
+it leaves out. A plan with no such stop says so in one line.
+
 At step 0 it checks whether the run is a security run (the planning issue
 carries the `security` label, has a `Security advisory:` line, or is tracked
 by an advisory), stops on any disagreement between the three as a broken
