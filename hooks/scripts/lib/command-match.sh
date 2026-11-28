@@ -43,7 +43,7 @@ strip_quoted_segments() {
 # its raw text names a URL matching <url-regex> (an ERE), followed by
 # whitespace, a quote, a query string or the end of the text. The URL
 # is read from the raw command, not the stripped one, so a quoted URL
-# is still seen (as block-github-contents-api.sh does).
+# is still seen.
 gh_api_targets() {
 	local command="$1" url_regex="$2" stripped
 	stripped=$(strip_quoted_segments "$command")

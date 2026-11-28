@@ -67,6 +67,27 @@ printf '.worktrees/\n' >"$N/.gitignore"
 
 NL=$'\n'
 
+# SG: a managed repo whose git dir is separate, so its .git is a file and
+# the common dir is not named .git.
+SG="$TMP/sepgit-repo"
+mkdir -p "$SG/.worktrees/wt" "$SG/src"
+git init --quiet --separate-git-dir "$TMP/sepgit" "$SG"
+printf '[project]\n' >"$SG/vergil.toml"
+printf '.worktrees/\n' >"$SG/.gitignore"
+
+# BW: a worktree of a bare repo, with vergil.toml committed in it.
+SEED="$TMP/seed"
+mkdir -p "$SEED"
+git -C "$SEED" init --quiet
+printf '[project]\n' >"$SEED/vergil.toml"
+printf '.worktrees/\n' >"$SEED/.gitignore"
+git -C "$SEED" add vergil.toml .gitignore
+git -C "$SEED" -c user.name=test -c user.email=test@example.invalid commit --quiet -m init
+BARE="$TMP/bare.git"
+git clone --quiet --bare "$SEED" "$BARE"
+BW="$TMP/bare-worktree"
+git -C "$BARE" worktree add --quiet --detach "$BW" "$(git -C "$SEED" rev-parse HEAD)"
+
 # A directory outside any managed repo.
 U="$TMP/unmanaged"
 mkdir -p "$U"
@@ -127,6 +148,9 @@ T_NAME=(
 	"write under a build/ that is not ignored is denied"
 	"write to a tracked file under build/ is denied"
 	"a git check-ignore failure under build/ is denied"
+	"a write to a source file in a repo with a separate git dir is denied"
+	"a write into .worktrees/ in a repo with a separate git dir is denied"
+	"a write inside a bare repo's worktree is denied"
 )
 T_PATH=(
 	"$S/.worktrees/wt/new.txt"
@@ -162,6 +186,9 @@ T_PATH=(
 	"$N/build/new.txt"
 	"$S/build/tracked.txt"
 	"$S/build/new.txt"
+	"$SG/src/new.txt"
+	"$SG/.worktrees/wt/new.txt"
+	"$BW/new.txt"
 )
 T_CWD=(
 	"$S" "$S" "$S" "$U" "$S" "$S" "$S" "$S"
@@ -170,6 +197,7 @@ T_CWD=(
 	"/" "$S"
 	"$S" "$S" "$S" "$S" "$S" "$S" "$S" "$S" "$B"
 	"$N" "$S" "$S"
+	"$SG" "$SG" "$BW"
 )
 T_PATHVAR=(
 	"" "" "" "" "" "" "" ""
@@ -178,6 +206,7 @@ T_PATHVAR=(
 	"$NOISY_PATH" "$NOISY_PATH"
 	"" "" "" "" "" "" "" "" ""
 	"" "" "$GITSHIM_PATH"
+	"" "" ""
 )
 T_EXPECT=(
 	"allow"
@@ -213,15 +242,22 @@ T_EXPECT=(
 	"deny"
 	"deny"
 	"deny"
+	"deny"
+	"deny"
+	"deny"
 )
 
-# Text a row's deny reason must contain, where it matters. The last
-# three rows each deny under build/ for one reason, not another: the
-# two not reported ignored, and the check-ignore failure.
+# Text a row's deny reason must contain, where it matters. Rows 30-32
+# each deny under build/ for one reason, not another: the two not
+# reported ignored, and the check-ignore failure. Rows 33-35 deny
+# because the main worktree cannot be determined.
 T_REASON=()
-T_REASON[${#T_NAME[@]} - 3]="does not report it ignored"
-T_REASON[${#T_NAME[@]} - 2]="does not report it ignored"
-T_REASON[${#T_NAME[@]} - 1]="could not check"
+T_REASON[30]="does not report it ignored"
+T_REASON[31]="does not report it ignored"
+T_REASON[32]="could not check"
+T_REASON[33]="could not determine the main worktree"
+T_REASON[34]="could not determine the main worktree"
+T_REASON[35]="could not determine the main worktree"
 
 pass=0
 fail=0
