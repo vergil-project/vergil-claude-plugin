@@ -367,12 +367,17 @@ exit 1 there stops the run. An ad-hoc task has no bookend at all: a
 documentation gap it finds outside its scope is a follow-up for the
 human's ruling.
 
-Given a list of small same-epic issues, it implements them as one
-**batch**: `vrg-pr-workflow batch-start` checks the batch's hard rules
-and records the list and a fixed base, then each issue is implemented,
-validated, merge-reviewed and folded to one commit in order on one
-branch, and `report-ready` records them as one PR. An issue that turns
-out unsuited to the batch stops it for the human, who may extract it.
+Given a list of same-epic issues, it implements them as one **batch**:
+`vrg-pr-workflow batch-start` checks the batch's hard rules and records
+the list and a fixed base, then each issue is implemented, validated,
+merge-reviewed and folded to one commit in order on one branch, and
+`report-ready` records them as one PR. A batch is how a release group
+ships: a PR that holds one member of a group holds them all. An issue
+that turns out unsuited to the batch stops it for the human, who may
+extract it, continue with it, hand off what is done or unbatch it. A stop
+never offers a split of a release group; a group change, recorded with
+`vrg-release-group`, is the route for that, and a change that adds a
+member is followed by an unbatch.
 A fix to a finished issue's commit in a running batch is folded into that
 commit (`fixup!` and autosquash), and that issue and every later one are
 merge-reviewed again before handoff, since a rewrite voids the record of
@@ -617,7 +622,9 @@ is a `vrg-commit --fixup` of its issue's commit, folded with
 rebase included, it runs
 `vrg-pr-workflow batch-check --pr <PR_URL> --head <sha>` on the head about
 to be pushed, and refuses to push on a non-zero exit. A fix owned by no
-single issue, or a fold that conflicts, stops for the human. See its
+single issue, or a fold that conflicts, stops for the human. A fix to one
+issue's commit also makes each later issue's commit due for merge review
+again before the push, since its record covers every commit before it. See its
 [Batch PRs](https://github.com/vergil-project/vergil-claude-plugin/blob/develop/skills/pr-watch/SKILL.md#batch-prs--fold-every-fix-into-its-issues-commit)
 section.
 
