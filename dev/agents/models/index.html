@@ -5751,7 +5751,9 @@ rule:</p>
   drops it in the next.</li>
 <li>The absence of a line is never a previous form that is accepted. A line
   exists to prove something, such as a coverage read or a result, so a
-  missing expected line is a stop with a diagnosis, never a pass.</li>
+  missing expected line is a stop with a diagnosis, never a pass. The one
+  exception is the new <code>Beyond the issue:</code> line listed below, for one
+  release only.</li>
 <li>A missing expected line stops the run with a message that names the
   likely cause and the fix: the agent definition is older than the skill,
   so run <code>/reload-plugins</code> in the session, then run the skill again.</li>
@@ -5764,8 +5766,13 @@ installed one. The rule and the diagnosis are the whole mechanism.</p>
   reply of <code>vergil:merge-reviewer</code>. The form is <code>through line &lt;n&gt;</code>; the old
   <code>&lt;read&gt; of &lt;total&gt; lines</code> form is accepted for one release.</li>
 <li>The <code>Implementer result:</code> block of <code>vergil:implementer</code>: its first line,
-  then <code>Commits:</code>, <code>Validate runs:</code>, <code>Tried:</code> and <code>Notes:</code>. <code>issue-implement</code>
-  checks it.</li>
+  then <code>Commits:</code>, <code>Validate runs:</code>, <code>Tried:</code>, <code>Notes:</code> and <code>Beyond the
+  issue:</code>. <code>issue-implement</code> checks it. <code>Beyond the issue:</code> is the new line:
+  for one release, a block without it is read under the previous rule, so
+  its <code>Notes:</code> line is judged as the old rule judged it, and the stale
+  definition is named in the final report as a deviation. It is never
+  silently accepted. Acceptance of that old form ends in the plugin release
+  after the first release that carries the line.</li>
 <li><code>vergil:task-runner</code> has no fixed protocol lines of its own. Its final
   report takes its form from the dispatch prompt, so there is nothing for a
   skill to accept.</li>
