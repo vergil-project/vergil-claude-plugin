@@ -7,6 +7,7 @@ release-model = "tagged-release"
 [publish]
 release = true
 docs = true
+reload-plugins = true
 install = """\
 # Refresh the host's plugins: re-add each declared marketplace at its declared ref,
 # update every install, and verify the registered repo and ref
