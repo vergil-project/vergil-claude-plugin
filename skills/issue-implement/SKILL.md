@@ -605,6 +605,33 @@ makes after submit against it. It goes once the PR has merged, as
 `batch-extract` removes an extracted issue's directory, ledger included,
 since its commits are discarded.
 
+### After a driver rebase
+
+This applies to every `vrg-git rebase` the driver runs: a conflict
+resolution, a routine rebase onto `origin/develop`, a batch fold, a clean
+rebase before handoff, and the rebases and folds of
+[pr-watch](../pr-watch/SKILL.md#kinds-of-fix). Record the `HEAD` before the
+rebase starts, so an abort can be checked against it.
+
+1. **A `fatal:` from git aborts.** If git prints any `fatal:` during the
+   rebase, run `vrg-git rebase --abort` and confirm `HEAD` is back at the
+   recorded commit. Then retry the rebase from its start, once. Never
+   continue past the error. A second failure stops the run for the human.
+2. **Every commit is accounted for.** Once the rebase has finished, each
+   `writer`, `security-fix` and `rebase` subject in the
+   [writer-commits ledger](#the-writer-commits-ledger) must still be present
+   exactly once in `origin/develop..HEAD`. In a batch, each issue's subjects
+   are matched against its own ledger, over the batch's fold base (the first
+   issue's parent, see [A fixed base](#a-fixed-base)) `..HEAD`, not
+   `origin/develop..HEAD`. A `fixup!` subject matches by its own subject
+   until it is folded. After a fold it has folded away, so the check then
+   needs only the issue's plain subject, once. A missing or duplicated
+   subject stops the run, and the stop names the subject. It is never
+   repaired silently.
+3. **A restored commit is the human's call.** If a commit is found missing,
+   the human decides whether to restore it. The driver never restores one
+   itself, for example with `vrg-git cherry-pick`.
+
 ### Background work
 
 The writer is told, by its definition and by the dispatch prompt, to finish
@@ -1140,7 +1167,8 @@ human sign-off is needed:
    `vrg-git rebase origin/develop` — resolve conflicts yourself (the
    writer rule's exception, logic included), keeping both sides where
    each adds independent content, and remove the marker once the rebase
-   has finished or been aborted. If the rebase goes wrong:
+   has finished or been aborted. Once it has finished, its check is
+   [After a driver rebase](#after-a-driver-rebase). If the rebase goes wrong:
    - **Still in progress:** `vrg-git rebase --abort` returns the branch to its
      pre-rebase state.
    - **Already completed:** do not undo it yourself. Stop and ask the human,
@@ -1313,7 +1341,8 @@ issue's fold base and its merge-review base.
    at once instead of at step 4: write the [driver-work marker](#resume)
    (`rebase`) first, run `vrg-git rebase -i --autosquash <the previous
    issue's commit>`, check the issue is still one commit and every later
-   issue keeps its one commit, then remove the marker. A conflict is
+   issue keeps its one commit, then remove the marker. The fold is checked
+   as [After a driver rebase](#after-a-driver-rebase) says. A conflict is
    `vrg-git rebase --abort` and a [batch stop](#batch-stops). Then validate
    to green, and resume the merge review: its `B1` stop (the fix base was
    rebased) is ruled `restart`, a fresh review of the new `HEAD`.
@@ -1321,7 +1350,8 @@ issue's fold base and its merge-review base.
    `not-eligible`. Fold onto the previous issue's commit, then check the
    result. The fold is a rebase, so it is yours: write the
    [driver-work marker](#resume) (`rebase`) first, and remove it once the
-   rebase has finished or been aborted.
+   rebase has finished or been aborted. The fold is checked as
+   [After a driver rebase](#after-a-driver-rebase) says.
 
    ```bash
    vrg-git rebase -i --autosquash <previous issue's commit>
@@ -1356,7 +1386,8 @@ into that commit, never added as a commit of its own:
    [checked](#check-the-writers-result) as any writer result.
 3. Fold it onto the issue's own parent, with the
    [driver-work marker](#resume) (`rebase`) written first and removed
-   once the rebase has finished or been aborted:
+   once the rebase has finished or been aborted. The fold is checked as
+   [After a driver rebase](#after-a-driver-rebase) says:
 
    ```bash
    vrg-git rebase -i --autosquash <the previous issue's commit>
@@ -1397,7 +1428,8 @@ vrg-git rebase origin/develop
 ```
 
 Write the [driver-work marker](#resume) (`rebase`) before it and remove it
-once the rebase has finished or been aborted. Then run
+once the rebase has finished or been aborted. The rebase is checked as
+[After a driver rebase](#after-a-driver-rebase) says. Then run
 `vrg-container-run -- vrg-validate` to green, and
 `vrg-pr-workflow batch-gates --json`: it must still report every finished
 commit covered. A failure to fix is the writer's, as
