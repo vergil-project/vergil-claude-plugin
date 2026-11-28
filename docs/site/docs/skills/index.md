@@ -208,7 +208,7 @@ currently-runnable task to its gate — routing by kind to
 `issue-implement` / `issue-validate` / `issue-deploy`, and **dispatching
 parallel sub-agents where efficient** — then batches everything needing
 the human once and stops. It is stateless by design: re-invoking after a
-lost or compacted session re-derives position from GitHub.
+lost session re-derives position from GitHub.
 
 Its frontier is built from the `children` of `vrg-epic-audit --epic`: the
 items of the epic's whole chain (the epic and every continuation past
@@ -272,6 +272,15 @@ what is done, unbatch) is presented at its gate like any other non-review
 item. See its
 [Work the runnable frontier](https://github.com/vergil-project/vergil-claude-plugin/blob/develop/skills/epic-implement/SKILL.md#3-work-the-runnable-frontier)
 section.
+
+At a recorded gate, and always at the plan's reset points, it recommends
+`/clear` and then re-invoking the skill, never `/compact`, with both commands
+ready to paste. It recommends a reset only once every item the gate asks for
+is completed and recorded, no dispatched run is in flight and nothing is held
+only in the session; a declined or deferred item holds it back at that gate
+and later ones. It never recommends a reset in the `adhoc` mode. Each batch's
+rationale is recorded in one line on the epic issue when the batch is
+dispatched.
 
 It dispatches each runnable release group of the epic as one batch, its
 members in build order. The groups come from the `groups` key of the JSON
