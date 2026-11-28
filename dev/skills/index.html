@@ -6029,12 +6029,17 @@ primary read from <code>vrg-epic-audit --epic &lt;proxy ref&gt;</code>, and a li
 exit 1 there stops the run. An ad-hoc task has no bookend at all: a
 documentation gap it finds outside its scope is a follow-up for the
 human's ruling.</p>
-<p>Given a list of small same-epic issues, it implements them as one
-<strong>batch</strong>: <code>vrg-pr-workflow batch-start</code> checks the batch's hard rules
-and records the list and a fixed base, then each issue is implemented,
-validated, merge-reviewed and folded to one commit in order on one
-branch, and <code>report-ready</code> records them as one PR. An issue that turns
-out unsuited to the batch stops it for the human, who may extract it.
+<p>Given a list of same-epic issues, it implements them as one <strong>batch</strong>:
+<code>vrg-pr-workflow batch-start</code> checks the batch's hard rules and records
+the list and a fixed base, then each issue is implemented, validated,
+merge-reviewed and folded to one commit in order on one branch, and
+<code>report-ready</code> records them as one PR. A batch is how a release group
+ships: a PR that holds one member of a group holds them all. An issue
+that turns out unsuited to the batch stops it for the human, who may
+extract it, continue with it, hand off what is done or unbatch it. A stop
+never offers a split of a release group; a group change, recorded with
+<code>vrg-release-group</code>, is the route for that, and a change that adds a
+member is followed by an unbatch.
 A fix to a finished issue's commit in a running batch is folded into that
 commit (<code>fixup!</code> and autosquash), and that issue and every later one are
 merge-reviewed again before handoff, since a rewrite voids the record of
@@ -6254,7 +6259,9 @@ is a <code>vrg-commit --fixup</code> of its issue's commit, folded with
 rebase included, it runs
 <code>vrg-pr-workflow batch-check --pr &lt;PR_URL&gt; --head &lt;sha&gt;</code> on the head about
 to be pushed, and refuses to push on a non-zero exit. A fix owned by no
-single issue, or a fold that conflicts, stops for the human. See its
+single issue, or a fold that conflicts, stops for the human. A fix to one
+issue's commit also makes each later issue's commit due for merge review
+again before the push, since its record covers every commit before it. See its
 <a href="https://github.com/vergil-project/vergil-claude-plugin/blob/develop/skills/pr-watch/SKILL.md#batch-prs--fold-every-fix-into-its-issues-commit">Batch PRs</a>
 section.</p>
 <p><strong>When to use.</strong> It is the skill the USER agent uses to repair a
