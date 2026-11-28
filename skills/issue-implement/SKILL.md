@@ -553,6 +553,20 @@ handle it as a follow-up, as
 left for the epic's sweep). A deviation from the issue that changes its
 scope is never accepted silently: the human rules on it.
 
+Every deviation, concern, reading choice, behaviour or output-shape
+change, or proposed refactor that the writer reports, and that goes
+beyond what the issue and its trusted comments say, is a **non-review
+item**. It goes under `Awaiting a ruling`, and a dispatched run ends
+`waiting: non-review items`; with the human present, the human rules on
+it. The run never judges such a note "informational" or "within scope"
+on its own, and never carries it into `report-ready`'s `--notes`. A
+documentation fix the writer leaves for the sweep is a sweep item, not a
+non-review item, as
+[Documentation left for the sweep](#documentation-left-for-the-sweep)
+says, only when it is outside this task's scope and needs no change to the
+task's own diff; a documentation change that goes beyond what the issue
+asks for inside this task's own diff is still a non-review item.
+
 ### The human-run path
 
 When the human runs `/issue-implement` in their own session, that
@@ -788,7 +802,31 @@ review follows this same table, and the rule holds per issue
 When the [merge review](#merge-review) has ended `eligible`,
 `not-eligible (<reason>)` or `exempt: request <id>`, record the PR
 metadata in a single call (a
-batch names every issue: see [Handing off a batch](#handing-off-a-batch)):
+batch names every issue: see [Handing off a batch](#handing-off-a-batch)), once the checklist below is answered.
+
+Before that call, answer this checklist. Each answer comes from the
+issue's trusted reads, not from memory:
+
+- **(a)** Does any writer `Notes:` line, in the result block of any writer
+  dispatch of this run (the implementation, a merge-review fix or a CI
+  fix), or the run's own `Awaiting a ruling` post for such a note, name a
+  deviation, a reading choice, a behaviour or output change, or a
+  follow-up beyond the issue?
+- **(b)** If so, has a trusted author's ruling line for each such item
+  been posted on the issue?
+
+If an item has no ruling line, do not run `report-ready`. It is a
+non-review item, and the run stops as
+[The writer's notes](#the-writers-notes) says. This checklist covers the
+writer's notes only. A documentation fix the writer leaves for the sweep
+is recorded as
+[Documentation left for the sweep](#documentation-left-for-the-sweep)
+says and does not block the call, only when it is outside this task's
+scope and needs no change to the task's own diff; a documentation change
+that goes beyond the issue inside this task's own diff is still a
+non-review item and blocks the call.
+
+The call:
 
 ```bash
 vrg-pr-workflow report-ready --issue <N> \
@@ -801,14 +839,16 @@ The `--notes` carry the merge review's eligibility line,
 `Merge review: done: <eligible | not-eligible (<reason>)>; accepted-risk <w>`,
 exactly as the skill gave it (it is also the first line of the closing
 comment on the issue) or, on `exempt`, the exemption line, then what a
-reviewer needs to know about the
-change, and every non-review item still listed under `Awaiting a ruling`
-([doctrine §1.7](../../docs/paad-review-doctrine.md#17-creating-issues)).
-Such an item can only be one found after the review's step comment was
-posted. One pending before then stops the run at merge review's
-non-review gate and never travels in the notes.
-The merge review leaves nothing awaiting a ruling, so the notes carry no
-merge-review item. Security items appear only as counts. Show the human
+reviewer needs to know about the change, and any non-review item that is
+not a writer note and was found after the review's step comment was
+posted (still listed under `Awaiting a ruling`
+([doctrine §1.7](../../docs/paad-review-doctrine.md#17-creating-issues))).
+Such an item is still a non-review item, not a decision the run made.
+One pending before then stops the run at merge review's non-review gate
+and never travels in the notes. A writer note or reading choice never goes
+in `--notes`: it must already hold a ruling line, or the checklist above
+stops the run. The merge review leaves nothing awaiting a ruling, so the
+notes carry no merge-review item. Security items appear only as counts. Show the human
 the same summary.
 
 **Once `report-ready` has succeeded, delete the merge-review directory**,
