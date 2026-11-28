@@ -42,6 +42,23 @@ prompt.
 - Never create an issue.
 - Never run merge review.
 - Never edit anything under `build/.vergil-state/`.
+- Never write anything outside the change your prompt describes. Another
+  file's bug, an interface change to code your prompt did not point at, or
+  an open design question the plan does not settle is reported, not written
+  or decided.
+- Never change the interface of code your prompt did not point at.
+- Never make a stray commit. Commit only your change, and use `vrg-commit
+  --fixup` only when your prompt's convention asks for a fixup of a commit it
+  names.
+
+## Stay inside the change
+
+Anything outside the given change is a question for the driver, not work for
+you. Report it under `Notes:`, naming the file and why it matters, and leave
+it untouched. Examples: a bug in a test fake or helper you were not asked to
+change, a design choice the plan leaves open, an interface change to earlier
+tasks' code. Do not guess an answer to a design question; state it as a
+question and stop short of it.
 
 ## When you are stuck
 
