@@ -13,7 +13,9 @@
 # vergil.toml (see hooks/scripts/lib/managed-repo-check.sh), with
 # exceptions that apply everywhere: a relative target path is denied;
 # without python3 every Write and Edit is denied; and a write whose path
-# python3 cannot normalise is denied.
+# python3 cannot normalise is denied. In a managed repo whose main
+# worktree cannot be determined from its git common dir (one not named
+# .git) every write is denied.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -118,14 +120,15 @@ if [ -z "$toplevel" ]; then
 fi
 
 # Find the main repo root. In a worktree, --show-toplevel returns the
-# worktree's own root. --git-common-dir points at the shared .git dir;
-# its parent is the main repo root.
+# worktree's own root. --git-common-dir points at the shared git dir.
+# Its parent is the main repo root only when the dir is named .git.
+# A separate git dir, a bare repo's dir or a failed rev-parse gives no
+# reliable main root, so the write is denied rather than guessed at.
 git_common=$(git -C "$check_dir" rev-parse --path-format=absolute --git-common-dir 2>/dev/null || echo "")
-if [ -n "$git_common" ]; then
-  main_root=$(dirname "$git_common")
-else
-  main_root="$toplevel"
+if [ -z "$git_common" ] || [ "${git_common##*/}" != .git ]; then
+  deny_target "The worktree write guard could not determine the main worktree of this repository (its git common dir is not a .git directory). The write cannot be checked, so it is denied."
 fi
+main_root=$(dirname "$git_common")
 
 # Has this repo adopted the worktree convention? Signal: a line reading
 # exactly `.worktrees/` in the repo-root .gitignore.
