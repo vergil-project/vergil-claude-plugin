@@ -360,7 +360,9 @@ Dispatch the writer with the Agent tool:
     ends in a space and `(#<N>)`, then every later commit as
     `vrg-commit --fixup <that commit>` (name its SHA once it exists);
   - the instruction to end with its result block, exactly as its
-    definition gives it.
+    definition gives it;
+  - the instruction to finish or stop every background command it started
+    before its result block, with one blocking wait and no polling loop.
 
 Before every writer dispatch, the driver records the worktree's `HEAD`
 (`vrg-git -C <worktree> rev-parse HEAD`). The [escalation](#escalation)
@@ -369,7 +371,7 @@ uncommitted work.
 
 ### Check the writer's result
 
-Check the result before anything else reads it, merge review included:
+Check the result before anything else reads it, merge review included. Before accepting a result, [make sure the writer's background work has finished](#background-work). The checks, in order:
 
 1. **The block is well formed:** the last message is the result block,
    its first line `Implementer result: green` or
@@ -574,6 +576,27 @@ makes after submit against it. It goes once the PR has merged, as
 [Submit and watch to the merge](#submit-and-watch-to-the-merge) says.
 `batch-extract` removes an extracted issue's directory, ledger included,
 since its commits are discarded.
+
+### Background work
+
+The writer is told, by its definition and by the dispatch prompt, to finish
+or stop every background command it started before its result block. It
+waits with one blocking wait, never a polling loop, and leaves nothing
+running after its reply.
+
+The driver cannot confirm that a writer has fully stopped. The Agent tool
+returns the writer's final message, and that message says nothing about a
+background task the writer may still be running. This is a known limitation.
+The driver does what it can. A writer's result that arrives with a second or
+repeated notice from the same writer, or any notice from a writer whose
+result the driver has already accepted, means that writer is still running.
+The driver stops it with `TaskStop` before it accepts the result or goes on,
+and before its own final report, and lists the stop in that report.
+
+The driver's own final report, and a dispatched run's end, come only once
+the driver's own background work (a `vrg-submit-pr` or `vrg-finalize-pr`
+run, a watch, a helper) has finished or been stopped. A run never ends with
+one of its own background commands still running.
 
 ### The writer's notes
 
