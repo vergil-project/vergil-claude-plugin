@@ -472,9 +472,40 @@ The driver keeps one record of the commits it accepts for a task, the
 clone, `build/.vergil-state/issue-implement/<N>/writer-commits`. Find the
 main clone from inside a worktree with
 `dirname "$(vrg-git rev-parse --path-format=absolute --git-common-dir)"`.
-The driver creates and writes it under the directory checks of
+Before each write to it, the driver checks the task's state directory and
+every level above it: `build/.vergil-state`,
+`build/.vergil-state/issue-implement` and
+`build/.vergil-state/issue-implement/<N>` must each be a real directory,
+not a symlink, at mode 700. That is the
 [doctrine §1.5](../../docs/paad-review-doctrine.md#15-state-directories)
-(the `issue-implement` row), before each write.
+rule for the `issue-implement` row. Never create a missing level with
+`mkdir -p` or a plain `mkdir`: both leave mode 755, and merge review
+refuses a directory that is not mode 700. Create each missing level with
+`install -d -m 700`, from the main clone, in this order:
+
+```bash
+for d in build/.vergil-state build/.vergil-state/issue-implement \
+    build/.vergil-state/issue-implement/<N>; do
+  if [ -e "$d" ] || [ -L "$d" ]; then
+    test ! -L "$d" && test -d "$d" \
+      || { echo "not a real directory: $d" >&2; exit 1; }
+  fi
+  install -d -m 700 "$d"
+  if [ "$(uname)" = Darwin ]; then
+    mode=$(stat -f %Lp "$d")
+  else
+    mode=$(stat -c %a "$d")
+  fi
+  test "$mode" = 700 \
+    || { echo "mode $mode, want 700: $d" >&2; exit 1; }
+done
+```
+
+`vrg-merge-review-request --issue '<owner>/<repo>#<N>' --ensure-dir` is not
+used for this: it also creates `merge-review/`, and
+[Preflight](#preflight) step 6 reads that directory's presence as a merge
+review under way. These checks run before each write to the ledger, as
+before.
 
 Each line records one commit, tab separated:
 
