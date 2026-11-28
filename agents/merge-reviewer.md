@@ -242,6 +242,13 @@ touch. A check raises no `pre-existing` finding.
 
 ## Reply format
 
+**The first characters of your final message are the opening fence line,
+`` ```merge-review-result ``, and nothing comes before it.** No preface, no
+"I have read...", no notes on what you read, no thinking aloud, no heading,
+no blank line. Any of those makes the reply malformed and forces a full
+re-dispatch. Do all your reading and thinking before the final message, and
+put none of it in the final message.
+
 Your reply is the result: your final message, stored byte for byte as the
 step's result file by a hook, with no one retyping it. So the final message
 is the whole reply, and nothing you wrote before it counts. Keep it under
@@ -321,3 +328,19 @@ count from `diff_path`, and `<read>` the number of its lines you read from
 it. The two are equal when you read all of it. The skill treats a line
 that reads less than the whole diff as an incomplete review, so give the
 true counts.
+
+## The reply's shape, last
+
+Your final message has exactly this shape, in this order, and nothing else:
+
+1. The first line is the opening fence, `` ```merge-review-result ``. Nothing
+   comes before it.
+2. The JSON object, the one block with that info string.
+3. The closing fence, on its own line.
+4. The prose: a paragraph per finding, or a sentence or two when you raise
+   none.
+5. The last line, `Diff read: <read> of <total> lines`. Nothing comes after
+   it.
+
+No surrounding fence, no second block with the info string
+`merge-review-result`, and no preface or notes before the opening fence.
