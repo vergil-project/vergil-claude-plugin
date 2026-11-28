@@ -39,7 +39,7 @@ never suppress a validation gate.
 **Creating an issue needs the human's approval**
 ([doctrine §1.7](../../docs/paad-review-doctrine.md#17-creating-issues)).
 When a follow-up surfaces — a concern a helper reports (the writer's
-`Notes:` included), a gap you hit, a
+`Beyond the issue:` line included), a gap you hit, a
 "we should also…" — screen it against
 [§1.6](../../docs/paad-review-doctrine.md#16-security-findings), then list
 it at once under `Awaiting a ruling` in the comment you already post (or a
@@ -358,16 +358,19 @@ Dispatch the writer with the Agent tool:
   - the commit convention: small plain `vrg-commit` commits or, in a
     batch, the issue's first commit as a plain `vrg-commit` whose subject
     ends in a space and `(#<N>)`, then every later commit as
-    `vrg-commit --fixup <that commit>` (name its SHA once it exists);
+    `vrg-commit --fixup <that commit>` (name its SHA once it exists). A
+    `fixup!` commit is made only for a commit this prompt names; a dispatch
+    that names none makes no fixup;
   - the instruction to end with its result block, exactly as its
     definition gives it;
   - the instruction to finish or stop every background command it started
     before its result block, with one blocking wait and no polling loop.
 
 Before every writer dispatch, the driver records the worktree's `HEAD`
-(`vrg-git -C <worktree> rev-parse HEAD`). The [escalation](#escalation)
-undoes the writer's commits back to it and keeps its changes as
-uncommitted work.
+(`vrg-git -C <worktree> rev-parse HEAD`). When the prompt names a commit to
+fix up, the driver records that commit's SHA with the `HEAD`, for check 3.
+The [escalation](#escalation) undoes the writer's commits back to the
+recorded `HEAD` and keeps its changes as uncommitted work.
 
 ### Check the writer's result
 
@@ -376,11 +379,26 @@ Check the result before anything else reads it, merge review included. Before ac
 1. **The block is well formed:** the last message is the result block,
    its first line `Implementer result: green` or
    `Implementer result: stuck`, with its `Commits:`, `Validate runs:`,
-   `Tried:` and `Notes:` lines. A `stuck`, or a block that is missing or
-   malformed, is a writer failure, except a block missing one of those
-   lines altogether: that is a stale definition, not a bad result, and it
-   is handled by the [escalation](#escalation) below, not retried. A first
-   line that is present but reads as neither form is malformed.
+   `Tried:`, `Notes:` and `Beyond the issue:` lines. A `stuck`, or a block
+   that is missing or malformed, is a writer failure, except a block
+   missing one of those lines altogether: that is a stale definition, not
+   a bad result, and it is handled by the [escalation](#escalation) below,
+   not retried. A first line that is present but reads as neither form is
+   malformed. The `Beyond the issue:` line is the one exception to the stop:
+   a block that has its other lines but no `Beyond the issue:` line is a
+   block of the previous definition
+   ([the compatibility rule](../../docs/site/docs/agents/models.md#protocol-lines-between-a-skill-and-its-agent)).
+   It is not a writer failure and is not retried, and the run does not stop
+   for want of the line. It is read under the previous rule, as
+   [The writer's notes](#the-writers-notes) says, and the driver shows this
+   message in its final report as a deviation, and never carries it into
+   `report-ready`'s `--notes`:
+
+   `The implementer's result block has no "Beyond the issue:" line; the vergil:implementer definition loaded in this session is older than the issue-implement skill (run /reload-plugins). This block was read with the previous rule.`
+
+   Acceptance of that form ends in the plugin release after the first
+   release that carries the line. From then on a block without it is a
+   stale definition and is handled as the other missing lines are.
 2. **The tree is clean:** `vrg-git -C <worktree> status --porcelain`
    prints nothing.
 3. **The commits are on the branch:** each commit the block names is in
@@ -389,6 +407,15 @@ Check the result before anything else reads it, merge review included. Before ac
    commit in a batch ([A fixed base](#a-fixed-base)). In a batch, the
    issue's commits are its one plain first commit, its subject ending in
    a space and `(#<N>)`, then only `fixup!` commits of it.
+   A `fixup!` commit counts only when this dispatch's prompt named the
+   commit it fixes up, and the driver recorded that commit with the
+   pre-dispatch `HEAD` ([The dispatch](#the-dispatch)). In a single-issue
+   run, and in any dispatch whose prompt names no fixup target, every
+   `fixup!` commit in the writer's `Commits:` is refused. In a batch, the
+   only acceptable fixup is a `fixup!` of the issue's first commit named in
+   the prompt. A refused fixup fails this check, a writer failure: the
+   writer is re-dispatched under the [escalation](#escalation)'s one retry,
+   with the finding, and told to fold the fixup or remove it.
 4. **Your own validate is green:** `vrg-container-run -- vrg-validate`,
    run by you at `HEAD`, exits 0.
 5. **Every commit is the writer's or an exception's:** once checks 1 to 4
@@ -419,7 +446,8 @@ says. A fabricated `green` never reaches merge review.
 ### Escalation
 
 A writer failure is a `stuck` result, or a `green` that fails the check.
-A result block that lacks one of its expected lines (check 1) is not a
+A result block that lacks one of its expected lines (check 1), other than
+the `Beyond the issue:` line that check 1 handles on its own, is not a
 writer failure and is not retried: the writer's definition is older than
 this skill, most likely because a plugin release landed mid-session (the
 [compatibility rule](../../docs/site/docs/agents/models.md#protocol-lines-between-a-skill-and-its-agent)).
@@ -600,28 +628,37 @@ one of its own background commands still running.
 
 ### The writer's notes
 
-The writer's `Notes:` line is a helper's report: screen each deviation
-and concern it names against
-[§1.6](../../docs/paad-review-doctrine.md#16-security-findings), then
-handle it as a follow-up, as
-[Execute efficiently](#execute-efficiently--trust-and-escalate) says
-(under `Awaiting a ruling`, or as a sweep item for a documentation fix
-left for the epic's sweep). A deviation from the issue that changes its
-scope is never accepted silently: the human rules on it.
+The writer's result block has two lines the driver reads, and only one of
+them can stop a run.
 
-Every deviation, concern, reading choice, behaviour or output-shape
-change, or proposed refactor that the writer reports, and that goes
-beyond what the issue and its trusted comments say, is a **non-review
-item**. It goes under `Awaiting a ruling`, and a dispatched run ends
-`waiting: non-review items`; with the human present, the human rules on
-it. The run never judges such a note "informational" or "within scope"
-on its own, and never carries it into `report-ready`'s `--notes`. A
-documentation fix the writer leaves for the sweep is a sweep item, not a
-non-review item, as
-[Documentation left for the sweep](#documentation-left-for-the-sweep)
-says, only when it is outside this task's scope and needs no change to the
-task's own diff; a documentation change that goes beyond what the issue
-asks for inside this task's own diff is still a non-review item.
+- **`Notes:` is informational.** It describes the change and how the writer
+  made it. Screen it against
+  [§1.6](../../docs/paad-review-doctrine.md#16-security-findings) for
+  security-class content only; a security item is handled as
+  [Execute efficiently](#execute-efficiently--trust-and-escalate) says. It
+  never stops the run, and its text never goes into `report-ready`'s
+  `--notes`.
+- **`Beyond the issue:` is the stopping line.** A non-empty value, anything
+  but `none`, is a **non-review item**. The driver posts it verbatim under
+  `Awaiting a ruling`, and the dispatched run ends
+  `waiting: non-review items`; with the human present, the human rules on
+  it. The driver does no classification of its own: it never judges the
+  item "informational", "within scope", a sweep item or a fix, and never
+  carries it into `report-ready`'s `--notes`. An empty field or `none`
+  never stops the run. A documentation fix the writer reports there is a
+  non-review item like any other; the human may rule it a sweep item, as
+  [Documentation left for the sweep](#documentation-left-for-the-sweep)
+  says.
+
+A block of the previous definition, one with no `Beyond the issue:` line
+([check 1](#check-the-writers-result)), is never silently accepted. Its
+`Notes:` line is read under the previous rule: a note that reports a
+deviation, a concern, a reading choice, a behaviour or output-shape change,
+or a proposal beyond the issue and its trusted comments is a non-review item,
+and the run stops as the `Beyond the issue:` case does. A note that only
+describes the change or how the writer used its tools does not stop the run.
+Either way the final report names the stale definition, with the message
+check 1 gives, and the note never goes into `--notes`.
 
 ### The human-run path
 
@@ -874,24 +911,21 @@ batch names every issue: see [Handing off a batch](#handing-off-a-batch)), once 
 Before that call, answer this checklist. Each answer comes from the
 issue's trusted reads, not from memory:
 
-- **(a)** Does any writer `Notes:` line, in the result block of any writer
-  dispatch of this run (the implementation, a merge-review fix or a CI
-  fix), or the run's own `Awaiting a ruling` post for such a note, name a
-  deviation, a reading choice, a behaviour or output change, or a
-  follow-up beyond the issue?
+- **(a)** Does any writer result block of this run (the implementation, a
+  merge-review fix or a CI fix) carry a `Beyond the issue:` item, a
+  non-empty value other than `none`, or a `Notes:` item read under the
+  previous rule (a block with no `Beyond the issue:` line, as
+  [The writer's notes](#the-writers-notes) says), or does the run's own
+  `Awaiting a ruling` post hold such an item?
 - **(b)** If so, has a trusted author's ruling line for each such item
   been posted on the issue?
 
 If an item has no ruling line, do not run `report-ready`. It is a
 non-review item, and the run stops as
 [The writer's notes](#the-writers-notes) says. This checklist covers the
-writer's notes only. A documentation fix the writer leaves for the sweep
-is recorded as
-[Documentation left for the sweep](#documentation-left-for-the-sweep)
-says and does not block the call, only when it is outside this task's
-scope and needs no change to the task's own diff; a documentation change
-that goes beyond the issue inside this task's own diff is still a
-non-review item and blocks the call.
+writer's items only, with no classification of them: a documentation fix
+the writer reports under `Beyond the issue:` is a non-review item and
+blocks the call until the human rules on it.
 
 The call:
 
@@ -907,14 +941,14 @@ The `--notes` carry the merge review's eligibility line,
 exactly as the skill gave it (it is also the first line of the closing
 comment on the issue) or, on `exempt`, the exemption line, then what a
 reviewer needs to know about the change, and any non-review item that is
-not a writer note and was found after the review's step comment was
-posted (still listed under `Awaiting a ruling`
+not a writer's `Beyond the issue:` item and was found after the review's
+step comment was posted (still listed under `Awaiting a ruling`
 ([doctrine §1.7](../../docs/paad-review-doctrine.md#17-creating-issues))).
 Such an item is still a non-review item, not a decision the run made.
 One pending before then stops the run at merge review's non-review gate
-and never travels in the notes. A writer note or reading choice never goes
-in `--notes`: it must already hold a ruling line, or the checklist above
-stops the run. The merge review leaves nothing awaiting a ruling, so the
+and never travels in the notes. A writer's `Beyond the issue:` item or a
+writer's `Notes:` text never goes in `--notes`: a `Beyond the issue:` item
+must already hold a ruling line, or the checklist above stops the run. The merge review leaves nothing awaiting a ruling, so the
 notes carry no merge-review item. Security items appear only as counts. Show the human
 the same summary.
 

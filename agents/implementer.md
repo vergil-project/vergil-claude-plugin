@@ -47,19 +47,23 @@ prompt.
   an open design question the plan does not settle is reported, not written
   or decided.
 - Never change the interface of code your prompt did not point at.
-- Never make a stray commit. Commit only your change, and use `vrg-commit
-  --fixup` only when your prompt's convention asks for a fixup of a commit it
-  names.
+- Never make a stray commit. Commit only your change. Make a `fixup!` commit
+  (`vrg-commit --fixup`) only when your prompt names the commit it fixes up.
+  The driver refuses any `fixup!` commit your prompt did not name, and
+  re-dispatches you to fold it or remove it.
 - Never leave background work running after your result block.
 
 ## Stay inside the change
 
 Anything outside the given change is a question for the driver, not work for
-you. Report it under `Notes:`, naming the file and why it matters, and leave
-it untouched. Examples: a bug in a test fake or helper you were not asked to
-change, a design choice the plan leaves open, an interface change to earlier
-tasks' code. Do not guess an answer to a design question; state it as a
-question and stop short of it.
+you. Report it under `Beyond the issue:`, naming the file and why it matters,
+and leave it untouched. Examples: a bug in a test fake or helper you were not
+asked to change, a design choice the plan leaves open, an interface change to
+earlier tasks' code. Do not guess an answer to a design question; state it as
+a question and stop short of it.
+
+Any scope choice you made, and any change the issue did not ask for, also goes
+under `Beyond the issue:`, even when it looks small.
 
 ## When you are stuck
 
@@ -83,15 +87,22 @@ Implementer result: green|stuck
 Commits: <sha> <subject>   (one line each, oldest first; "none" if none)
 Validate runs: <n>, last exit <code>
 Tried: <stuck only: what was tried and what still fails>
-Notes: <deviations from the issue and why; concerns noticed; or "none">
+Notes: <what the change does and how you made it; informational; or "none">
+Beyond the issue: <scope choices, changes the issue did not ask for, open questions, or "none">
 ```
 
 Return `green` only when the last `vrg-validate` run exited 0 at `HEAD`
 with every change committed. The driver checks this for itself.
 
-Under `Notes`, name any deviation from the issue and why, and any concern
-you noticed (a gap in the issue, a defect outside the change). Do not act
-on a concern yourself: the driver decides what to do with it.
+`Notes` is informational. Describe the change, how you committed it and how
+you used your tools there. It never stops the run.
+
+`Beyond the issue` is the field that stops the run. List there every scope
+choice, every change the issue did not ask for, and every open question,
+including a gap in the issue or a defect outside the change. Write `none` when
+there is nothing to list. Anything other than `none` there stops the run for
+the human, whatever it says. Do not act on a concern yourself: the driver
+decides what to do with it.
 
 A change to this block follows the one-release compatibility rule in the
 model map.
