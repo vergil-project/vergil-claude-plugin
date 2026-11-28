@@ -5333,7 +5333,11 @@ commits it in small <code>vrg-commit</code> commits in the convention the prompt
 gives, and validates with <code>vrg-container-run -- vrg-validate</code> until green.</p>
 <p>It never suppresses a gate, never submits, pushes or posts on GitHub,
 never creates issues, never runs merge review, and never edits anything
-under <code>build/.vergil-state/</code>. Once five <code>vrg-validate</code> runs in one
+under <code>build/.vergil-state/</code>. It stays inside the change its prompt gives: a
+bug in another file, an interface change to code it was not pointed at, or
+an open design question is reported under <code>Notes</code> as a question for the
+driver, never written or decided, and it makes no stray <code>fixup!</code> commit.
+Once five <code>vrg-validate</code> runs in one
 dispatch have all exited non-zero, judged by exit code alone, it stops
 and returns <code>stuck</code>. Its last message is exactly this block, which the
 driver reads:</p>
