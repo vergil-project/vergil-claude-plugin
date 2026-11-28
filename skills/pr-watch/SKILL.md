@@ -60,7 +60,10 @@ Forward the input to every merge-review run this skill starts
   the driver appends a `writer` line for each commit it names to the
   [writer-commits ledger](../issue-implement/SKILL.md#the-writer-commits-ledger)
   of the issue the fix is for (on a single-issue PR, its one `Closes`
-  issue; on a batch PR, the issue whose commit the fix changes). It then
+  issue; on a batch PR, the issue whose commit the fix changes), after
+  the mode-700 directory checks that
+  [issue-implement's ledger section](../issue-implement/SKILL.md#the-writer-commits-ledger)
+  gives. It then
   runs check 5 over `origin/develop..HEAD`, before the fix is
   merge-reviewed or pushed. On a batch PR, check 5 matches against the
   ledgers of all the PR's issues. A commit it cannot account for stops the
