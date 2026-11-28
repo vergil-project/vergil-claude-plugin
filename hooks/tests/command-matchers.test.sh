@@ -67,9 +67,6 @@ T_NAME=(
   "autoclose: forbidden linkage keyword"
   "autoclose: Ref linkage allowed"
   "autoclose: quoted body mentioning the rule (#450 shape)"
-  "contents-api: write method denied"
-  "contents-api: GET allowed"
-  "contents-api: quoted body citing the blocked call (#450 shape)"
   "assoc: declare -A denied"
   "assoc: indexed array allowed"
   "assoc: quoted body citing the rule (#450 shape)"
@@ -109,9 +106,6 @@ T_SCRIPT=(
   "block-autoclose-linkage.sh"
   "block-autoclose-linkage.sh"
   "block-autoclose-linkage.sh"
-  "block-github-contents-api.sh"
-  "block-github-contents-api.sh"
-  "block-github-contents-api.sh"
   "block-associative-arrays.sh"
   "block-associative-arrays.sh"
   "block-associative-arrays.sh"
@@ -151,9 +145,6 @@ T_COMMAND=(
   'vrg-submit-pr --issue 450 --linkage Fixes'
   'vrg-submit-pr --issue 450 --linkage Ref'
   "vrg-commit --type docs --scope x --message y --body \"policy reminder:${NL}vrg-submit-pr --linkage Fixes is forbidden\""
-  'gh api --method PUT repos/o/r/contents/f.md'
-  'gh api repos/o/r/contents/f.md'
-  "vrg-commit --type docs --scope x --message y --body \"blocked example:${NL}gh api --method PUT repos/o/r/contents/f.md\""
   'declare -A map'
   'declare -a list'
   "vrg-commit --type docs --scope x --message y --body \"bash policy:${NL}declare -A needs bash 4 and is blocked\""
@@ -169,7 +160,6 @@ T_RESPONSE=(
   "DeprecationWarning: old API"
   "DeprecationWarning: old API"
   "DeprecationWarning: old API"
-  "" "" ""
   "" "" ""
   "" "" ""
 )
@@ -205,9 +195,6 @@ T_EXPECT=(
   "context"
   "context"
   "context"
-  "deny"
-  "allow"
-  "allow"
   "deny"
   "allow"
   "allow"
@@ -432,15 +419,6 @@ reason_case "agent-merge: no longer a human-only merge" \
   block-agent-merge.sh 'gh pr merge 5' lacks 'Merging is a human action'
 reason_case "agent-merge: no longer hands the URL to the human" \
   block-agent-merge.sh 'gh pr merge 5' lacks 'Hand the PR URL to the human'
-reason_case "contents-api: points at report-ready and the agent's own submit" \
-  block-github-contents-api.sh 'gh api --method PUT repos/o/r/contents/f.md' has \
-  'hand off with vrg-pr-workflow report-ready, and open the PR with your own vrg-submit-pr'
-reason_case "contents-api: no longer the human submitting" \
-  block-github-contents-api.sh 'gh api --method PUT repos/o/r/contents/f.md' lacks \
-  'the human submits the PR'
-reason_case "contents-api: no retired pr-template step" \
-  block-github-contents-api.sh 'gh api --method PUT repos/o/r/contents/f.md' lacks \
-  'pr-template.yml'
 reason_case "raw-pr-create: points at vrg-submit-pr" \
   block-raw-gh-pr-create.sh 'gh pr create --title x' has \
   'Use vrg-submit-pr instead'
