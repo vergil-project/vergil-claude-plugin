@@ -1207,13 +1207,15 @@ issue's fold base and its merge-review base.
 
    ```bash
    vrg-git rebase -i --autosquash <previous issue's commit>
-   vrg-git log --format=%s <previous issue's commit>..HEAD
+   vrg-git log --format='%H %s' <previous issue's commit>..HEAD
    ```
 
    The fold must leave **exactly one commit** for the issue, its subject
    ending in a space and `(#<N>)`. If the rebase stops on a conflict, run
    `vrg-git rebase --abort`; if it stops, or the check fails, show the
-   human what you saw and stop with an `error`.
+   human what you saw and stop with an `error`. A report of a fold names
+   the issue and the commit SHA the fixup landed in, read from that log
+   output, never from memory.
 5. **Move on** to the next issue, on top of this commit.
 
 An issue is **finished** only when its merge review has closed (its
@@ -1245,7 +1247,10 @@ into that commit, never added as a commit of its own:
    The issue must still be one commit, and every issue after it must keep
    its one commit, in order. If the rebase conflicts with a later
    issue's commit, run `vrg-git rebase --abort`: it is a
-   [batch stop](#batch-stops) (a collision with a later issue).
+   [batch stop](#batch-stops) (a collision with a later issue). A report
+   of this fold names the issue and the commit SHA the fixup landed in,
+   read from the `vrg-git log --format='%H %s'` output or from
+   `vrg-pr-workflow batch-gates --json` (step 5), never from memory.
 4. The rewrite voids the review of **that issue and every later one**,
    since each record covers its own commit together with every commit
    before it. Merge-review each of them again, in order, as

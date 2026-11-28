@@ -431,9 +431,11 @@ like this:
    `vrg-git rebase --abort` and **stop and ask the human**, naming the fixup
    and the commit it conflicted on. Never resolve a fold conflict by moving
    the change to another issue's commit.
-4. **Check the shape:** `vrg-git log --format='%s' origin/develop..HEAD`
-   must again show exactly one commit per issue, in order, with no
-   `fixup!` subject left. If it does not, stop and ask the human.
+4. **Check the shape:** `vrg-git log --format='%H %s'
+   origin/develop..HEAD` must again show exactly one commit per issue,
+   in order, with no `fixup!` subject left. If it does not, stop and
+   ask the human. A reported fold names the issue and the commit SHA it
+   landed in, read from that output, never from memory.
 5. **Then [Before every push](#before-every-push)**, with the owning
    issue as the merge review's `<ref>`. The review's own commits are
    fixups of that issue's commit, and the review never folds: once it has
