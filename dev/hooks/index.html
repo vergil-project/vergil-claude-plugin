@@ -5194,17 +5194,6 @@
   
 </li>
         
-          <li class="md-nav__item">
-  <a href="#block-github-contents-api" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        block-github-contents-api
-      
-    </span>
-  </a>
-  
-</li>
-        
       </ul>
     </nav>
   
@@ -5439,6 +5428,17 @@
     <span class="md-ellipsis">
       
         Stop hook for finalization
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#contents-api-write-check" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Contents API write check
       
     </span>
   </a>
@@ -5787,17 +5787,6 @@
   
 </li>
         
-          <li class="md-nav__item">
-  <a href="#block-github-contents-api" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        block-github-contents-api
-      
-    </span>
-  </a>
-  
-</li>
-        
       </ul>
     </nav>
   
@@ -6032,6 +6021,17 @@
     <span class="md-ellipsis">
       
         Stop hook for finalization
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#contents-api-write-check" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Contents API write check
       
     </span>
   </a>
@@ -6311,17 +6311,6 @@ See <a href="https://github.com/vergil-project/vergil-claude-plugin/issues/162">
 for the original motivating incident.</p>
 <p><strong>Alternative.</strong> Open the PR with <code>vrg-submit-pr</code>. It turns
 auto-merge on, so the PR merges by itself once its checks pass.</p>
-<h3 id="block-github-contents-api">block-github-contents-api<a class="headerlink" href="#block-github-contents-api" title="Permanent link">&para;</a></h3>
-<p><strong>What.</strong> Denies <code>gh api</code> calls that write (PUT/POST/DELETE) to the
-GitHub Contents API. Reads (GET) are allowed.</p>
-<p><strong>Why.</strong> Writing files via the API bypasses the local workflow
-entirely — no validation, no commit standards, no PR template. File
-changes go through the worktree: edit, <code>vrg-commit</code>, hand off with
-<code>vrg-pr-workflow report-ready</code>, and open the PR with the agent's own
-<code>vrg-submit-pr</code>.
-(<code>vrg-gh</code> denies <code>gh api</code> outright; this hook catches raw <code>gh</code>.)</p>
-<p><strong>Alternative.</strong> Make the change in your worktree and follow the
-local workflow.</p>
 <h2 id="pretooluse-hooks-writeedit">PreToolUse Hooks — Write|Edit<a class="headerlink" href="#pretooluse-hooks-writeedit" title="Permanent link">&para;</a></h2>
 <h3 id="block-worktree-bypass-write">block-worktree-bypass-write<a class="headerlink" href="#block-worktree-bypass-write" title="Permanent link">&para;</a></h3>
 <p><strong>What.</strong> Blocks Write/Edit file modifications targeting the main
@@ -6698,6 +6687,22 @@ nothing left to remind.</p>
 <p><strong>Don't re-add this.</strong> Re-adding a session-end finalize gate
 would block the standard PR submission workflow and force agents
 into broken cleanup behavior just to satisfy the hook.</p>
+<h3 id="contents-api-write-check">Contents API write check<a class="headerlink" href="#contents-api-write-check" title="Permanent link">&para;</a></h3>
+<p>The plugin no longer ships <code>block-github-contents-api</code>, a PreToolUse
+hook that denied <code>gh api</code> calls writing to the GitHub Contents API.
+It was removed in
+<a href="https://github.com/vergil-project/vergil-claude-plugin/issues/1508">#1508</a>.</p>
+<p><strong>Why removed.</strong> It was a redundant layer. In a managed repo raw
+<code>gh</code> is already refused by the per-repo
+<a href="https://github.com/vergil-project/vergil-tooling/blob/develop/docs/site/docs/reference/hooks/pre-commit.md">hook guard</a>
+(<code>vrg-hook-guard</code>), and <code>vrg-gh</code> denies <code>gh api</code> entirely.</p>
+<p><strong>What replaces it.</strong> Nothing needs to: file changes go through the
+worktree. Edit the files, commit with <code>vrg-commit</code>, hand off with
+<code>vrg-pr-workflow report-ready</code>, and open the PR with the agent's own
+<code>vrg-submit-pr</code>.</p>
+<p><strong>Don't re-add this.</strong> A hook that matches the text of <code>gh api</code>
+command lines duplicates the hook guard and <code>vrg-gh</code> with a weaker
+check.</p>
 <h2 id="how-hooks-work-technical">How hooks work — technical<a class="headerlink" href="#how-hooks-work-technical" title="Permanent link">&para;</a></h2>
 <p>Hooks are defined in <code>hooks/hooks.json</code> and implemented as shell
 scripts in <code>hooks/scripts/</code>. Each hook receives the tool input as
