@@ -110,38 +110,21 @@ the worktree:
 - `screen-numbers.txt`: every alert number the review read.
 
 **Creating the directory.** Before its first write, the run creates the
-directory from the docs main clone. Each level (`build/.vergil-state`,
-`build/.vergil-state/hoshin` and `build/.vergil-state/hoshin/<date>-<mode>`)
-must be a real directory, not a symlink, at mode 700. Never create one with
-`mkdir -p` or a plain `mkdir`: both leave mode 755, and merge review refuses a
-directory that is not mode 700. If `build` itself is absent, create it with a
-plain `mkdir build`; [doctrine §1.5](../../../docs/paad-review-doctrine.md#15-state-directories)
-allows that for `build` alone. Then create the other levels with the same
-checked loop as the
-[writer-commits ledger](../../issue-implement/SKILL.md#the-writer-commits-ledger),
-with the three hoshin levels, in this order:
+directory from the docs main clone with `vrg-state-dir`, which creates each
+absent level at mode 700, checks every level is a real directory, not a
+symlink, at mode 700, and prints the directory's path. If `build` itself is
+absent, create it with a plain `mkdir build` first, as
+[doctrine §1.5](../../../docs/paad-review-doctrine.md#15-state-directories)
+allows for `build` alone. Then run:
 
 ```bash
-for d in build/.vergil-state build/.vergil-state/hoshin \
-    build/.vergil-state/hoshin/<date>-<mode>; do
-  if [ -e "$d" ] || [ -L "$d" ]; then
-    test ! -L "$d" && test -d "$d" \
-      || { echo "not a real directory: $d" >&2; exit 1; }
-  fi
-  install -d -m 700 "$d"
-  if [ "$(uname)" = Darwin ]; then
-    mode=$(stat -f %Lp "$d")
-  else
-    mode=$(stat -c %a "$d")
-  fi
-  test "$mode" = 700 \
-    || { echo "mode $mode, want 700: $d" >&2; exit 1; }
-done
+vrg-state-dir --kind hoshin --repo <owner/name> --date <date> --mode <mode> --ensure
 ```
 
-If any check fails, the run stops and asks the human, and does not read the
-directory. Before each later write to the screen terms, the run repeats the
-mode check on every existing level.
+The run uses the path the command prints. If the command exits non-zero, the
+run stops and asks the human, and does not read the directory. Before each
+later write to the screen terms, the run runs the same command again: it
+checks every existing level at mode 700 and stops on a failure.
 
 Numbers are matched only in the forms that can name an alert, never as any
 substring, so the dates and times every header and index line carries
