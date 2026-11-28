@@ -428,7 +428,7 @@ locally before the relay existed — epic
 green `vrg-validate` and the PR: is this change good enough to merge? It
 builds a request with `vrg-merge-review-request`, dispatches the read-only
 [`merge-reviewer`](../agents/index.md) agent, and acts only on a result that
-passes `vrg-merge-review-check` and whose `Diff read:` line shows the reviewer read the whole diff (a partial read is an incomplete review, never `eligible`), deciding from the findings' kinds alone. A check's `Fix diff read:` line must show the whole fix diff was read too. Both lines are counted as `wc -l` counts them.
+passes `vrg-merge-review-check` and whose `Diff read:` line shows the reviewer read the whole diff (a partial read is an incomplete review, never `eligible`), deciding from the findings' kinds alone. A check's `Fix diff read:` line must show the whole fix diff was read too. Both lines are counted as `wc -l` counts them. A reply with one of these lines missing entirely ends the run with `error` instead, because the reviewer's agent definition is older than the skill: run `/reload-plugins` in the session, then run `merge-review` again.
 The loop is one review, then at most one fix and check. Design questions,
 out-of-scope additions, untracked pre-existing problems, disputes, more
 than five blockers and a failed check all stop for the human through one
