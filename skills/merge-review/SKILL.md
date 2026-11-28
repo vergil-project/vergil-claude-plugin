@@ -592,8 +592,8 @@ means the human wants the review: run it.
    Any other `<n>` fails the check: `<n>` below N, N+1 on a
    patch not ending in a newline, N+2 or more, or a malformed line. A line missing
    altogether is not judged here: step 5 handles it. The old
-   `<read> of <total> lines` form is no longer accepted: a reply ending in it
-   fails the check as a malformed line. This is a
+   `<read> of <total> lines` form is no longer accepted: a line in that form
+   counts as a missing line, left to step 5. This is a
    test of those lines alone: the prose is never read for it.
 
    A diff too large for the reviewer
@@ -601,7 +601,8 @@ means the human wants the review: run it.
    split yet.
 5. **A missing protocol line**, on a result that passed `vrg-merge-review-check`:
    the `Diff read:` line, or in a check the `Fix diff read:` line, is absent
-   altogether. The reviewer's definition is then older than this skill, most
+   altogether, or is in the dropped `<read> of <total> lines` form, which
+   counts as absent. The reviewer's definition is then older than this skill, most
    likely because a plugin release landed mid-session (the
    [compatibility rule](../../docs/site/docs/agents/models.md#protocol-lines-between-a-skill-and-its-agent)).
    Building and dispatching again would load the same stale definition, so do
