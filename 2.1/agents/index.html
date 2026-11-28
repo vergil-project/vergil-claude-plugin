@@ -789,6 +789,8 @@
       
         
       
+        
+      
     
     
     
@@ -841,6 +843,34 @@
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
             
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../releases/v2.1.102/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.1.102
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
               
             
               
@@ -5333,7 +5363,11 @@ commits it in small <code>vrg-commit</code> commits in the convention the prompt
 gives, and validates with <code>vrg-container-run -- vrg-validate</code> until green.</p>
 <p>It never suppresses a gate, never submits, pushes or posts on GitHub,
 never creates issues, never runs merge review, and never edits anything
-under <code>build/.vergil-state/</code>. Once five <code>vrg-validate</code> runs in one
+under <code>build/.vergil-state/</code>. It stays inside the change its prompt gives: a
+bug in another file, an interface change to code it was not pointed at, or
+an open design question is reported under <code>Notes</code> as a question for the
+driver, never written or decided, and it makes no stray <code>fixup!</code> commit.
+Once five <code>vrg-validate</code> runs in one
 dispatch have all exited non-zero, judged by exit code alone, it stops
 and returns <code>stuck</code>. Its last message is exactly this block, which the
 driver reads:</p>
@@ -5403,10 +5437,11 @@ dependency audits.</p>
 implementer was asked to change, and raises any new problem the fix caused
 as a new finding.</p>
 <h3 id="reply">Reply<a class="headerlink" href="#reply" title="Permanent link">&para;</a></h3>
-<p>The reply opens with one fenced <code>merge-review-result</code> block holding a JSON
-object (the step and request ID copied from the request, the findings, and
-in a check the fix status), followed by prose for the human. The reply
-carries no verdict: the skill decides from the findings' kinds. A security
+<p>The reply begins with the opening fence of one <code>merge-review-result</code> block,
+with no text before it. The block holds a JSON object (the step and request
+ID copied from the request, the findings, and in a check the fix status).
+Prose for the human follows the block, and the reply ends with the
+<code>Diff read: &lt;read&gt; of &lt;total&gt; lines</code> line. The reply carries no verdict: the skill decides from the findings' kinds. A security
 finding has no summary in the block; its details appear only in the prose,
 which is never posted.</p>
 
