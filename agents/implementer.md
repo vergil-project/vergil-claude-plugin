@@ -84,3 +84,6 @@ with every change committed. The driver checks this for itself.
 Under `Notes`, name any deviation from the issue and why, and any concern
 you noticed (a gap in the issue, a defect outside the change). Do not act
 on a concern yourself: the driver decides what to do with it.
+
+A change to this block follows the one-release compatibility rule in the
+model map.

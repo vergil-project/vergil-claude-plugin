@@ -378,7 +378,8 @@ when you read all of it. In a check step the prose ends with two lines,
 first exactly `Fix diff read: <read> of <total> lines` for `fix_diff_path`
 counted the same way, then exactly `Diff read: <read> of <total> lines`.
 The skill treats a line that reads less than the whole diff as an
-incomplete review, so give the true counts.
+incomplete review, so give the true counts. A change to this line follows
+the one-release compatibility rule in the model map.
 
 ## The reply's shape, last
 
