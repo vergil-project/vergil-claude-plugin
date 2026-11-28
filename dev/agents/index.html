@@ -5408,7 +5408,11 @@ driver reads:</p>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>Notes: &lt;deviations from the issue and why; concerns noticed; or "none"&gt;
 </code></pre></div>
 <p>The driver checks a <code>green</code> result for itself (a clean tree, the commits
-on the branch, its own green validate) before merge review.
+on the branch, its own green validate) before merge review. A block that
+lacks one of its lines stops the run with a <code>/reload-plugins</code> hint, since
+the agent definition is then older than the skill, rather than being
+retried. The writer's commits from that dispatch are undone and its changes
+kept in the tree as uncommitted work, so a rerun finishes them.
 <code>scripts/bin/validate-custom</code> pins its tool list, so it can never gain
 the Agent tool.</p>
 <h2 id="merge-reviewer-agent">Merge Reviewer Agent<a class="headerlink" href="#merge-reviewer-agent" title="Permanent link">&para;</a></h2>
@@ -5474,7 +5478,9 @@ Prose for the human follows the block, and the reply ends with the
 <code>Diff read: &lt;read&gt; of &lt;total&gt; lines</code> line. A check step's reply also has a
 <code>Fix diff read: &lt;read&gt; of &lt;total&gt; lines</code> line just before it. Lines are
 counted as <code>wc -l</code> counts them, so the empty line the Read tool shows after
-the final newline is not counted. The reply carries no verdict: the skill
+the final newline is not counted. A reply with one of these lines missing
+entirely stops the skill with <code>error</code> and a <code>/reload-plugins</code> hint, since
+this agent's definition is then older than the skill. The reply carries no verdict: the skill
 decides from the findings' kinds. A security finding has no summary in the
 block; its details appear only in the prose, which is never posted.</p>
 
