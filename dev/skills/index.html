@@ -6099,7 +6099,11 @@ that turns out unsuited to the batch stops it for the human, who may
 extract it, continue with it, hand off what is done or unbatch it. A stop
 never offers a split of a release group; a group change, recorded with
 <code>vrg-release-group</code>, is the route for that, and a change that adds a
-member is followed by an unbatch.
+member is followed by an unbatch. An unbatch restarts each whole group as
+a fresh batch and sends each other issue to its own worktree from
+<code>origin/develop</code>: its finished commit may be cherry-picked there, and the
+batch worktree goes only once every such issue's work is carried over or
+dropped on purpose.
 A fix to a finished issue's commit in a running batch is folded into that
 commit (<code>fixup!</code> and autosquash), and that issue and every later one are
 merge-reviewed again before handoff, since a rewrite voids the record of
