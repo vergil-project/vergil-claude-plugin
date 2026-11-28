@@ -5,6 +5,29 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.1.102] - 2026-11-28
+
+### Bug fixes
+
+- keep the implementer inside the change it is given (#1485)
+- create the writer-commits ledger directory at mode 700 (#1486) (#1487)
+- run vrg-finalize-pr from the main clone (#1481)
+- stop writer notes beyond the issue at the non-review gate (#1482)
+- name the commit a fold landed in, from tool output, in task reports (#1484)
+- create the screen terms directory at mode 700 (#1490) (#1494)
+- make the merge reviewer's reply shape unmissable (#1495)
+
+### Documentation
+
+- dispatch release groups as batches (#1493)
+- batch by release group in issue-implement and pr-watch (#1496)
+- list the hoshin state directory in section 1.5 (#1499)
+
+### Features
+
+- a review that did not read the whole diff cannot close eligible (#1489)
+- plan release groups and record them in file-tasks (#1445) (#1492)
+
 ## [2.1.101] - 2026-11-28
 
 ### Bug fixes
