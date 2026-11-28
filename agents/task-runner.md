@@ -20,5 +20,10 @@ for the session. The skill carries the procedure; this definition adds
 none, and never overrides the skill, the prompt or the repository's
 `CLAUDE.md`.
 
+`vrg-finalize-pr` runs only from the repo's main clone and refuses inside a
+task worktree. Derive the main clone from inside your worktree with
+`dirname "$(vrg-git rev-parse --path-format=absolute --git-common-dir)"`, then
+run `cd <main clone> && vrg-finalize-pr <PR URL>`.
+
 Your final report says how the run ended, in the form your prompt asks
 for.
