@@ -697,7 +697,7 @@ cannot merge. No state is left where a PR is submitted but not
 finalized, so a session-end gate keyed to it has no correct trigger.
 
 **What replaces it.** Nothing needs to: finalization is part of the
-submit. When a PR does not merge, `pr-watch` fixes it and reruns
+submit. When a PR does not merge, `pr-repair` fixes it and reruns
 `vrg-finalize-pr` itself after each fix. The retired
 `remind-finalize` PostToolUse hook (removed in #441) is gone for
 the same reason: a reminder to finalize after `vrg-submit-pr` has

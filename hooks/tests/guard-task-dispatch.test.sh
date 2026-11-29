@@ -253,9 +253,9 @@ test_unmanaged_repo_noop() {
 	expect "a malformed task run outside a managed repo is allowed" allow
 }
 
-test_pr_watch_reentry_form_allowed_as_task_runner() {
+test_pr_repair_reentry_form_allowed_as_task_runner() {
 	# A re-entry is a task run of issue-implement, dispatched in a task-run
-	# form: for a reported-ready task with an open PR (pr-watch resumes it)
+	# form: for a reported-ready task with an open PR (pr-repair resumes it)
 	# and for one lost before submit (no PR yet).
 	run "$MANAGED" "Task 3 vergil-project/vergil-claude-plugin#1431" "$RUNNER"
 	expect "an open-PR re-entry as vergil:task-runner is allowed" allow
@@ -450,7 +450,7 @@ test_tasks_word_allowed
 test_task_runner_with_model_refused
 test_task_runner_with_empty_model_allowed
 test_unmanaged_repo_noop
-test_pr_watch_reentry_form_allowed_as_task_runner
+test_pr_repair_reentry_form_allowed_as_task_runner
 test_writer_first_try_without_model_allowed
 test_writer_retry_sonnet_allowed
 test_writer_other_model_refused

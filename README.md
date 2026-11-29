@@ -282,7 +282,7 @@ Shared workflow skills, invoked as `/vergil:<name>`.
 | `issue-deploy` | USER agent: run a `deployment` task — install/sync merged changes so they're usable, then record the outcome as a comment |
 | `issue-validate` | USER agent: run a `validation` task — a live check whose acceptance is a recorded PASS/FAIL comment |
 | `fixture-run` | USER agent: file a fixture run — the change, release and validation trio that drives a language fixture repo through the full cycle against a released Vergil change; files tasks only |
-| `pr-watch` | USER agent: wait on the open PR with `vrg-pr-await` until it auto-merges, fixing a failing check or a conflict and handling review comments along the way; on a batch PR, fold each fix into its issue's commit |
+| `pr-repair` | USER agent: repair a submitted PR that did not merge, waiting on it with `vrg-pr-await` until it auto-merges, fixing a failing check or a conflict and handling review comments along the way; on a batch PR, fold each fix into its issue's commit |
 | `deprecation-triage` | Triage deprecation warnings into tracking issues |
 | `summarize` | Decision / operation / stream-of-consciousness summaries |
 | `intake-capture` | Capture an uncurated idea/bug/to-do into the intake queue with `vrg-intake-create` |
@@ -363,7 +363,7 @@ Releases and promotion stay human.
    opens the PR against `develop` with auto-merge on and always
    finalizes: `vrg-finalize-pr` watches the PR land and settles
    `develop`.
-3. If the PR does not merge, the agent runs `pr-watch` on it, fixing a
+3. If the PR does not merge, the agent runs `pr-repair` on it, fixing a
    failing check or a conflict and handling review comments, merge-reviewing
    each fix and rerunning `vrg-finalize-pr` itself, until the PR
    auto-merges or needs you. You are pulled in for rulings, a merge-review

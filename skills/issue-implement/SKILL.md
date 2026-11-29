@@ -1,6 +1,6 @@
 ---
 name: issue-implement
-description: Implement a GitHub issue end-to-end as the USER agent. Use whenever the human asks to implement, build, fix, or start work on an issue — "implement #170", "go implement this", "let's do issue N", "build out this issue" — with or without the slash command. Also takes a list of same-epic issues and implements them as one batch PR, one commit per issue. You implement directly in a worktree, validate to green, run the merge-review skill, then record the PR metadata with `vrg-pr-workflow report-ready`, which writes the `.vergil/pr-workflow.json` that vrg-submit-pr consumes, submit the PR yourself with `vrg-submit-pr` (auto-merge on; it always finalizes), and carry it to the merge through pr-watch's watch procedure, stopping only for a ruling or a failure that needs the human. PR creation is funneled exclusively through vrg-submit-pr (vrg-gh pr create is banned), so hand-rolling the worktree/commit/PR flow instead leaves the work stranded with no path to a PR. Releases stay human: never `--release`. Run as the vergil-user agent.
+description: Implement a GitHub issue end-to-end as the USER agent. Use whenever the human asks to implement, build, fix, or start work on an issue — "implement #170", "go implement this", "let's do issue N", "build out this issue" — with or without the slash command. Also takes a list of same-epic issues and implements them as one batch PR, one commit per issue. You implement directly in a worktree, validate to green, run the merge-review skill, then record the PR metadata with `vrg-pr-workflow report-ready`, which writes the `.vergil/pr-workflow.json` that vrg-submit-pr consumes, submit the PR yourself with `vrg-submit-pr` (auto-merge on; it always finalizes), and carry it to the merge through pr-repair, which repairs each failure until the PR lands, stopping only for a ruling or a failure that needs the human. PR creation is funneled exclusively through vrg-submit-pr (vrg-gh pr create is banned), so hand-rolling the worktree/commit/PR flow instead leaves the work stranded with no path to a PR. Releases stay human: never `--release`. Run as the vergil-user agent.
 ---
 
 # Issue Implement
@@ -282,7 +282,7 @@ Wherever this skill says to work in a worktree, it means through this rule.
    `report-ready`: skip step 7, work in it, run the [Resume](#resume)
    sort, and resume at
    [Submit and watch to the merge](#submit-and-watch-to-the-merge),
-   running `pr-watch` on the PR, with the writer as that section says,
+   running `pr-repair` on the PR, with the writer as that section says,
    if one is already open for the branch. Otherwise, if the task's own
    worktree exists (`vrg-git worktree list` shows
    `.worktrees/issue-<N>-<slug>` on `feature/<N>-<slug>`), the run stopped
@@ -625,7 +625,7 @@ ledger of that issue, the one whose `(#<N>)` subject the commit fixes.
 Every run reads the ledger afresh: a resumed run, a resumed batch and a
 re-dispatched run all check their commits against it. A commit in the
 range that no line names, or a missing file, stops the run for the human.
-The ledger outlives `report-ready`, because pr-watch checks the fixes it
+The ledger outlives `report-ready`, because pr-repair checks the fixes it
 makes after submit against it. It goes once the PR has merged, as
 [Submit and watch to the merge](#submit-and-watch-to-the-merge) says.
 `batch-extract` removes an extracted issue's directory, ledger included,
@@ -636,7 +636,7 @@ since its commits are discarded.
 This applies to every `vrg-git rebase` the driver runs: a conflict
 resolution, a routine rebase onto `origin/develop`, a batch fold, a clean
 rebase before handoff, and the rebases and folds of
-[pr-watch](../pr-watch/SKILL.md#kinds-of-fix). Record the `HEAD` before the
+[pr-repair](../pr-repair/SKILL.md#kinds-of-fix). Record the `HEAD` before the
 rebase starts, so an abort can be checked against it.
 
 1. **A `fatal:` from git aborts.** If git prints any `fatal:` during the
@@ -1071,7 +1071,7 @@ rmdir -- "$main/build/.vergil-state/issue-implement/<N>"   # only if `ls -A` sho
 ```
 
 The task's [writer-commits ledger](#the-writer-commits-ledger) stays: the
-cleanup never deletes it, since pr-watch checks the fixes it makes after
+cleanup never deletes it, since pr-repair checks the fixes it makes after
 submit against it. So the `rmdir` is skipped as non-empty, which is
 expected. The ledger goes once the PR has merged.
 
@@ -1156,8 +1156,8 @@ Act on its exit status:
 
 | Exit | Then |
 | --- | --- |
-| 0 | The PR merged and `develop` is settled. Run the **`pr-watch`** skill (`vergil:pr-watch`) on the PR too: its preflight sees it merged and goes straight to its [The PR merged](../pr-watch/SKILL.md#the-pr-merged) step, which reads the review comments posted during the wait (with `vrg-issue-read '<owner>/<repo>#<N>' --pr`, never a raw `vrg-gh pr view --json` read) and proposes a follow-up for each one still unaddressed. Finalize has already counted the merge, so it is not rerun. Then tell the human it merged, with its URL. The task is done. |
-| 3 | Not merged (or merged with a provenance violation). If no PR opened, show submit's output and stop: its refusal names the cause, and a re-run once it is fixed submits normally. Otherwise run the **`pr-watch`** skill (`vergil:pr-watch`) on the PR, starting from the reason finalize's report gives it, and pass it "writer" ([its writer input](../pr-watch/SKILL.md#who-fixes--the-writer-input)), so the code of its fixes goes to the writer, and also "wait" when this run's own dispatch said to wait for a release. |
+| 0 | The PR merged and `develop` is settled. Run the **`pr-repair`** skill (`vergil:pr-repair`) on the PR too: its preflight sees it merged and goes straight to its [The PR merged](../pr-repair/SKILL.md#the-pr-merged) step, which reads the review comments posted during the wait (with `vrg-issue-read '<owner>/<repo>#<N>' --pr`, never a raw `vrg-gh pr view --json` read) and proposes a follow-up for each one still unaddressed. Finalize has already counted the merge, so it is not rerun. Then tell the human it merged, with its URL. The task is done. |
+| 3 | Not merged (or merged with a provenance violation). If no PR opened, show submit's output and stop: its refusal names the cause, and a re-run once it is fixed submits normally. Otherwise run the **`pr-repair`** skill (`vergil:pr-repair`) on the PR, starting from the reason finalize's report gives it, and pass it "writer" ([its writer input](../pr-repair/SKILL.md#who-fixes--the-writer-input)), so the code of its fixes goes to the writer, and also "wait" when this run's own dispatch said to wait for a release. |
 | 4 | `develop` did not validate after the settle. Stop and tell the human, with the output. |
 | 6 | Held by release, at the deadline. Not a failure. Report the release it names (version and stage). If a PR is open (finalize's watch ran out, the PR still held by the release), re-run the watch from the main clone: `cd <main clone> && vrg-finalize-pr <PR URL>`, never with `--release`, and never turn auto-merge on by hand. If the submit itself waited (`--wait-for-release`) and ran out at the deadline, nothing was pushed and no PR was opened, so re-run the same `(cd <worktree> && vrg-submit-pr --wait-for-release)`. Repeat until it exits 0, 3 or 4, then act as those rows say. |
 | 7 | Held by release, and the submit did not wait: nothing pushed, and no PR opened by the submit (the branch is already pushed and reported ready by `report-ready`). Not a failure, and the run does not decide. End the run reporting a stop that names the release (its holder, version, stage and health, as the output gives them) and says the PR is not opened. The driver decides: re-submit waiting (a new run of this skill resumes at this step, its prompt saying to wait for the release, so the run submits with `--wait-for-release`), hold the work to submit after the release, or stop. With the human present, ask them which. Never retry with other flags, and never push by hand. |
@@ -1166,11 +1166,11 @@ Act on its exit status:
 `vrg-finalize-pr` runs only from the repo's main clone and refuses inside a
 task worktree. `vrg-submit-pr` itself runs from the worktree and is
 unaffected. Every rerun of `vrg-finalize-pr` in this skill, and in
-`pr-watch`, is therefore `cd <main clone> && vrg-finalize-pr <PR URL>`, where
+`pr-repair`, is therefore `cd <main clone> && vrg-finalize-pr <PR URL>`, where
 the main clone is `dirname "$(vrg-git rev-parse --path-format=absolute --git-common-dir)"`,
 run from the main clone, where the shell already is.
 
-**Once the PR has merged** (exit 0, or a merge that `pr-watch` reports
+**Once the PR has merged** (exit 0, or a merge that `pr-repair` reports
 under exit 3), delete the task's writer-commits ledger, then its
 `issue-implement/<N>/` directory if it is then empty, from the main clone.
 A batch PR does this for each member issue. The ledger is the one file the
@@ -1184,11 +1184,10 @@ rmdir -- "$main/build/.vergil-state/issue-implement/<N>"   # only if `ls -A` sho
 ```
 
 If a deletion fails, tell the human; the merge stands. A PR that never
-merges keeps its ledger, for the human's next run of the watch.
+merges keeps its ledger, for the human's next run of pr-repair.
 
 Find the PR's URL with `vrg-gh pr list --repo <owner>/<repo> --head
-<branch> --state all --json url,state`. `pr-watch` holds the one watch
-procedure: it fixes, merge-reviews and pushes, reruns `vrg-finalize-pr`
+<branch> --state all --json url,state`. `pr-repair` repairs the PR: it fixes, merge-reviews and pushes, reruns `vrg-finalize-pr`
 itself after each fix, and goes on until the PR merges or the human is
 needed. Its stops are yours: end the run with what it reports.
 
@@ -1287,14 +1286,14 @@ feature branch onto its base. Always use `--force-with-lease` (the safe form —
 it refuses to overwrite if the remote moved unexpectedly), never a bare
 `--force`. This covers a branch with no PR yet. Once the PR is open,
 `vrg-git` refuses a plain push to its branch: every push to an open PR, a
-rebase included, is `pr-watch`'s `vrg-submit-pr --push --force-with-lease`,
+rebase included, is `pr-repair`'s `vrg-submit-pr --push --force-with-lease`,
 never a plain `vrg-git push`.
 
 If the base only advances **after** you have reported ready, do **not** rebase
 the frozen branch — the push path refuses it. Leave it: a conflict that surfaces
 between report-ready and submit is resolved after the submit, in
-`pr-watch` (submitting lifts the freeze, so the post-submit rebase is
-legitimate, and `pr-watch` pushes it with
+`pr-repair` (submitting lifts the freeze, so the post-submit rebase is
+legitimate, and `pr-repair` pushes it with
 `vrg-submit-pr --push --force-with-lease`, never a plain `vrg-git push`). Reopening earlier requires a deliberate
 `vrg-pr-workflow unfreeze`. After an unfreeze, rebase and validate as in steps
 1–3, but skip step 4: re-running `report-ready` pushes the rebased branch with a
@@ -1395,7 +1394,7 @@ commit is rewritten only by a
 its re-review. [Resolving conflicts with the base branch](#resolving-conflicts-with-the-base-branch)
 does not apply to a batch. A conflict with a moved `develop` that the
 batch has not rebased onto surfaces once the PR is submitted (submit
-does not rebase) and is resolved by `pr-watch`. The **previous issue's
+does not rebase) and is resolved by `pr-repair`. The **previous issue's
 commit** of the first issue is `base_sha` (the parent of its own commit
 once the branch has been rebased); of every later issue it is the
 one folded commit of the issue just before it in the list. It is the

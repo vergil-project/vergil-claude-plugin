@@ -298,7 +298,7 @@ screen hits on one line of the entry, which carries an advisory ID.
 ## A failing logbook PR
 
 The run submits its own logbook PR. One whose checks fail, or that
-conflicts with `develop`, is fixed by `pr-watch` like any other PR: the
+conflicts with `develop`, is fixed by `pr-repair` like any other PR: the
 run runs it when its submit reports the PR not merged, and a later run's
 preflight runs it on a logbook PR an earlier run left open. Each fix but a
 clean rebase is merge-reviewed before it is pushed, like any other fix.

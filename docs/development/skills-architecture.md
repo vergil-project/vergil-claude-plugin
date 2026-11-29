@@ -184,7 +184,7 @@ consulted.
 > (squash for a single-issue PR, rebase for a batch PR), and GitHub
 > merges the PR once its required checks pass. Agents still never
 > submit or merge a PR. The `pr-workflow` skill no longer exists: the
-> agent's side of the flow is now `issue-implement` and `pr-watch`.
+> agent's side of the flow is now `issue-implement` and `pr-repair`.
 > This entry is retained as the audit-time record.
 
 **Slash-command runnability.** No. The skill's current text would

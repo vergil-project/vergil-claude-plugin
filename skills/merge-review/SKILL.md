@@ -1,6 +1,6 @@
 ---
 name: merge-review
-description: Pre-PR merge review of a task branch, run by issue-implement, and by epic-create, epic-retrospective and hoshin for their docs PRs, once `vrg-container-run -- vrg-validate` is green on the committed branch and before `vrg-pr-workflow report-ready`. Asks one question, "is this change good enough to merge?" — one review by the read-only `vergil:merge-reviewer`, at most one fix and check, every stop for the human through `vrg-ruling`, every raised item closed before handoff, a merge-review exemption only on the human's instruction, and a closing comment posted with `vrg-merge-review-close` as the machine-readable record, carrying the eligibility line for report-ready's notes. Also reviews a fix to an open, submitted PR as a whole branch before pr-watch pushes it, and resumes a run stopped at merge review once the human has replied. Not a general code review and not for a branch with no task issue.
+description: Pre-PR merge review of a task branch, run by issue-implement, and by epic-create, epic-retrospective and hoshin for their docs PRs, once `vrg-container-run -- vrg-validate` is green on the committed branch and before `vrg-pr-workflow report-ready`. Asks one question, "is this change good enough to merge?" — one review by the read-only `vergil:merge-reviewer`, at most one fix and check, every stop for the human through `vrg-ruling`, every raised item closed before handoff, a merge-review exemption only on the human's instruction, and a closing comment posted with `vrg-merge-review-close` as the machine-readable record, carrying the eligibility line for report-ready's notes. Also reviews a fix to an open, submitted PR as a whole branch before pr-repair pushes it, and resumes a run stopped at merge review once the human has replied. Not a general code review and not for a branch with no task issue.
 ---
 
 # Merge review
@@ -15,7 +15,7 @@ task), `epic-retrospective` (on the retrospective task) and `hoshin` (on
 its logbook task). Each follows `issue-implement`'s
 [Merge review](../issue-implement/SKILL.md#merge-review) section for the
 outcomes and the directory, and stands in for `issue-implement` wherever
-this skill names it as the caller. `pr-watch` also runs it on an open, submitted PR, before it pushes a fix:
+this skill names it as the caller. `pr-repair` also runs it on an open, submitted PR, before it pushes a fix:
 see [Fix to an open PR](#fix-to-an-open-pr). A stopped run is resumed by
 running this skill again on the same task.
 
@@ -69,8 +69,8 @@ into report-ready's notes, but on an `exempt` outcome the
 **exemption line**, `Merge review: exempt: request <id>`, stands in its
 place. A run on
 an open PR has no report-ready and
-its caller is `pr-watch`
-([Fix to an open PR](#fix-to-an-open-pr)); it also hands `pr-watch` the
+its caller is `pr-repair`
+([Fix to an open PR](#fix-to-an-open-pr)); it also hands `pr-repair` the
 [branch-as-reviewed line](#branch-as-reviewed-open-pr-only), which says
 whether the human's rulings left the reviewed branch as it was.
 
@@ -124,7 +124,7 @@ whether the human's rulings left the reviewed branch as it was.
 ## Terms and files
 
 **Human present** means the human started `issue-implement` (or, for a
-[fix to an open PR](#fix-to-an-open-pr), `pr-watch`; for a docs PR,
+[fix to an open PR](#fix-to-an-open-pr), `pr-repair`; for a docs PR,
 `epic-create`, `epic-retrospective` or `hoshin`) in this very
 session and is answering you directly in its terminal. A run started by
 another agent is **dispatched**, whatever the driver (`epic-implement`, an
@@ -332,7 +332,7 @@ On an open PR this check is not made: see
 ## Fix to an open PR
 
 Once `vrg-submit-pr` has opened a PR with auto-merge on, a pushed fix that
-turns CI green merges with no further human step. So `pr-watch` runs this
+turns CI green merges with no further human step. So `pr-repair` runs this
 skill before it pushes any fix that is not a clean rebase: a resolved
 conflict, a CI fix or any other code change. A rebase onto
 `origin/develop` that resolves no conflict changes none of the branch's
@@ -341,9 +341,9 @@ with the same reviewer, outcomes, rulings and records; only what this
 section names differs.
 
 **The caller gives** the task issue `<ref>`, the PR's URL and whether it
-has a writer, which `pr-watch` forwards from its own caller; the run's
+has a writer, which `pr-repair` forwards from its own caller; the run's
 fix step follows it ([Fix and check](#fix-and-check)). The fix is
-committed (on a batch PR, folded as `pr-watch` folds it) and
+committed (on a batch PR, folded as `pr-repair` folds it) and
 `vrg-container-run -- vrg-validate` is green at `HEAD`; the request
 builder refuses otherwise. The submit lifted the branch's freeze, so the
 run's own commits are allowed. On a batch PR, `<ref>` is the issue whose
@@ -376,7 +376,7 @@ report-ready removed the batch markers. A PR whose body has more than one
 On it, every commit the run makes (a fix, a revert, a fix that gets back
 to green) is `vrg-commit --fixup <the commit of <ref>>`, the one commit in
 `origin/develop..HEAD` whose subject ends in a space and `(#<N>)`. With a writer, its prompt
-names that commit's SHA. The run never folds: `pr-watch` folds after the run ends, and the fold changes no
+names that commit's SHA. The run never folds: `pr-repair` folds after the run ends, and the fold changes no
 tree, so no step is re-run. A defect whose fix belongs to no single
 issue's commit is an `error`: show the human the defect and the issues it
 touches, and commit nothing; a rerun resumes at its fix. On a
@@ -405,8 +405,8 @@ posted after this run's review step comment (the one whose `Request:`
 line is the `request_id` of this run's `request-review.json`).
 
 **No report-ready.** The run ends `eligible` or `not-eligible (<reason>)`
-and hands `pr-watch` the eligibility line and the
-[branch-as-reviewed line](#branch-as-reviewed-open-pr-only). `pr-watch`
+and hands `pr-repair` the eligibility line and the
+[branch-as-reviewed line](#branch-as-reviewed-open-pr-only). `pr-repair`
 pushes on either, since a `not-eligible` run has every ruling answered,
 and reports the branch-as-reviewed line with the push. Once the closing comment is posted, the run deletes `<dir>`,
 and its parent `issue-implement/<N>/` if then empty, as `issue-implement`
@@ -420,7 +420,7 @@ taking both lines from that comment, and deletes it. A later fix to the same PR 
 
 The [exemption](#the-exemption) is asked here as before handoff. An
 `exempt` run posts no closing comment and deletes `<dir>` once its last
-response has landed; `pr-watch` pushes on `exempt`.
+response has landed; `pr-repair` pushes on `exempt`.
 
 ## Before the review
 
@@ -810,9 +810,9 @@ follow the steps below.
 
 **Who fixes** depends on an input from the caller: whether it has a
 **writer**. Only an `issue-implement` driver has one: `issue-implement`
-itself, and `pr-watch` when that driver runs it, which forwards the input
+itself, and `pr-repair` when that driver runs it, which forwards the input
 ([Fix to an open PR](#fix-to-an-open-pr)). Every other caller
-(`epic-create`, `epic-retrospective`, `hoshin`, or `pr-watch` run by
+(`epic-create`, `epic-retrospective`, `hoshin`, or `pr-repair` run by
 one of them or by the human) has none, and a caller that does not say
 has none.
 
@@ -1206,7 +1206,7 @@ Reviewer usage: <tokens, duration, when the completion notice gave it>
   result block, which the check skipped). Omit the line otherwise.
 
 **The closing comment**, one per run, posted after any `vrg-ruling respond`
-and before report-ready (on an open PR, before `pr-watch` pushes). It is
+and before report-ready (on an open PR, before `pr-repair` pushes). It is
 the run's merge-review record, from both entry points. Write its body to
 `comment-close.md`:
 
@@ -1270,7 +1270,7 @@ run needed the human, and that stays true.
 
 ### Branch as reviewed (open PR only)
 
-A run on an open PR adds one more fact, which `pr-watch` reports to the
+A run on an open PR adds one more fact, which `pr-repair` reports to the
 human with the push: whether the human's rulings left the reviewed branch
 as it was.
 `Branch as reviewed: yes` when **all** of these hold, and `no` otherwise:
@@ -1311,7 +1311,7 @@ Then:
 1. post the closing comment with `vrg-merge-review-close`
    ([Records](#records));
 2. end with `eligible` or `not-eligible (<reason>)`, giving the caller the
-   eligibility line for `--notes` (on an open PR, for `pr-watch`, after
+   eligibility line for `--notes` (on an open PR, for `pr-repair`, after
    deleting `<dir>`: [Fix to an open PR](#fix-to-an-open-pr)).
 
 **Documentation left for the sweep.** A stale or loose doc that the run

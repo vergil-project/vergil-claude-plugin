@@ -810,7 +810,7 @@ checkpoint leaves (what a later stage or a resume reads back), and what
   worktree), the `Planned as` comment and the docs PR. Re-entry: if the docs PR has
   merged (the documentation task is closed as completed), finish as step 0
   says for a closed planning issue; if the docs PR is open, run the
-  **`pr-watch`** skill on it, then tick `docs-pr` as step 10 says; if report-ready has recorded the
+  **`pr-repair`** skill on it, then tick `docs-pr` as step 10 says; if report-ready has recorded the
   handoff, re-run it, which only rewrites the prose, then finish the rest of
   step 9 after it (deleting the merge-review directory if it is still there,
   `vrg-epic-docs set --spec … --plan …`, which makes no edit when the links
