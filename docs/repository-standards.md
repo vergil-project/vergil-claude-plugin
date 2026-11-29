@@ -20,7 +20,7 @@ workflow has reached `conclusion: success` for the merge commit.
 
 Repos with additional async post-merge workflows (e.g.,
 `docker-publish.yml` in `vergil-tooling`) add them to this
-table. The `pr-watch` skill (post-PR loop) reads this section to
+table. The `pr-repair` skill (which repairs a submitted PR) reads this section to
 determine which post-merge workflows to verify.
 
 ## External tooling dependencies
