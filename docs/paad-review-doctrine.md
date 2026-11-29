@@ -580,8 +580,9 @@ never edit the issue body for it: merge review counts only the human's own
 unedited comments as amending the scope, so an agent's scope comment changes
 nothing it judges against. An approach change needs this even when the
 ruling is recorded: the reviewer never sees the `Human ruling:` line, which
-is an agent comment, so without a scope change it reads a branch that follows
-the ruling as departing from the body, a defect or out-of-scope work. Write
+is an agent comment and so outside its trust boundary: only the human's own
+scope change reaches it. Without one, it reads a branch that follows the
+ruling as departing from the body, a defect or out-of-scope work. Write
 the change alone (plain text, printable
 ASCII, without the `Scope change` header) to a scratch file and, from a
 clone of the issue's repo (its `origin` must push there), run:
