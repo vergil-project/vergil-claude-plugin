@@ -1039,11 +1039,22 @@ Then go on to [Submit and watch to the merge](#submit-and-watch-to-the-merge).
 ## Submit and watch to the merge
 
 Once `report-ready` has succeeded, submit the PR yourself, from the
-worktree, with no arguments:
+worktree, with no arguments. Derive the main clone first, while the worktree
+still exists, then run the submit in this form, which keeps its exit status
+and ends the shell in the main clone:
 
 ```bash
-vrg-submit-pr
+main=$(dirname "$(vrg-git rev-parse --path-format=absolute --git-common-dir)")
+cd <worktree> && vrg-submit-pr; rc=$?; cd "$main"; exit $rc
 ```
+
+Finalize removes the worktree once the PR merges, so a bare submit that
+runs in the background can leave its shell in a deleted directory, and the
+command then reports exit 1 although the PR merged. A process cannot change
+its parent's directory, so the form above returns the shell to the main
+clone itself. The exit status and the tool's output remain the proof: never
+treat `rc=0` alone as proof that the PR merged. Read the merge from the
+tool's output, and act on the status by the exit table below.
 
 It runs the merge-review gate before it pushes or opens anything, opens
 the PR against `develop` with auto-merge on, pinned to the reported head,
