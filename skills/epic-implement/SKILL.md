@@ -377,16 +377,23 @@ than N.
   agent ID. The message asks the run to report its status and continue. It
   asks for nothing more, and no agent message authorises anything.
 - If the run is **still idle after a further N**, the main session reports it
-  at the gate in step 4 as a stuck run, with its ref and its idle time.
+  to the human as a stuck run, with its ref and its idle time. It does so at
+  once, in its own output for that turn, without waiting for the gate. The
+  report says that stopping or re-dispatching the run is the human's call.
+- While the run is still stuck when the gate in step 4 is reached, the gate
+  report repeats it, with its ref and idle time, as its stuck-run item.
 
 The watch never stops the run (no **TaskStop**) and never re-dispatches it.
-Stopping and re-dispatching are the human's call, made at the gate.
+Stopping and re-dispatching are the human's call, never the watch's or the
+main session's.
 
 **The 172-minute stall.** On vergil-project/vergil-tooling#5414 (epic
 vergil-project/.github#1672) the run showed no transcript activity from
 2026-11-28T16:51:51Z to 19:44:28Z. At N = 30 the watch would have sent its
 SendMessage at 17:21:51Z, and a run still idle at 60 minutes (17:51:51Z)
-would have been reported stuck at the gate.
+would have been reported to the human as a stuck run at once, in the main
+session's own output, with its ref and its 60 minutes idle. The stall would
+not have waited for the gate, which a run still in flight keeps closed.
 
 ## 4. Batch at the gate, then stop
 

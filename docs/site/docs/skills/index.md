@@ -278,8 +278,11 @@ the main session checks once a minute whether any transcript of that run, the
 task runner's or a sub-agent's, has moved within the last 30 minutes; a
 dispatching session can set a different limit for one run. At the limit the
 main session sends the run one SendMessage asking for its status. If the run
-is still idle after another such period, the main session reports it at the
-gate as a stuck run, with its ref and idle time. The watchdog never stops or
+is still idle after another such period, the main session reports it to the
+human as a stuck run, with its ref and idle time, at once and without waiting
+for the gate. While the run is still stuck when the gate is reached, the gate
+reports it again. Stopping or re-dispatching the run is the human's call. The
+watchdog never stops or
 re-dispatches a run itself; see
 [The run watchdog](https://github.com/vergil-project/vergil-claude-plugin/blob/develop/skills/epic-implement/SKILL.md#the-run-watchdog).
 
