@@ -244,7 +244,7 @@ it:
 ```
 
 Where `Tool:` names a tool, the agent runs that tool and never gathers the
-same data ad hoc. Two rules keep the briefs and the tools in step:
+same data ad hoc. Three rules keep the briefs and the tools in step:
 
 - **A new `Tool: none yet` check is posted as a brief.** The plugin PR that
   adds one posts the check's brief, as merged, as a comment on the planning
@@ -253,6 +253,10 @@ same data ad hoc. Two rules keep the briefs and the tools in step:
   `new planning issue` gets one filed, with the human's approval, first).
 - **A check is switched to its tool once the tool ships.** Its `Tool:`
   field then names the tool, and the ad hoc queries are removed.
+- **A changed `Tool: none yet` check is posted again as a brief.** The plugin
+  PR that changes one posts its refreshed brief, as merged, as a comment on
+  the planning issue the check names, linking the reference file at the
+  release tag and naming the brief it replaces.
 
 ## A stopped run: edit or abandon
 
