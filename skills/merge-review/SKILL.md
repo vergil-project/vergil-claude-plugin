@@ -582,8 +582,11 @@ means the human wants the review: run it.
    whose limit on GitHub is 65,536 characters.
    Then, on exit 0, the **coverage check**, for every step (a review or a
    check): the reviewer must have read the whole diff. Let N be
-   `wc -l < <dir>/diff-<step>.patch`, the newline count. The last non-empty
-   line of `result-<step>.md` must be exactly
+   `wc -l < <dir>/diff-<step>.patch`, the newline count. N stays the whole
+   patch's count even when the request carries `diff_parts` or
+   `fix_diff_parts`: the reviewer's `<n>` then counts across the parts, as the
+   `lines` of every earlier part plus the last line number `Read` showed in the
+   last part. The last non-empty line of `result-<step>.md` must be exactly
    `Diff read: through line <n>`, where `<n>` is the last line number the
    reviewer's `Read` showed it. The line passes when `<n>` is N. It also
    passes when the patch ends with a newline (its last byte is `\n`:
