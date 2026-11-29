@@ -582,8 +582,11 @@ means the human wants the review: run it.
    whose limit on GitHub is 65,536 characters.
    Then, on exit 0, the **coverage check**, for every step (a review or a
    check): the reviewer must have read the whole diff. Let N be
-   `wc -l < <dir>/diff-<step>.patch`, the newline count. The last non-empty
-   line of `result-<step>.md` must be exactly
+   `wc -l < <dir>/diff-<step>.patch`, the newline count. N stays the whole
+   patch's count even when the request carries `diff_parts` or
+   `fix_diff_parts`: the reviewer's `<n>` then counts across the parts, as the
+   `lines` of every earlier part plus the last line number `Read` showed in the
+   last part. The last non-empty line of `result-<step>.md` must be exactly
    `Diff read: through line <n>`, where `<n>` is the last line number the
    reviewer's `Read` showed it. The line passes when `<n>` is N. It also
    passes when the patch ends with a newline (its last byte is `\n`:
@@ -603,9 +606,14 @@ means the human wants the review: run it.
    counts as a missing line, left to step 5. This is a
    test of those lines alone: the prose is never read for it.
 
-   A diff too large for the reviewer
-   to page through in one dispatch is not split here: the builder does not
-   split yet.
+   A diff over 2000 lines is also written by the builder as numbered parts,
+   `diff-<step>.part-<NN>.patch` (and `fix-<step>.part-<NN>.patch` for a fix
+   diff), listed in the request as `diff_parts` / `fix_diff_parts` with each
+   part's line count. The request check verifies that the manifest sums to
+   `diff_lines` / `fix_diff_lines`, and that the manifest is present exactly
+   when that count is over 2000. The `Diff read:` rule is unchanged: `<n>` is
+   still judged against the whole diff's line count N from
+   `diff-<step>.patch`.
 5. **A missing protocol line**, on a result that passed `vrg-merge-review-check`:
    the `Diff read:` line, or in a check the `Fix diff read:` line, is absent
    altogether, or is in the dropped `<read> of <total> lines` form, which
