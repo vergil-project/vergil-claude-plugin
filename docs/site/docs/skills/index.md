@@ -676,7 +676,7 @@ the merge for up to `$VRG_FINALIZE_DEADLINE` (7200s by default). It is one
 wait per pass, never polled: a background command where the harness
 notifies on its exit (Claude Code stops a foreground command at 600s), and
 otherwise a foreground wait kept under the harness's command timeout and
-repeated on `timed_out` up to the full deadline. Exit 0 means the PR merged and the watch is done; exit 1 means
+repeated on `timed_out` up to the full deadline. Exit 0 means the PR merged and the wait is done; exit 1 means
 it cannot merge, and the JSON's `reason` names why. A failing required
 check (`check_failed`) or a conflict with `develop` (`conflict`) is fixed
 and pushed, and the wait runs again. A required check cancelled with no
@@ -743,7 +743,7 @@ section.
 submitted PR that did not merge. An `issue-implement` driver, a task run
 included, runs it at once after its own submit or finalize reports the PR
 not merged; a standalone run is the agent's, when the human reports a red
-check or a conflict, or asks for a PR to be fixed or watched.
+check or a conflict, or asks for a PR to be fixed.
 `epic-implement`'s main session never runs it on a task's PR: when the human
 reports one that did not merge, it dispatches a task run of `issue-implement`,
 whose driver runs it. The agent never hands the `/vergil:pr-repair <PR_URL>`
@@ -991,7 +991,7 @@ before anything is pushed. The run then submits the logbook PR itself
 with `vrg-submit-pr`, never with `--release`, like the other docs PRs: the
 human's approval of the full text is the review's sign-off, and releases
 stay human actions. Its task closes through the `vrg-finalize-pr` that
-submit always runs; a PR that does not merge is watched and fixed by
+submit always runs; a PR that does not merge is repaired by
 [pr-repair](#pr-repair), which merge-reviews each fix like any other. A logbook task lives under the hoshin epic, which
 [epic-implement](#epic-implement) and [issue-implement](#issue-implement)
 refuse.

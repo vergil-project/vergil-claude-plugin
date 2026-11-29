@@ -644,7 +644,7 @@ the same time only tasks it judged not to overlap, and a task it put after
 an overlapping one waits until that one has merged.
 
 Present the gate **once** and stop. A run that submits carries its own PR
-through `pr-repair`; never start a second `pr-repair` on a PR a run is watching.
+through `pr-repair`; never start a second `pr-repair` on a PR a run already owns.
 The main session never runs `pr-repair` on a task's PR itself. When the
 human reports a task's PR that did not merge (a finalize line naming it,
 a red check, a conflict) or asks for one to be fixed, dispatch a task run
@@ -653,7 +653,7 @@ of the task's `issue-implement` at once, as step 3 says (a task-run
 the same task: its Preflight finds the task reported ready and resumes at
 [Submit and watch to the merge](../issue-implement/SKILL.md#submit-and-watch-to-the-merge),
 running `pr-repair` on the PR under its driver, so every fix runs in the
-task run, on its pinned model. Never hand the watch back to the human to run.
+task run, on its pinned model. Never hand the repair back to the human to run.
 When the human returns, the reset
 leaves two paths open: they continue in this session, or, after a reset the
 agent recommended, they clear and re-invoke this skill. Either way, re-run
@@ -667,7 +667,7 @@ advance the frontier, do not re-run its issue (a run given rulings only, above,
 is the one exception) or add commits to its branch. A reported-ready task
 whose run ended before its PR merged (a lost session) is picked up where it
 stopped, never re-implemented, and never by the main session itself: with
-an open PR and no run watching it, or with no PR yet in a repo that lets
+an open PR and no run owning it, or with no PR yet in a repo that lets
 agents submit, dispatch a task run of its `issue-implement`, as step 3
 says (a task-run `description`, as `vergil:task-runner`). Its Preflight
 finds the task reported ready and resumes at
@@ -847,7 +847,7 @@ Gate and stop as the development path's step 4 does, without that step's reset r
 everything needing the human once, relay rulings to stopped runs, give
 the human any PRs a run left for their submit, one command per repo, and
 stop. A task's PR that did not merge, and a reported-ready task with no
-run watching it, are re-entered as step 4 says: by a task run of its
+run owning it, are re-entered as step 4 says: by a task run of its
 `issue-implement`, dispatched as `vergil:task-runner`, never by running
 `pr-repair` or submitting in the main session. When the human says
 continue, re-run the mode from step 1.
