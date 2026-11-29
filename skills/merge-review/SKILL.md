@@ -606,9 +606,14 @@ means the human wants the review: run it.
    counts as a missing line, left to step 5. This is a
    test of those lines alone: the prose is never read for it.
 
-   A diff too large for the reviewer
-   to page through in one dispatch is not split here: the builder does not
-   split yet.
+   A diff over 2000 lines is also written by the builder as numbered parts,
+   `diff-<step>.part-<NN>.patch` (and `fix-<step>.part-<NN>.patch` for a fix
+   diff), listed in the request as `diff_parts` / `fix_diff_parts` with each
+   part's line count. The request check verifies that the manifest sums to
+   `diff_lines` / `fix_diff_lines`, and that the manifest is present exactly
+   when that count is over 2000. The `Diff read:` rule is unchanged: `<n>` is
+   still judged against the whole diff's line count N from
+   `diff-<step>.patch`.
 5. **A missing protocol line**, on a result that passed `vrg-merge-review-check`:
    the `Diff read:` line, or in a check the `Fix diff read:` line, is absent
    altogether, or is in the dropped `<read> of <total> lines` form, which
