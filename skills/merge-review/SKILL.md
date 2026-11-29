@@ -575,8 +575,10 @@ means the human wants the review: run it.
 4. **Check** it:
    `vrg-merge-review-check --request <dir>/request-<step>.json --result <dir>/result-<step>.md`.
    It first checks the capture record (rule 10), then the result.
-   Exit 0 prints the summary (`counts` by kind, `security`, `fix_status`)
-   that the step comment and the decisions use. A result whose
+   Exit 0 prints the summary (`counts` by kind, `security`, `fix_status`,
+   and `leading_prose: true` when the reply had prose before its result
+   block, which the check skipped) that the step comment and the decisions
+   use. A result whose
    `reply-<step>.md` is over 60,000 bytes (`wc -c`) also fails, though
    the check passed: it is too long to post whole in the step comment,
    whose limit on GitHub is 65,536 characters.
@@ -1148,6 +1150,7 @@ Request: <request_id>
 - R4 pre-existing, docs/y.md: <summary> Tracked: owner/repo#N
 Fix status: R1 fixed, R3 not fixed
 Count normalised: <Diff read | Fix diff read | both>: read through line N+1 as N
+Leading prose: the reviewer's reply had prose before its result block, which the check skipped
 Edited human comments left out: <e>
 Reviewer usage: <tokens, duration, when the completion notice gave it>
 
@@ -1198,6 +1201,9 @@ Reviewer usage: <tokens, duration, when the completion notice gave it>
   check normalised a count (a line that reads through line N+1 is taken as
   N, see [Review](#review) step 4); name the line or lines it normalised, or
   `both`. Omit the line otherwise.
+- `Leading prose:` appears in a step comment only when the check summary
+  carries `leading_prose: true` (the reviewer's reply had prose before its
+  result block, which the check skipped). Omit the line otherwise.
 
 **The closing comment**, one per run, posted after any `vrg-ruling respond`
 and before report-ready (on an open PR, before `pr-watch` pushes). It is
