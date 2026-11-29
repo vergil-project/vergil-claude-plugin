@@ -377,8 +377,9 @@ one can merge unreviewed or unchecked code, because auto-merge stays on.
    --force-with-lease`; otherwise `vrg-submit-pr --push`, with
    `--wait-for-release` added when this run waits for a release
    ([Waiting for a release](#waiting-for-a-release)). Run it in a subshell,
-   so the calling shell never enters the worktree and the tool's exit status
-   is kept:
+   so the calling shell never enters the worktree (per
+   [Keep the shell in the main clone](../issue-implement/SKILL.md#keep-the-shell-in-the-main-clone))
+   and the tool's exit status is kept:
 
    ```bash
    (cd <worktree> && vrg-submit-pr --push [--force-with-lease] [--wait-for-release])
