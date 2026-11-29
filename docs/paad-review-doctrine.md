@@ -332,11 +332,17 @@ issue, finds it. Find the main clone from inside a worktree with
   the file is deleted once its item's ruling is carried out, and `<N>/`
   once it holds no file.
 - **The `issue-implement` directory** follows the `upstream-report` rules
-  too, at its own level. There it holds only a `record` ruling's details
-  file, a `security-<i>.md` written after a `test ! -e` check, used and
-  deleted within the run that makes the record
-  ([§1.7](#17-creating-issues)); nothing at that level is kept. Its one
-  other entry is `merge-review/` (next bullet), which is not an "other
+  too, at its own level. Its one details file is a `record` ruling's
+  `security-<i>.md`, written after a `test ! -e` check, used and deleted
+  within the run that makes the record
+  ([§1.7](#17-creating-issues)); that file is never kept. Its other
+  entries are `merge-review/` (next bullet), `writer-commits`, the driver's
+  ledger of commits: a regular file, read by every resumed run and deleted
+  once the PR merges, and `batch`, a batch member's marker: a regular file,
+  written and removed only by `vrg-pr-workflow`. `writer-commits` and `batch`
+  are not pruned: the hash, the type check and the listing cover them like
+  any other entry, so a change to either is a difference and a stop, and a
+  directory holding either is not empty. `merge-review/` is not an "other
   entry" in the sense of **Only your own files**, and which these rules
   leave out: first check that `<N>/merge-review`, if it exists, is a real
   directory (`test ! -L`, then `test -d`; otherwise stop), then prune it
@@ -344,8 +350,8 @@ issue, finds it. Find the main clone from inside a worktree with
   -print`, and the same `-prune -o` before `-type f -exec shasum -a 256 {}
   +` and before `! -type d ! -type f -print`), from the listing shown
   to the human, and from the test for an empty directory (`find . -path
-  ./merge-review -prune -o -print` prints only `.`). `<N>/` is deleted once it holds no file and no
-  `merge-review/`.
+  ./merge-review -prune -o -print` prints only `.`). `<N>/` is deleted once it holds no file (`writer-commits` and `batch`
+  included) and no `merge-review/`.
 - **The `merge-review/` directory**,
   `build/.vergil-state/issue-implement/<N>/merge-review/`, is the working
   directory of the task's merge review: the `merge-review` skill and
