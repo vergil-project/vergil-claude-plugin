@@ -743,7 +743,7 @@ section.
 submitted PR that did not merge. An `issue-implement` driver, a task run
 included, runs it at once after its own submit or finalize reports the PR
 not merged; a standalone run is the agent's, when the human reports a red
-check or a conflict, or asks for a PR to be fixed or watched.
+check or a conflict, or asks for a PR to be fixed.
 `epic-implement`'s main session never runs it on a task's PR: when the human
 reports one that did not merge, it dispatches a task run of `issue-implement`,
 whose driver runs it. The agent never hands the `/vergil:pr-repair <PR_URL>`
