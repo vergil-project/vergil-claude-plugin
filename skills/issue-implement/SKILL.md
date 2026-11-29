@@ -443,7 +443,11 @@ Check the result before anything else reads it, merge review included. Before ac
    `vrg-writer-ledger check --issue '<owner>/<repo>#<N>' --base <base>`
    requires every commit in `<base>..HEAD` to be accounted for by a line
    of that ledger, matched by subject, not SHA, since a fold or rebase
-   rewrites SHAs (a `fixup!` commit matches by its own subject). A `writer` line accounts
+   rewrites SHAs (a `fixup!` commit matches by its own subject). On a batch,
+   `--issue` covers only one issue until vergil-project/vergil-tooling#5513
+   ships (it makes `--issue` repeatable): until then the driver runs the
+   check once per issue, each against that issue's ledger over the batch's
+   fold base. A `writer` line accounts
    for a commit the writer's `Commits:` line names. A `security-fix` or
    `rebase` line accounts for a commit the driver made under the
    [driver-work marker](#resume) for one of the two exceptions (a security
@@ -568,7 +572,9 @@ clone, `build/.vergil-state/issue-implement/<N>/writer-commits`. Find the
 main clone from inside a worktree with
 `dirname "$(vrg-git rev-parse --path-format=absolute --git-common-dir)"`.
 `vrg-writer-ledger add` does the state-directory checks itself, before
-each write, so the driver never runs them by hand. They require the task's
+each write, so the driver never runs them by hand. When a level is missing,
+`add` creates it as a real directory at mode 700, and it refuses a level that
+is a symlink or not a directory. They require the task's
 state directory and every level above it, `build/.vergil-state`,
 `build/.vergil-state/issue-implement` and
 `build/.vergil-state/issue-implement/<N>`, to be a real directory, not a
@@ -639,17 +645,18 @@ rebase starts, so an abort can be checked against it.
    continue past the error. A second failure stops the run for the human.
 2. **Every commit is accounted for.** Once the rebase has finished, run
    `vrg-writer-ledger check --issue '<owner>/<repo>#<N>'
-   --base origin/develop --after-rebase`. Each `writer`, `security-fix` and `rebase` subject in the
-   [writer-commits ledger](#the-writer-commits-ledger) must still be present
-   exactly once in `origin/develop..HEAD`. In a batch, each issue's subjects
-   are matched against its own ledger, with that issue as `--issue`, over the
-   batch's fold base (the first issue's parent, see
+   --base origin/develop --after-rebase`. The check skips `fixup!` subjects,
+   because fixups are always folded before handoff and their content lands in
+   the folded commit. Every other `writer`, `security-fix` and `rebase` subject
+   in the [writer-commits ledger](#the-writer-commits-ledger) must still be
+   present exactly once in `origin/develop..HEAD`. In a batch, each issue's
+   subjects are matched against its own ledger, with that issue as `--issue`,
+   over the batch's fold base (the first issue's parent, see
    [A fixed base](#a-fixed-base)) as `--base`, giving `<fold base>..HEAD`,
-   not `origin/develop..HEAD`. A `fixup!` subject matches by its own subject
-   until it is folded. After a fold it has folded away, so the check then
-   needs only the issue's plain subject, once. A missing or duplicated
-   subject stops the run, and the stop names the subject. It is never
-   repaired silently.
+   not `origin/develop..HEAD`. Until vergil-project/vergil-tooling#5513 ships,
+   `--issue` covers only one issue, so the driver runs this check once per
+   issue. A missing or duplicated subject stops the run, and the stop names
+   the subject. It is never repaired silently.
 3. **A restored commit is the human's call.** If a commit is found missing,
    the human decides whether to restore it. The driver never restores one
    itself, for example with `vrg-git cherry-pick`.
@@ -742,7 +749,8 @@ The driver does this with `vrg-non-review-item`, never by hand:
   its file verbatim, and is posted under its ID, as `N0.<i>: <the line>`.
 
 A security item takes `N0.S<i>` instead, as the doctrine says; the tool
-assigns only the `N0.<i>` form. A comment that lists an item with no ID is
+assigns only the `N0.<i>` form, and a security item is never posted through
+`vrg-non-review-item post`. A comment that lists an item with no ID is
 never posted: the driver re-reads the issue's trusted comments for the
 highest ID just before posting.
 
