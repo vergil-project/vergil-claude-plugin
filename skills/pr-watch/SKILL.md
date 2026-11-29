@@ -57,19 +57,24 @@ Forward the input to every merge-review run this skill starts
   committed.
   After the writer's fix result passes
   [checks 1 to 4](../issue-implement/SKILL.md#check-the-writers-result),
-  the driver appends a `writer` line for each commit it names to the
+  the driver runs `vrg-writer-ledger add --issue <owner/name#N> --kind writer`
+  with each commit it names as `--commit <SHA>`, against the
   [writer-commits ledger](../issue-implement/SKILL.md#the-writer-commits-ledger)
   of the issue the fix is for (on a single-issue PR, its one `Closes`
-  issue; on a batch PR, the issue whose commit the fix changes), after
-  the mode-700 directory checks that
+  issue; on a batch PR, the issue whose commit the fix changes). The tool
+  does the mode-700 directory checks that
   [issue-implement's ledger section](../issue-implement/SKILL.md#the-writer-commits-ledger)
-  gives. It then
-  runs check 5 over `origin/develop..HEAD`, before the fix is
-  merge-reviewed or pushed. On a batch PR, check 5 matches against the
-  ledgers of all the PR's issues. A commit it cannot account for stops the
+  gives. It then runs check 5 with `vrg-writer-ledger check --issue
+  <owner/name#N> --base origin/develop` over `origin/develop..HEAD`, before
+  the fix is merge-reviewed or pushed. On a batch PR, check 5 matches against the
+  ledgers of all the PR's issues. `vrg-writer-ledger check --issue` covers only a
+  single issue until vergil-project/vergil-tooling#5513 ships (it makes `--issue`
+  repeatable), so until then the driver checks each issue's ledger in turn, by
+  hand, as this rule says. A commit it cannot account for stops the
   run for the human, as issue-implement says. A commit the driver made
   under the marker (`rebase` or `security-fix`) gets its line as that
-  section says.
+  section says, with `vrg-writer-ledger add --kind rebase` or
+  `--kind security-fix`.
 - **Without a writer,** you make every fix in this session, as below.
 
 ## Waiting for a release
