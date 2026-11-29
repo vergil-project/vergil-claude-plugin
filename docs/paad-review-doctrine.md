@@ -1162,11 +1162,10 @@ Rules the template carries, and why:
   ([§1.5](#15-state-directories)): check its seal (or, in the first round
   of a session, the listing the human confirmed if it held anything; an
   absent one, or an empty one with nothing recorded as kept, needs no
-  confirmation), create it if it is absent, check its mode, and take its
-  hash. The creation is `vrg-state-dir --kind design-review --issue
-  <owner/name#M> --round <round> --ensure`, which needs a round: the tool
-  creates `<M>/` together with that round's directory, not `<M>/` alone, and
-  the round's not-exists check ([§2.7](#27-security-findings)) comes first.
+  confirmation), create it level by level if it is
+  absent, check its mode, and take its hash.
+  `vrg-state-dir` does not create `<M>/` without a round yet
+  (vergil-project/vergil-tooling#5490), so this step creates it itself.
 
 A dirty worktree at this point (for example, a session resumed partway
 through a walk-through) is shown to the human as a diff. The human either
