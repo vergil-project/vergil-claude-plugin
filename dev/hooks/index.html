@@ -6416,8 +6416,9 @@ automation owns it (a future close-analysis agent may).</p>
 post-finalization action — not the agent's.</p>
 <h3 id="block-agent-merge">block-agent-merge<a class="headerlink" href="#block-agent-merge" title="Permanent link">&para;</a></h3>
 <p><strong>What.</strong> Denies Bash tool invocations that call <code>gh pr merge</code>,
-<code>gh pr review --approve</code>, or the equivalent <code>gh api</code> calls —
-unconditionally.</p>
+<code>gh pr review --approve</code> (or <code>-a</code>), or the equivalent <code>gh api</code> calls
+(the merge, reviews and review-events endpoints, and the GraphQL
+merge and review mutations) — unconditionally.</p>
 <p><strong>Why.</strong> No agent merges a PR directly or approves one: a PR
 merges only through <code>vrg-submit-pr</code>, which opens it with auto-merge
 on, and <code>vrg-finalize-pr</code> only watches and settles. Skill prose saying "do
