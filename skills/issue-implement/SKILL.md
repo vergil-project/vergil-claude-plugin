@@ -878,9 +878,12 @@ task (one whose epic's kind is `proxy` in `vrg-epic-parent`) has no
 bookend of its own: its items are recorded on the **primary's**
 documentation-review bookend, the primary being the `primary` key of
 `vrg-epic-audit --epic <proxy ref>`, `<proxy ref>` the epic
-`vrg-epic-parent` printed (an exit 1 there is link drift: stop
-and tell the human, never post anywhere else). An ad-hoc
-task has no bookend: a documentation gap it finds outside its scope is a
+`vrg-epic-parent` printed (an exit 1 there, with no JSON, is proxy
+link drift or chain drift: stop and tell the human, never post
+anywhere else). The audit's `children` are the items of the epic's
+whole chain (the epic and every continuation past GitHub's
+100-sub-issue limit, the continuations themselves left out) plus its
+proxy tasks. An ad-hoc task has no bookend: a documentation gap it finds outside its scope is a
 follow-up, under `Awaiting a ruling`.
 
 The documentation-review task itself starts from that list: before its own
