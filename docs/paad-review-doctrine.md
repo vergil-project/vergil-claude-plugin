@@ -250,9 +250,10 @@ issue, finds it. Find the main clone from inside a worktree with
   the kept files the human has confirmed at the start of this session
   (below). Any other entry found there means stop. The one exception is
   an `issue-implement/<N>/` directory: a resumed run of the same task also
-  reads the `writer-commits` ledger and the `merge-review/` directory that
-  an earlier run of that task wrote, and only `issue-implement` appends to
-  the ledger.
+  reads the `writer-commits` ledger, the `merge-review/` directory and the
+  `batch` marker, a regular file written and removed only by
+  `vrg-pr-workflow` (never by the run), and only `issue-implement` appends
+  to the ledger.
 - **Each details file.** When you write a file holding security details
   into a state directory, take its own hash (`shasum -a 256 <file>`) and
   keep it in your context. Check the file against that hash immediately
