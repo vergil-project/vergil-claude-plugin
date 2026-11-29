@@ -1364,11 +1364,11 @@ issue's fold base and its merge-review base.
    ```
 
    The fold must leave **exactly one commit** for the issue, its subject
-   ending in a space and `(#<N>)`. If the rebase stops on a conflict, run
-   `vrg-git rebase --abort`; if it stops, or the check fails, show the
-   human what you saw and stop with an `error`. A report of a fold names
-   the issue and the commit SHA the fixup landed in, read from that log
-   output, never from memory.
+   ending in a space and `(#<N>)`. A conflict is `vrg-git rebase --abort`
+   and a [batch stop](#batch-stops). If the rebase fails without a conflict,
+   or the check fails, show the human what you saw and stop with an
+   `error`. A report of a fold names the issue and the commit SHA the
+   fixup landed in, read from that log output, never from memory.
 5. **Move on** to the next issue, on top of this commit.
 
 An issue is **finished** only when its merge review has closed (its

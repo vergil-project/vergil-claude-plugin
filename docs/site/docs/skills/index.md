@@ -256,9 +256,9 @@ the item in its final report and `epic-implement` posts it; the sweep
 then starts from that list. A sweep item is not a new issue and needs no
 ruling.
 
-It may batch independent small ready code tasks of one epic and repo into
-one `issue-implement` run, under that skill's
-[What to batch](https://github.com/vergil-project/vergil-claude-plugin/blob/develop/skills/issue-implement/SKILL.md#what-to-batch) guidelines,
+It may batch independent ready code tasks of one epic and repo into one
+`issue-implement` run, under the rules in that skill's
+[What to batch](https://github.com/vergil-project/vergil-claude-plugin/blob/develop/skills/issue-implement/SKILL.md#what-to-batch),
 and dispatches the batch to one sub-agent with the batch form of the
 prompt contract. Each dispatch's Agent `description` names its task and
 issue(s) (`Task <id> <owner>/<repo>#<N>`, or
