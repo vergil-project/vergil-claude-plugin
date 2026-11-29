@@ -6804,7 +6804,7 @@ while <code>vrg-finalize-pr</code> watches the PR to a merge or to a reason it
 cannot merge. No state is left where a PR is submitted but not
 finalized, so a session-end gate keyed to it has no correct trigger.</p>
 <p><strong>What replaces it.</strong> Nothing needs to: finalization is part of the
-submit. When a PR does not merge, <code>pr-watch</code> fixes it and reruns
+submit. When a PR does not merge, <code>pr-repair</code> fixes it and reruns
 <code>vrg-finalize-pr</code> itself after each fix. The retired
 <code>remind-finalize</code> PostToolUse hook (removed in #441) is gone for
 the same reason: a reminder to finalize after <code>vrg-submit-pr</code> has
