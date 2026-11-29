@@ -44,6 +44,30 @@ test('a batch lists every issue, once each', () => {
   ).toBe('Batch 6b/6c/9/10 (#4917, #4918, #4926, #4927)')
 })
 
+test('a task whose ID has a letter prefix makes the label', () => {
+  expect(taskLabel('Task D2 vergil-project/vergil-tooling#4931')).toBe(
+    'Task D2 (vergil-tooling#4931)',
+  )
+  expect(taskLabel('Task V1a vergil-project/vergil-tooling#4932')).toBe(
+    'Task V1a (vergil-tooling#4932)',
+  )
+})
+
+test('the doc-review bookend makes the label', () => {
+  expect(
+    taskLabel('Task doc-review vergil-project/vergil-tooling#4933'),
+  ).toBe('Task doc-review (vergil-tooling#4933)')
+})
+
+test('a batch of prefixed and bookend IDs names every member', () => {
+  expect(taskLabel('Batch 6/D2 #4917 #4918')).toBe(
+    'Batch 6/D2 (#4917, #4918)',
+  )
+  expect(taskLabel('Batch 6/V1a/doc-review: #4919 #4920 #4921')).toBe(
+    'Batch 6/V1a/doc-review (#4919, #4920, #4921)',
+  )
+})
+
 test('an owner is dropped and a bare issue stands alone', () => {
   expect(taskLabel('Implement vergil-project/vergil-claude-plugin#1267')).toBe(
     'vergil-claude-plugin#1267',
