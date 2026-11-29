@@ -290,8 +290,8 @@ issue, finds it. Find the main clone from inside a worktree with
 - **The first round of a session** has no seal. Before you write anything
   there, check the task's state directory:
   - **Absent:** there is nothing to confirm, so do not ask the human. Go
-    on, creating it level by level (above) when the round first writes
-    there.
+    on, creating it with `vrg-state-dir` (see the "Creating it" bullet in
+    [§1.5](#15-state-directories)) when the round first writes there.
   - **Present and empty, with nothing recorded as kept:** it is a real
     directory (`test ! -L`, then `test -d`; otherwise stop), `find <task
     state dir> -mindepth 1` prints nothing and exits zero, and no trusted
