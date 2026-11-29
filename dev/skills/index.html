@@ -6474,7 +6474,7 @@ the merge for up to <code>$VRG_FINALIZE_DEADLINE</code> (7200s by default). It i
 wait per pass, never polled: a background command where the harness
 notifies on its exit (Claude Code stops a foreground command at 600s), and
 otherwise a foreground wait kept under the harness's command timeout and
-repeated on <code>timed_out</code> up to the full deadline. Exit 0 means the PR merged and the watch is done; exit 1 means
+repeated on <code>timed_out</code> up to the full deadline. Exit 0 means the PR merged and the wait is done; exit 1 means
 it cannot merge, and the JSON's <code>reason</code> names why. A failing required
 check (<code>check_failed</code>) or a conflict with <code>develop</code> (<code>conflict</code>) is fixed
 and pushed, and the wait runs again. A required check cancelled with no
@@ -6538,7 +6538,7 @@ section.</p>
 submitted PR that did not merge. An <code>issue-implement</code> driver, a task run
 included, runs it at once after its own submit or finalize reports the PR
 not merged; a standalone run is the agent's, when the human reports a red
-check or a conflict, or asks for a PR to be fixed or watched.
+check or a conflict, or asks for a PR to be fixed.
 <code>epic-implement</code>'s main session never runs it on a task's PR: when the human
 reports one that did not merge, it dispatches a task run of <code>issue-implement</code>,
 whose driver runs it. The agent never hands the <code>/vergil:pr-repair &lt;PR_URL&gt;</code>
@@ -6758,7 +6758,7 @@ before anything is pushed. The run then submits the logbook PR itself
 with <code>vrg-submit-pr</code>, never with <code>--release</code>, like the other docs PRs: the
 human's approval of the full text is the review's sign-off, and releases
 stay human actions. Its task closes through the <code>vrg-finalize-pr</code> that
-submit always runs; a PR that does not merge is watched and fixed by
+submit always runs; a PR that does not merge is repaired by
 <a href="#pr-repair">pr-repair</a>, which merge-reviews each fix like any other. A logbook task lives under the hoshin epic, which
 <a href="#epic-implement">epic-implement</a> and <a href="#issue-implement">issue-implement</a>
 refuse.</p>
