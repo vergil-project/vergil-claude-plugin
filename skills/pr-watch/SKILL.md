@@ -1,6 +1,6 @@
 ---
 name: pr-watch
-description: Monitor and reconcile an open PR that `vrg-submit-pr` opened with auto-merge on: the one watch procedure, which issue-implement runs after its own submit reports a PR not merged, and the standalone entry for re-entering an open PR. Use whenever a submitted PR needs watching or fixing — `vrg-submit-pr` or `vrg-finalize-pr` reports a PR not merged, the human reports a red check or a conflict, or the human asks to watch, monitor, babysit or fix the PR through CI and review. On a reported failure the agent runs it at once and never hands the command back; it does not start while submit or finalize is still watching the PR. Runs in the USER agent session: block on vrg-pr-await until the PR merges (exit 0) or cannot merge (exit 1, with a reason), reconcile failing CI, conflicts and human review comments (found by pr-watch itself, since the wait never returns on a review), merge-review every fix but a clean rebase before pushing it, run the batch check before any push to a batch PR, and rerun `vrg-finalize-pr` itself once a fix is pushed. Never runs anything with `--release`.
+description: Monitor and reconcile an open PR that `vrg-submit-pr` opened with auto-merge on: the one watch procedure, which issue-implement runs after its own submit reports a PR not merged, and the standalone entry for re-entering an open PR. Use whenever a submitted PR needs watching or fixing — `vrg-submit-pr` or `vrg-finalize-pr` reports a PR not merged, the human reports a red check or a conflict, or the human asks to watch, monitor, babysit or fix the PR through CI and review. On a reported failure an issue-implement driver (a task run included) runs it at once, a standalone run is the agent's, and the command is never handed back; it does not start while submit or finalize is still watching the PR. Runs in the USER agent session: block on vrg-pr-await until the PR merges (exit 0) or cannot merge (exit 1, with a reason), reconcile failing CI, conflicts and human review comments (found by pr-watch itself, since the wait never returns on a review), merge-review every fix but a clean rebase before pushing it, run the batch check before any push to a batch PR, and rerun `vrg-finalize-pr` itself once a fix is pushed. Never runs anything with `--release`.
 ---
 
 # PR watch
@@ -16,12 +16,14 @@ green merges with no further human step.
 It is the one watch procedure, and how the agent repairs a submitted PR
 that did not merge. `issue-implement` runs it after its own `vrg-submit-pr`
 reports the PR not merged; it is also the standalone entry for re-entering
-an open PR. Run it yourself, at once, when the report of `vrg-submit-pr` or
-`vrg-finalize-pr` names a PR as not merged (see
-[Finalize's reasons](#finalizes-reasons--what-to-do-for-each)), when the
-human reports a red check or a conflict on one, or when the human asks for
-a PR to be watched or fixed. Never hand the `/vergil:pr-watch <PR_URL>`
-command back to the human to run. Do not start it while submit or finalize
+an open PR. An `issue-implement` driver, a task run included, runs it at
+once when the report of `vrg-submit-pr` or `vrg-finalize-pr` names a PR as
+not merged (see [Finalize's reasons](#finalizes-reasons--what-to-do-for-each)).
+A standalone run is the agent's, when the human reports a red check or a
+conflict on a PR, or asks for a PR to be watched or fixed.
+`epic-implement`'s main session never runs it on a task's PR; it dispatches
+a task run of `issue-implement` for that PR instead. Never hand the
+`/vergil:pr-watch <PR_URL>` command back to the human to run. Do not start it while submit or finalize
 is still watching the PR: they watch it first, and this skill starts from
 their report.
 

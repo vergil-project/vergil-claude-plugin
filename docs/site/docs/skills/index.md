@@ -738,11 +738,14 @@ again before the push, since its record covers every commit before it. See its
 section.
 
 **When to use.** It is the skill the USER agent uses to repair a
-submitted PR that did not merge. The agent runs it itself, at once, when
-`vrg-finalize-pr` reports a PR as not merged, when the human reports a red
-check or a conflict, or when the human asks for a PR to be fixed or
-watched; it never hands the `/vergil:pr-watch <PR_URL>` command back to the
-human. It does not start while `vrg-submit-pr` or `vrg-finalize-pr` is
+submitted PR that did not merge. An `issue-implement` driver, a task run
+included, runs it at once after its own submit or finalize reports the PR
+not merged; a standalone run is the agent's, when the human reports a red
+check or a conflict, or asks for a PR to be fixed or watched.
+`epic-implement`'s main session never runs it on a task's PR: when the human
+reports one that did not merge, it dispatches a task run of `issue-implement`,
+whose driver runs it. The agent never hands the `/vergil:pr-watch <PR_URL>`
+command back to the human. It does not start while `vrg-submit-pr` or `vrg-finalize-pr` is
 still watching the PR; `issue-implement` runs it after its own submit
 reports the PR not merged, and on one that merged to read the review
 comments posted during the wait.
