@@ -116,7 +116,11 @@ fi
 # repo root and check the worktree convention.
 toplevel=$(git -C "$check_dir" rev-parse --show-toplevel 2>/dev/null || echo "")
 if [ -z "$toplevel" ]; then
-  exit 0
+  # A path in a managed repo with no work tree is inside a git directory
+  # (the main .git/ or a worktree's .git/worktrees/<name>/, which hold
+  # hooks and config) or git failed. The write cannot be checked, so it
+  # is denied (#1530).
+  deny_target "The worktree write guard denies $file_path: git reports no work tree there (the path is inside a git directory, or git failed), so the write cannot be checked. Never write into a git directory."
 fi
 
 # Find the main repo root. In a worktree, --show-toplevel returns the

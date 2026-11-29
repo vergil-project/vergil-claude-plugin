@@ -39,6 +39,7 @@ git -C "$S" add -f build/tracked.txt
 ln -s "$S" "$S/.worktrees/wt/up"
 ln -s "$S" "$S/.worktrees/wt2"
 ln -s "$S/src" "$S/build/.vergil-state/src"
+mkdir -p "$S/.git/worktrees/wt/hooks"
 ln -s "$S/src" "$S/build/out"
 ln -s "$S/build" "$S/src/tobuild"
 
@@ -151,6 +152,9 @@ T_NAME=(
 	"a write to a source file in a repo with a separate git dir is denied"
 	"a write into .worktrees/ in a repo with a separate git dir is denied"
 	"a write inside a bare repo's worktree is denied"
+	"a write to a hook in the main git directory is denied"
+	"a write to the main git directory's config is denied"
+	"a write inside a worktree's own git directory is denied"
 )
 T_PATH=(
 	"$S/.worktrees/wt/new.txt"
@@ -189,6 +193,9 @@ T_PATH=(
 	"$SG/src/new.txt"
 	"$SG/.worktrees/wt/new.txt"
 	"$BW/new.txt"
+	"$S/.git/hooks/pre-commit"
+	"$S/.git/config"
+	"$S/.git/worktrees/wt/hooks/pre-commit"
 )
 T_CWD=(
 	"$S" "$S" "$S" "$U" "$S" "$S" "$S" "$S"
@@ -198,6 +205,7 @@ T_CWD=(
 	"$S" "$S" "$S" "$S" "$S" "$S" "$S" "$S" "$B"
 	"$N" "$S" "$S"
 	"$SG" "$SG" "$BW"
+	"$S" "$S" "$S"
 )
 T_PATHVAR=(
 	"" "" "" "" "" "" "" ""
@@ -206,6 +214,7 @@ T_PATHVAR=(
 	"$NOISY_PATH" "$NOISY_PATH"
 	"" "" "" "" "" "" "" "" ""
 	"" "" "$GITSHIM_PATH"
+	"" "" ""
 	"" "" ""
 )
 T_EXPECT=(
@@ -245,12 +254,16 @@ T_EXPECT=(
 	"deny"
 	"deny"
 	"deny"
+	"deny"
+	"deny"
+	"deny"
 )
 
 # Text a row's deny reason must contain, where it matters. Rows 30-32
 # each deny under build/ for one reason, not another: the two not
 # reported ignored, and the check-ignore failure. Rows 33-35 deny
-# because the main worktree cannot be determined.
+# because the main worktree cannot be determined. Rows 36-38 deny
+# because the path is inside a git directory.
 T_REASON=()
 T_REASON[30]="does not report it ignored"
 T_REASON[31]="does not report it ignored"
@@ -258,6 +271,9 @@ T_REASON[32]="could not check"
 T_REASON[33]="could not determine the main worktree"
 T_REASON[34]="could not determine the main worktree"
 T_REASON[35]="could not determine the main worktree"
+T_REASON[36]="git reports no work tree"
+T_REASON[37]="git reports no work tree"
+T_REASON[38]="git reports no work tree"
 
 pass=0
 fail=0

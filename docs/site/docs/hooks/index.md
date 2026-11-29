@@ -277,7 +277,10 @@ it leads: a path that leads out of `build/` through `..` or a symlink,
 or through a `build` that is itself a symlink, is not allowed as
 `build/` scratch. A relative target path is denied. Without
 `python3` the hook denies every Write and Edit, wherever it points; a
-write whose path `python3` cannot normalise is denied.
+write whose path `python3` cannot normalise is denied. A path inside a
+git directory (the main `.git/` or a worktree's `.git/worktrees/<name>/`)
+is denied too: git reports no work tree there, and the hook fails
+closed rather than allow it.
 Design: `docs/specs/2026-05-09-worktree-write-guard-design.md`.
 Tests: `hooks/tests/block-worktree-bypass-write.test.sh`.
 
