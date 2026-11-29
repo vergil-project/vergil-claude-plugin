@@ -357,10 +357,22 @@ all of its transcripts is recent. Those transcripts are the task runner's own
 transcript and the transcript of every sub-agent that runner dispatched, such
 as its writer and its merge reviewer. Never judge the runner's transcript
 alone: the runner is quiet while its writer works, and a writer can run for
-about an hour. Do not hard-code a transcript path. Locate the files from the
-harness's per-agent transcript files for that run, starting from the runner's
-agent ID, and re-list them at each check, since the runner adds sub-agents as
-it goes.
+about an hour.
+
+The layout is fixed. The runner's transcript is
+`subagents/agent-<runner-id>.jsonl` under the main session's
+`~/.claude/projects/<project-dir>/<session-id>/` directory, where `<project-dir>`
+is the main session's encoded working directory and `<session-id>` is its ID.
+The run's other transcripts are the `agent-*.jsonl` files in that same
+`subagents/` directory whose sibling `agent-<id>.meta.json` has a
+`parentAgentId` that chains, directly or through other sub-agents, to the
+runner's ID. The runner's own meta has no `parentAgentId`. Re-list the
+directory at each check, since the runner adds sub-agents as it goes.
+
+**Unknown layout.** If the runner's transcript cannot be found at that path,
+the watch reports it to the human at once as a watchdog failure, naming the
+run's ref and the path it looked in. It never treats the run as idle and never
+as active, and it sends no **SendMessage** on that basis.
 
 **Detection.** The main session runs the watch as a **Monitor** loop that
 checks once a minute. It is an until-loop that ends when the run ends, and a
