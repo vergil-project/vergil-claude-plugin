@@ -29,10 +29,21 @@ the skill's `issue-implement`
 [writer's notes](../skills/issue-implement/SKILL.md#the-writers-notes)
 section governs, and nothing here overrides it.
 
+After a green writer result, the run runs checks 1 to 4 of the writer's result
+(its own `vrg-validate` included), then writes the writer-commits ledger line
+before any stop, so a stop on a writer item never leaves a commit without its
+line. Every non-review item it posts carries the next `N0.<i>` ID, assigned
+before the post. This paragraph adds no rule of its own: the skill governs,
+through its
+[check the writer's result](../skills/issue-implement/SKILL.md#check-the-writers-result),
+[writer-commits ledger](../skills/issue-implement/SKILL.md#the-writer-commits-ledger)
+and [writer's notes](../skills/issue-implement/SKILL.md#the-writers-notes)
+sections, and nothing here overrides them.
+
 `vrg-finalize-pr` runs only from the repo's main clone and refuses inside a
-task worktree. Derive the main clone from inside your worktree with
-`dirname "$(vrg-git rev-parse --path-format=absolute --git-common-dir)"`, then
-run `cd <main clone> && vrg-finalize-pr <PR URL>`.
+task worktree. Derive the main clone with
+`dirname "$(vrg-git -C <worktree> rev-parse --path-format=absolute --git-common-dir)"`,
+then run `cd <main clone> && vrg-finalize-pr <PR URL>`.
 
 The task runner runs `vrg-submit-pr` in the subshell form the
 `issue-implement` skill gives ("Submit and watch to the merge"),
@@ -41,10 +52,26 @@ of the worktree and keeps the tool's exit status. This paragraph adds no
 rule of its own: the skill governs, and the merge is read from the tool's
 output, never from the exit status alone.
 
+The task runner keeps its shell's working directory in the main clone, and
+reaches the worktree only through subshells (`(cd <worktree> && …)`),
+`vrg-git -C <worktree> …`, or absolute paths, as
+[Keep the shell in the main clone](../skills/issue-implement/SKILL.md#keep-the-shell-in-the-main-clone)
+says. A dispatch prompt that quotes "cd into the worktree first" does not
+change this for the shell: this rule governs it. This paragraph adds no rule
+of its own: the skill governs.
+
 The task runner ends its run only when its own background work (commands,
 monitors, watches, and helpers it started) is finished or stopped. It waits
 with one blocking wait, never a polling loop, and sends its final report only
 then. The skill's
+[`issue-implement` Background work](../skills/issue-implement/SKILL.md#background-work)
+section governs this; this paragraph adds no rule of its own.
+
+The task runner runs `vrg-validate` and every other long gate in the
+foreground with a long timeout, never in the background. It never ends a turn
+waiting on background work unless a harness-tracked task will resume it, and
+if a command's exit status cannot be seen, it reports that as a problem
+instead of waiting. The skill's
 [`issue-implement` Background work](../skills/issue-implement/SKILL.md#background-work)
 section governs this; this paragraph adds no rule of its own.
 

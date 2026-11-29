@@ -56,6 +56,8 @@ Post a non-review item's comment only before the merge review's first
 step comment or after the `vrg-ruling respond` that closes an exchange,
 never while one is open; hold one found in between until the response has
 landed.
+Every non-review item the run posts carries an `N0.<i>` ID, assigned by the
+driver before it posts: see [The writer's notes](#the-writers-notes).
 A run that `epic-implement` dispatches with rulings on such items only
 carries them out and stops: after Preflight steps 1–5 it creates no
 worktree and makes no commit, even on a reported-ready task. The exception
@@ -95,6 +97,17 @@ A run that `epic-implement` dispatches drafts none: the main session
 drafts it at the gate.
 
 ## Preflight
+
+### Keep the shell in the main clone
+
+The run keeps its shell's working directory in the main clone (the repo root).
+It reaches the worktree only through a subshell, `(cd <worktree> && ...)`,
+through `vrg-git -C <worktree> ...`, or through absolute paths (Read, Edit and
+Write take the worktree's absolute path). It never `cd`s the calling shell into
+a worktree. The harness carries the working directory from one Bash call to the
+next, and finalize removes the worktree once its PR merges, so a shell left
+inside the worktree would sit in a deleted directory (a `getcwd` error).
+Wherever this skill says to work in a worktree, it means through this rule.
 
 1. Confirm you are the **USER** agent: `[ "$(vrg-whoami --mode)" = user ] && echo ok || echo "not user"`
    must print `ok`. If not, stop — this skill runs in the user-agent session.
@@ -220,7 +233,7 @@ drafts it at the gate.
    trusted author's comment (a ruling line, a `Recorded:` line, a closing
    comment), it looks in this command's output, which holds no other.
 6. **A batch or a merge review already under way.** Every resume branch
-   below, once it has entered the task's existing worktree, runs
+   below, once it has located the task's existing worktree, runs
    [The writer](#the-writer)'s [Resume](#resume) sort there before it
    routes the run on, and before anything is dispatched. First, from the
    repo root (the main clone), look for the task's batch marker, reading
@@ -248,7 +261,7 @@ drafts it at the gate.
    one whose response is still to post (`respond-<step>.json`), one that
    stopped on non-review items (a `result-review.md` with no
    `open-request.json`), or one that ended on an error. **Resume it**: skip
-   step 7 and [Implement](#implement), `cd` into the task's existing
+   step 7 and [Implement](#implement), work in the task's existing
    worktree (`.worktrees/issue-<N>-<slug>`, on `feature/<N>-<slug>`, or,
    for the last issue of a collapsed batch, the batch worktree that
    [Finding its worktree](#a-batch-left-with-one-issue) locates), run the
@@ -261,12 +274,12 @@ drafts it at the gate.
    merge-review directory, run
    [Finding its worktree](#a-batch-left-with-one-issue): if it finds the
    issue's batch worktree, the task is the last issue of a collapsed batch
-   whose run ended before its merge review. Skip step 7, `cd` into that
+   whose run ended before its merge review. Skip step 7, work in that
    worktree, run the [Resume](#resume) sort, and continue at
    [Implement](#implement) on its work there.
    If the task's worktree exists and `vrg-pr-workflow status`, run in it,
    shows it reported ready or submitted, the run stopped after
-   `report-ready`: skip step 7, `cd` into it, run the [Resume](#resume)
+   `report-ready`: skip step 7, work in it, run the [Resume](#resume)
    sort, and resume at
    [Submit and watch to the merge](#submit-and-watch-to-the-merge),
    running `pr-watch` on the PR, with the writer as that section says,
@@ -274,14 +287,14 @@ drafts it at the gate.
    worktree exists (`vrg-git worktree list` shows
    `.worktrees/issue-<N>-<slug>` on `feature/<N>-<slug>`), the run stopped
    during implementation, the stale-definition stop included: skip step 7,
-   `cd` into it, run the [Resume](#resume) sort, and continue at
+   work in it, run the [Resume](#resume) sort, and continue at
    [Implement](#implement) on its work there.
-7. **Create the worktree for this issue** from the repo root and work inside it
+7. **Create the worktree for this issue** from the repo root and work in it,
+   through [Keep the shell in the main clone](#keep-the-shell-in-the-main-clone)
    (pick a 2–4 token kebab slug):
 
    ```bash
    vrg-git worktree add -b feature/<N>-<slug> .worktrees/issue-<N>-<slug> origin/develop
-   cd .worktrees/issue-<N>-<slug>
    ```
 
 ## Implement
@@ -366,7 +379,10 @@ Dispatch the writer with the Agent tool:
   - the instruction to end with its result block, exactly as its
     definition gives it;
   - the instruction to finish or stop every background command it started
-    before its result block, with one blocking wait and no polling loop.
+    before its result block, with one blocking wait and no polling loop;
+  - the instruction to run `vrg-container-run -- vrg-validate` in the
+    foreground, with the Bash tool's `timeout` at its maximum, 600000 ms,
+    and never in the background.
 
 Before every writer dispatch, the driver records the worktree's `HEAD`
 (`vrg-git -C <worktree> rev-parse HEAD`). When the prompt names a commit to
@@ -439,6 +455,17 @@ Check the result before anything else reads it, merge review included. Before ac
    The run stops for the human, as a problem the driver cannot resolve,
    naming the commit; the human rules on it, and the deviation is listed in
    the final report.
+
+**The order after a green result.** Once the writer's result is green, the
+driver runs checks 1 to 4, then writes the ledger line
+([below](#the-writer-commits-ledger)), then runs check 5 against that ledger.
+Only then does it post any `Beyond the issue:` item and stop, or go on to
+merge review. The ledger line is written first, before any stop: a
+`Beyond the issue:` stop, a non-review item or a merge-review stop. A run
+that stops on a writer item still writes the ledger first, and check 4 is
+never skipped even when a writer item will stop the run, so the ledger
+exists for the next run. A run never ends, stops or reports with a green
+writer result whose commits have no ledger line.
 
 You never patch a failed check 1 to 4, not even a one-line fix: it is a
 failure of the writer, handled by the [escalation](#escalation). A failed
@@ -590,8 +617,10 @@ is.
 The driver writes the lines, and nothing else does:
 
 - **`writer`:** one line for every commit the writer's `Commits:` line
-  names, appended once checks 1 to 4 pass, never before. A `stuck` result
-  or a failed check writes no line.
+  names, appended once checks 1 to 4 pass, never before. The line is written
+  first, before anything else is done with the result: before any
+  `Beyond the issue:` post or stop, any non-review item and any merge-review
+  stop. A `stuck` result or a failed check writes no line.
 - **`security-fix` or `rebase`:** one line for each commit the driver
   makes under the [driver-work marker](#resume), appended when it commits.
   A rebase that rewrites commits adds no line, since its commits keep
@@ -659,6 +688,32 @@ the driver's own background work (a `vrg-submit-pr` or `vrg-finalize-pr`
 run, a watch, a helper) has finished or been stopped. A run never ends with
 one of its own background commands still running.
 
+**Long gates run in the foreground.** The driver runs
+`vrg-container-run -- vrg-validate` (check 4's own validate included) and
+every other long gate in the foreground, with the Bash tool's `timeout` set
+to its maximum, 600000 ms. The default 120 s timeout is too short for a full
+validate, so raise it; never move a gate to the background to get past a
+timeout. The writer is dispatched in the foreground too (the Agent call
+without `run_in_background`), so the driver never waits on a background
+writer.
+
+**A turn never waits on untracked work.** A turn never ends waiting on
+background work, except on a harness-tracked task whose completion notice
+will resume the run: a Bash call with `run_in_background`, or a Monitor. The
+one allowed case is the `vrg-submit-pr` run that
+[Submit and watch to the merge](#submit-and-watch-to-the-merge) says to run
+as a background command and wait for with one blocking wait. Work that is
+not harness-tracked cannot wake the run. A command whose exit status the
+driver cannot see, a writer that has already replied, and a helper whose
+task is finished are all such work. Ending the turn "waiting" on any of
+them leaves the run idle forever.
+
+**An unseen exit status is a problem, not a wait.** If a command's exit
+status cannot be seen (its output was cut off, the timeout hit before it
+finished, or it was backgrounded with no tracked task), the driver stops,
+names the command, and reports that its exit status could not be seen. It
+never waits for that command and never assumes it passed.
+
 ### The writer's notes
 
 The writer's result block has two lines the driver reads, and only one of
@@ -672,8 +727,8 @@ them can stop a run.
   never stops the run, and its text never goes into `report-ready`'s
   `--notes`.
 - **`Beyond the issue:` is the stopping line.** A non-empty value, anything
-  but `none`, is a **non-review item**. The driver posts it verbatim under
-  `Awaiting a ruling`, and the dispatched run ends
+  but `none`, is a **non-review item**. The driver posts it verbatim, under its
+  `N0.<i>` ID, under `Awaiting a ruling`, and the dispatched run ends
   `waiting: non-review items`; with the human present, the human rules on
   it. The driver does no classification of its own: it never judges the
   item "informational", "within scope", a sweep item or a fix, and never
@@ -682,6 +737,17 @@ them can stop a run.
   non-review item like any other; the human may rule it a sweep item, as
   [Documentation left for the sweep](#documentation-left-for-the-sweep)
   says.
+
+Every non-review item the run posts carries an `N0.<i>` ID, assigned by the
+driver before it posts, as the doctrine's `Write each item down at once` rule
+says ([§1.7](../../docs/paad-review-doctrine.md#17-creating-issues)).
+`<i>` continues from the highest `N0.<i>` in a trusted author's comment on the
+issue, read with `vrg-issue-read`, and starts at 1 when there is none. Items
+from one post take consecutive numbers. A security item takes `N0.S<i>`
+instead, as the doctrine says. The writer's `Beyond the issue:` line is posted
+verbatim under its ID, as `N0.<i>: <the line>`. A comment that lists an item
+with no ID is never posted: the driver re-reads the issue's trusted comments
+for the highest ID just before posting.
 
 A block of the previous definition, one with no `Beyond the issue:` line
 ([check 1](#check-the-writers-result)), is never silently accepted. Its
@@ -1047,8 +1113,10 @@ from the worktree, in a subshell:
 (cd <worktree> && vrg-submit-pr)
 ```
 
-The subshell keeps the calling shell out of the worktree, so the shell is
-never left in a directory that finalize removes once the PR merges, and the
+The subshell keeps the calling shell out of the worktree (this holds only
+because the shell never entered the worktree: see
+[Keep the shell in the main clone](#keep-the-shell-in-the-main-clone)), so the
+shell is never left in a directory that finalize removes once the PR merges, and the
 command's exit status is the tool's own. No `exit` is needed, so a persistent
 shell is never ended. The exit status and the tool's output remain the proof:
 never treat `rc=0` alone as proof that the PR merged. Read the merge from the
@@ -1091,7 +1159,7 @@ task worktree. `vrg-submit-pr` itself runs from the worktree and is
 unaffected. Every rerun of `vrg-finalize-pr` in this skill, and in
 `pr-watch`, is therefore `cd <main clone> && vrg-finalize-pr <PR URL>`, where
 the main clone is `dirname "$(vrg-git rev-parse --path-format=absolute --git-common-dir)"`,
-run from the worktree.
+run from the main clone, where the shell already is.
 
 **Once the PR has merged** (exit 0, or a merge that `pr-watch` reports
 under exit 3), delete the task's writer-commits ledger, then its
@@ -1301,11 +1369,11 @@ before starting; never drop, add or reorder an issue yourself.
    go to [Resuming a batch](#resuming-a-batch).
 3. Instead of Preflight step 7, create the one batch worktree at
    `base_sha`, from the repo root, named for the first issue
-   (2–4 token kebab slug after `batch-`), and work inside it:
+   (2–4 token kebab slug after `batch-`), and work in it, through
+   [Keep the shell in the main clone](#keep-the-shell-in-the-main-clone):
 
    ```bash
    vrg-git worktree add -b feature/<N1>-batch-<slug> .worktrees/issue-<N1>-batch-<slug> <base_sha>
-   cd .worktrees/issue-<N1>-batch-<slug>
    ```
 
 ### A fixed base
@@ -1466,11 +1534,12 @@ is a collapsed batch: see
    <N>` from the main clone. Work that list, never one held in memory or
    in your prompt: an extraction may have shortened it. If your prompt's
    list differs from it, say so and stop.
-2. Enter the existing batch worktree: the one `vrg-git worktree list`
-   shows on a `feature/<M>-batch-<slug>` branch, `<M>` the batch's first
-   issue when it started (the name stays when that issue is later
-   extracted). If there is none, or more than one could be it, stop and
-   ask the human.
+2. Locate the existing batch worktree, without `cd`ing into it: the one
+   `vrg-git worktree list` shows on a `feature/<M>-batch-<slug>` branch,
+   `<M>` the batch's first issue when it started (the name stays when that
+   issue is later extracted). Work in it through
+   [Keep the shell in the main clone](#keep-the-shell-in-the-main-clone). If
+   there is none, or more than one could be it, stop and ask the human.
 3. Run [The writer](#the-writer)'s [Resume](#resume) sort in it, before
    anything is dispatched and before the run routes on.
 4. Continue at the first issue in the list that is not finished. With a
@@ -1680,7 +1749,7 @@ live batch never reaches this lookup (its marker sends it to
 [Resuming a batch](#resuming-a-batch)), and an extracted issue's commits
 were discarded, so no other batch branch carries the issue. If none does,
 the issue has no worktree; if more than one does, stop and ask the human.
-Use this lookup wherever this skill enters the task's existing worktree
+Use this lookup wherever this skill works in the task's existing worktree
 (Preflight step 6, with or without a merge-review directory, and a re-run
 of `report-ready`), and in
 [Starting a batch](#starting-a-batch), where a match means a single-issue
