@@ -1038,22 +1038,18 @@ Then go on to [Submit and watch to the merge](#submit-and-watch-to-the-merge).
 
 ## Submit and watch to the merge
 
-Once `report-ready` has succeeded, submit the PR yourself, from the
-worktree, with no arguments. Derive the main clone first, while the worktree
-still exists, then run the submit in this form, which keeps its exit status
-and ends the shell in the main clone:
+Once `report-ready` has succeeded, submit the PR yourself, with no arguments,
+from the worktree, in a subshell:
 
 ```bash
-main=$(dirname "$(vrg-git rev-parse --path-format=absolute --git-common-dir)")
-cd <worktree> && vrg-submit-pr; rc=$?; cd "$main"; exit $rc
+(cd <worktree> && vrg-submit-pr)
 ```
 
-Finalize removes the worktree once the PR merges, so a bare submit that
-runs in the background can leave its shell in a deleted directory, and the
-command then reports exit 1 although the PR merged. A process cannot change
-its parent's directory, so the form above returns the shell to the main
-clone itself. The exit status and the tool's output remain the proof: never
-treat `rc=0` alone as proof that the PR merged. Read the merge from the
+The subshell keeps the calling shell out of the worktree, so the shell is
+never left in a directory that finalize removes once the PR merges, and the
+command's exit status is the tool's own. No `exit` is needed, so a persistent
+shell is never ended. The exit status and the tool's output remain the proof:
+never treat `rc=0` alone as proof that the PR merged. Read the merge from the
 tool's output, and act on the status by the exit table below.
 
 It runs the merge-review gate before it pushes or opens anything, opens
@@ -1084,7 +1080,7 @@ Act on its exit status:
 | 0 | The PR merged and `develop` is settled. Run the **`pr-watch`** skill (`vergil:pr-watch`) on the PR too: its preflight sees it merged and goes straight to its [The PR merged](../pr-watch/SKILL.md#the-pr-merged) step, which reads the review comments posted during the wait (with `vrg-issue-read '<owner>/<repo>#<N>' --pr`, never a raw `vrg-gh pr view --json` read) and proposes a follow-up for each one still unaddressed. Finalize has already counted the merge, so it is not rerun. Then tell the human it merged, with its URL. The task is done. |
 | 3 | Not merged (or merged with a provenance violation). If no PR opened, show submit's output and stop: its refusal names the cause, and a re-run once it is fixed submits normally. Otherwise run the **`pr-watch`** skill (`vergil:pr-watch`) on the PR, starting from the reason finalize's report gives it, and pass it "writer" ([its writer input](../pr-watch/SKILL.md#who-fixes--the-writer-input)), so the code of its fixes goes to the writer, and also "wait" when this run's own dispatch said to wait for a release. |
 | 4 | `develop` did not validate after the settle. Stop and tell the human, with the output. |
-| 6 | Held by release, at the deadline. Not a failure. Report the release it names (version and stage). If a PR is open (finalize's watch ran out, the PR still held by the release), re-run the watch from the main clone: `cd <main clone> && vrg-finalize-pr <PR URL>`, never with `--release`, and never turn auto-merge on by hand. If the submit itself waited (`--wait-for-release`) and ran out at the deadline, nothing was pushed and no PR was opened, so re-run the same `vrg-submit-pr --wait-for-release` from the worktree. Repeat until it exits 0, 3 or 4, then act as those rows say. |
+| 6 | Held by release, at the deadline. Not a failure. Report the release it names (version and stage). If a PR is open (finalize's watch ran out, the PR still held by the release), re-run the watch from the main clone: `cd <main clone> && vrg-finalize-pr <PR URL>`, never with `--release`, and never turn auto-merge on by hand. If the submit itself waited (`--wait-for-release`) and ran out at the deadline, nothing was pushed and no PR was opened, so re-run the same `(cd <worktree> && vrg-submit-pr --wait-for-release)`. Repeat until it exits 0, 3 or 4, then act as those rows say. |
 | 7 | Held by release, and the submit did not wait: nothing pushed, and no PR opened by the submit (the branch is already pushed and reported ready by `report-ready`). Not a failure, and the run does not decide. End the run reporting a stop that names the release (its holder, version, stage and health, as the output gives them) and says the PR is not opened. The driver decides: re-submit waiting (a new run of this skill resumes at this step, its prompt saying to wait for the release, so the run submits with `--wait-for-release`), hold the work to submit after the release, or stop. With the human present, ask them which. Never retry with other flags, and never push by hand. |
 | 1, or any other | A refusal or a tool error. Show its output and stop; never retry with other flags. |
 
