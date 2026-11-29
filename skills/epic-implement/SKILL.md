@@ -430,9 +430,11 @@ each one does and what to paste back:
   same task, which carries out those
   rulings and nothing else, even on a reported-ready or closed task
   ([doctrine §1.7](../../docs/paad-review-doctrine.md#17-creating-issues)).
-  A ruling that changes a task's scope (work the issue does not ask for, a
-  part of it dropped or split off, an open question settled) is put on the
-  task issue by the human, never as a comment you post (§1.7, "Scope
+  A ruling that changes a task's scope or the approach its issue prescribes
+  (work the issue does not ask for, a part of it dropped or split off, an open
+  question settled, or a replaced or altered form, command, step, location or
+  method the body spells out) is put on the task issue by the human, never as
+  a comment you post (§1.7, "Scope
   changes"): write the change to a
   scratch file and, from a clone of the task's repo (its main clone or
   worktree), run
