@@ -5,6 +5,36 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.1.108] - 2026-11-29
+
+### Bug fixes
+
+- broaden the agent-merge hook's matching (#1583)
+- deny a write inside a git directory in the worktree write guard (#1584)
+- post the round comment before deleting the scratch copy and detect a committed round with no comment (#1595)
+
+### Documentation
+
+- name chain drift in three more vrg-epic-audit exit-1 passages (#1416)
+- name the batch marker in the issue-implement directory bullet (#1429)
+- post a refreshed brief when a Tool: none yet check changes (#1424)
+- find each repo's latest scheduled Ops run without the filtered run list (#1522)
+- use vrg-writer-ledger and vrg-non-review-item in the writer and watch skills (#1582)
+- read a diff split into diff_parts (#1589)
+- a batch record covers its own commit; the gate chains the order (#1590)
+- bring the site docs up to the model-tiering epic (#1591)
+- report leading prose in the step comment (#1592)
+- name the batch marker in the only-your-own-files exception (#1596)
+- reword the remaining watcher framing around pr-repair (#1597)
+
+### Features
+
+- accept letter-prefixed task IDs and doc-review in the row label (#1593)
+
+### Refactoring
+
+- rename the pr-watch skill to pr-repair (#1575) (#1594)
+
 ## [2.1.107] - 2026-11-29
 
 ### Bug fixes

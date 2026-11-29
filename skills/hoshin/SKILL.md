@@ -74,7 +74,7 @@ come from the configured time zone, never the host clock.
    trust layer trusts. Exit 1 is a read failure: stop and report it, never
    "no open PR". If a `Logbook:` PR is open, an earlier run submitted it
    and ended before the merge: stop before any review, name it (its URL
-   and title), tell the human it must merge first, run the **`pr-watch`**
+   and title), tell the human it must merge first, run the **`pr-repair`**
    skill on that PR, and do nothing else. The logbook on `develop` must be
    the full record before a run can reason about it.
    If the command reports a skipped PR on stderr, stop too and show the
@@ -307,7 +307,7 @@ Afterwards:
 
 - **A submitted logbook PR's task closes through finalize:**
   `vrg-finalize-pr`, which `vrg-submit-pr` always runs after the merge.
-- **A failing logbook PR is fixed by `pr-watch`,** which the run runs
+- **A failing logbook PR is fixed by `pr-repair`,** which the run runs
   when its submit reports the PR not merged, like any other PR, and each
   fix is merge-reviewed like any other. A logbook task
   is controlled by its run and is never ad-hoc work: it lives under the

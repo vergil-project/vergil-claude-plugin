@@ -377,6 +377,26 @@ api_case "agent-merge: reviews list GET allowed" "$AM" \
   'gh api "repos/o/r/pulls/5/reviews"' allow
 api_case "agent-merge: reviews with -X GET and fields allowed" "$AM" \
   'gh api repos/o/r/pulls/5/reviews -X GET -f per_page=100' allow
+api_case "agent-merge: gh pr review short approve flag" "$AM" \
+  'gh pr review 5 -a' deny
+api_case "agent-merge: gh pr review short approve flag with a body" "$AM" \
+  'gh pr review 5 -a -b ok' deny
+api_case "agent-merge: gh pr review comment allowed" "$AM" \
+  'gh pr review 5 --comment -b ok' allow
+api_case "agent-merge: review events POST" "$AM" \
+  'gh api repos/o/r/pulls/5/reviews/9/events -f event=APPROVE' deny
+api_case "agent-merge: quoted review events URL with -X POST" "$AM" \
+  'gh api "repos/o/r/pulls/5/reviews/9/events" -X POST' deny
+api_case "agent-merge: review events GET allowed" "$AM" \
+  'gh api repos/o/r/pulls/5/reviews/9/events -X GET' allow
+api_case "agent-merge: graphql mergePullRequest" "$AM" \
+  "gh api graphql -f query='mutation { mergePullRequest(input: {pullRequestId: \"x\"}) { clientMutationId } }'" deny
+api_case "agent-merge: graphql addPullRequestReview" "$AM" \
+  "gh api graphql -f query='mutation { addPullRequestReview(input: {pullRequestId: \"x\", event: APPROVE}) { clientMutationId } }'" deny
+api_case "agent-merge: graphql submitPullRequestReview" "$AM" \
+  "gh api graphql -f query='mutation { submitPullRequestReview(input: {event: APPROVE}) { clientMutationId } }'" deny
+api_case "agent-merge: graphql read query allowed" "$AM" \
+  "gh api graphql -f query='query { viewer { login } }'" allow
 api_case "agent-merge: quoted body citing the call allowed" "$AM" \
   "vrg-gh issue create --title t --body \"policy:${NL}gh api repos/o/r/pulls/5/merge -X PUT\"" allow
 

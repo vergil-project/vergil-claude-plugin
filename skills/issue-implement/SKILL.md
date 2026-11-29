@@ -1,6 +1,6 @@
 ---
 name: issue-implement
-description: Implement a GitHub issue end-to-end as the USER agent. Use whenever the human asks to implement, build, fix, or start work on an issue — "implement #170", "go implement this", "let's do issue N", "build out this issue" — with or without the slash command. Also takes a list of same-epic issues and implements them as one batch PR, one commit per issue. You implement directly in a worktree, validate to green, run the merge-review skill, then record the PR metadata with `vrg-pr-workflow report-ready`, which writes the `.vergil/pr-workflow.json` that vrg-submit-pr consumes, submit the PR yourself with `vrg-submit-pr` (auto-merge on; it always finalizes), and carry it to the merge through pr-watch's watch procedure, stopping only for a ruling or a failure that needs the human. PR creation is funneled exclusively through vrg-submit-pr (vrg-gh pr create is banned), so hand-rolling the worktree/commit/PR flow instead leaves the work stranded with no path to a PR. Releases stay human: never `--release`. Run as the vergil-user agent.
+description: Implement a GitHub issue end-to-end as the USER agent. Use whenever the human asks to implement, build, fix, or start work on an issue — "implement #170", "go implement this", "let's do issue N", "build out this issue" — with or without the slash command. Also takes a list of same-epic issues and implements them as one batch PR, one commit per issue. You implement directly in a worktree, validate to green, run the merge-review skill, then record the PR metadata with `vrg-pr-workflow report-ready`, which writes the `.vergil/pr-workflow.json` that vrg-submit-pr consumes, submit the PR yourself with `vrg-submit-pr` (auto-merge on; it always finalizes), and carry it to the merge through pr-repair, which repairs each failure until the PR lands, stopping only for a ruling or a failure that needs the human. PR creation is funneled exclusively through vrg-submit-pr (vrg-gh pr create is banned), so hand-rolling the worktree/commit/PR flow instead leaves the work stranded with no path to a PR. Releases stay human: never `--release`. Run as the vergil-user agent.
 ---
 
 # Issue Implement
@@ -282,7 +282,7 @@ Wherever this skill says to work in a worktree, it means through this rule.
    `report-ready`: skip step 7, work in it, run the [Resume](#resume)
    sort, and resume at
    [Submit and watch to the merge](#submit-and-watch-to-the-merge),
-   running `pr-watch` on the PR, with the writer as that section says,
+   running `pr-repair` on the PR, with the writer as that section says,
    if one is already open for the branch. Otherwise, if the task's own
    worktree exists (`vrg-git worktree list` shows
    `.worktrees/issue-<N>-<slug>` on `feature/<N>-<slug>`), the run stopped
@@ -438,10 +438,16 @@ Check the result before anything else reads it, merge review included. Before ac
    run by you at `HEAD`, exits 0.
 5. **Every commit is the writer's or an exception's:** once checks 1 to 4
    pass, the driver appends the writer lines to the task's
-   [writer-commits ledger](#the-writer-commits-ledger). Then every commit
-   in `<base>..HEAD` must be accounted for by a line of that ledger,
-   matched by subject, not SHA, since a fold or rebase rewrites SHAs (a
-   `fixup!` commit matches by its own subject). A `writer` line accounts
+   [writer-commits ledger](#the-writer-commits-ledger) with
+   `vrg-writer-ledger add`. Then
+   `vrg-writer-ledger check --issue '<owner>/<repo>#<N>' --base <base>`
+   requires every commit in `<base>..HEAD` to be accounted for by a line
+   of that ledger, matched by subject, not SHA, since a fold or rebase
+   rewrites SHAs (a `fixup!` commit matches by its own subject). On a batch,
+   `--issue` covers only one issue until vergil-project/vergil-tooling#5513
+   ships (it makes `--issue` repeatable): until then the driver runs the
+   check once per issue, each against that issue's ledger over the batch's
+   fold base. A `writer` line accounts
    for a commit the writer's `Commits:` line names. A `security-fix` or
    `rebase` line accounts for a commit the driver made under the
    [driver-work marker](#resume) for one of the two exceptions (a security
@@ -457,8 +463,9 @@ Check the result before anything else reads it, merge review included. Before ac
    the final report.
 
 **The order after a green result.** Once the writer's result is green, the
-driver runs checks 1 to 4, then writes the ledger line
-([below](#the-writer-commits-ledger)), then runs check 5 against that ledger.
+driver runs checks 1 to 4, then writes the ledger line with
+`vrg-writer-ledger add` ([below](#the-writer-commits-ledger)), then runs
+check 5 with `vrg-writer-ledger check` against that ledger.
 Only then does it post any `Beyond the issue:` item and stop, or go on to
 merge review. The ledger line is written first, before any stop: a
 `Beyond the issue:` stop, a non-review item or a merge-review stop. A run
@@ -564,77 +571,61 @@ The driver keeps one record of the commits it accepts for a task, the
 clone, `build/.vergil-state/issue-implement/<N>/writer-commits`. Find the
 main clone from inside a worktree with
 `dirname "$(vrg-git rev-parse --path-format=absolute --git-common-dir)"`.
-Before each write to it, the driver checks the task's state directory and
-every level above it: `build/.vergil-state`,
+`vrg-writer-ledger add` does the state-directory checks itself, before
+each write, so the driver never runs them by hand. When a level is missing,
+`add` creates it as a real directory at mode 700, and it refuses a level that
+is a symlink or not a directory. They require the task's
+state directory and every level above it, `build/.vergil-state`,
 `build/.vergil-state/issue-implement` and
-`build/.vergil-state/issue-implement/<N>` must each be a real directory,
-not a symlink, at mode 700. That is the
+`build/.vergil-state/issue-implement/<N>`, to be a real directory, not a
+symlink, at mode 700. That is the
 [doctrine §1.5](../../docs/paad-review-doctrine.md#15-state-directories)
-rule for the `issue-implement` row. Never create a missing level with
-`mkdir -p` or a plain `mkdir`: both leave mode 755, and merge review
-refuses a directory that is not mode 700. Create each missing level with
-`install -d -m 700`, from the main clone, in this order:
-
-```bash
-for d in build/.vergil-state build/.vergil-state/issue-implement \
-    build/.vergil-state/issue-implement/<N>; do
-  if [ -e "$d" ] || [ -L "$d" ]; then
-    test ! -L "$d" && test -d "$d" \
-      || { echo "not a real directory: $d" >&2; exit 1; }
-  fi
-  install -d -m 700 "$d"
-  if [ "$(uname)" = Darwin ]; then
-    mode=$(stat -f %Lp "$d")
-  else
-    mode=$(stat -c %a "$d")
-  fi
-  test "$mode" = 700 \
-    || { echo "mode $mode, want 700: $d" >&2; exit 1; }
-done
-```
+rule for the `issue-implement` row. The driver never creates a missing
+level with `mkdir -p` or a plain `mkdir`: both leave mode 755, and merge
+review refuses a directory that is not mode 700.
 
 `vrg-merge-review-request --issue '<owner>/<repo>#<N>' --ensure-dir` is not
 used for this: it also creates `merge-review/`, and
 [Preflight](#preflight) step 6 reads that directory's presence as a merge
-review under way. These checks run before each write to the ledger, as
-before.
+review under way.
 
-Each line records one commit, tab separated:
+`vrg-writer-ledger add` is the only way the driver writes a line. It
+takes the task's issue, the kind and one or more commits, each an ancestor
+of `HEAD`, and reads each commit's subject from git:
 
-<!-- markdownlint-disable MD010 -->
-
-```text
-<kind>	<sha>	<subject>
+```bash
+vrg-writer-ledger add --issue '<owner>/<repo>#<N>' --kind writer \
+  --commit <SHA> [--commit <SHA> ...]
 ```
 
-<!-- markdownlint-enable MD010 -->
+Each line records one commit, tab separated, as `<kind>`, `<sha>` and
+`<subject>`. The kind is `writer`, `security-fix` or `rebase`. Check 5
+matches the subject; the SHA is kept for the record and never matched.
+Lines are only appended. A fold or rebase that rewrites a commit leaves
+its line as it is.
 
-The kind is `writer`, `security-fix` or `rebase`. Check 5 matches the
-subject; the SHA is kept for the record and never matched. Lines are only
-appended. A fold or rebase that rewrites a commit leaves its line as it
-is.
+Nothing else writes the lines:
 
-The driver writes the lines, and nothing else does:
+- **`writer`:** `vrg-writer-ledger add --kind writer` for every commit the
+  writer's `Commits:` line names, run once checks 1 to 4 pass, never
+  before. The line is written first, before anything else is done with the
+  result: before any `Beyond the issue:` post or stop, any non-review item
+  and any merge-review stop. A `stuck` result or a failed check writes no
+  line.
+- **`security-fix` or `rebase`:** `vrg-writer-ledger add --kind security-fix`
+  or `--kind rebase` for each commit the driver makes under the
+  [driver-work marker](#resume), run when it commits. A rebase that
+  rewrites commits adds no line, since its commits keep their subjects.
 
-- **`writer`:** one line for every commit the writer's `Commits:` line
-  names, appended once checks 1 to 4 pass, never before. The line is written
-  first, before anything else is done with the result: before any
-  `Beyond the issue:` post or stop, any non-review item and any merge-review
-  stop. A `stuck` result or a failed check writes no line.
-- **`security-fix` or `rebase`:** one line for each commit the driver
-  makes under the [driver-work marker](#resume), appended when it commits.
-  A rebase that rewrites commits adds no line, since its commits keep
-  their subjects.
-
-In a batch, each issue's commits go to that issue's own ledger, and its
-check 5 reads that ledger against its fold base. A writer line for a fix
-to a finished issue's commit goes to the ledger of that issue, the one
-whose `(#<N>)` subject the commit fixes.
+In a batch, each issue's commits go to that issue's own ledger, with that
+issue as `--issue`, and its check 5 reads that ledger against its fold
+base. A writer line for a fix to a finished issue's commit goes to the
+ledger of that issue, the one whose `(#<N>)` subject the commit fixes.
 
 Every run reads the ledger afresh: a resumed run, a resumed batch and a
 re-dispatched run all check their commits against it. A commit in the
 range that no line names, or a missing file, stops the run for the human.
-The ledger outlives `report-ready`, because pr-watch checks the fixes it
+The ledger outlives `report-ready`, because pr-repair checks the fixes it
 makes after submit against it. It goes once the PR has merged, as
 [Submit and watch to the merge](#submit-and-watch-to-the-merge) says.
 `batch-extract` removes an extracted issue's directory, ledger included,
@@ -645,24 +636,27 @@ since its commits are discarded.
 This applies to every `vrg-git rebase` the driver runs: a conflict
 resolution, a routine rebase onto `origin/develop`, a batch fold, a clean
 rebase before handoff, and the rebases and folds of
-[pr-watch](../pr-watch/SKILL.md#kinds-of-fix). Record the `HEAD` before the
+[pr-repair](../pr-repair/SKILL.md#kinds-of-fix). Record the `HEAD` before the
 rebase starts, so an abort can be checked against it.
 
 1. **A `fatal:` from git aborts.** If git prints any `fatal:` during the
    rebase, run `vrg-git rebase --abort` and confirm `HEAD` is back at the
    recorded commit. Then retry the rebase from its start, once. Never
    continue past the error. A second failure stops the run for the human.
-2. **Every commit is accounted for.** Once the rebase has finished, each
-   `writer`, `security-fix` and `rebase` subject in the
-   [writer-commits ledger](#the-writer-commits-ledger) must still be present
-   exactly once in `origin/develop..HEAD`. In a batch, each issue's subjects
-   are matched against its own ledger, over the batch's fold base (the first
-   issue's parent, see [A fixed base](#a-fixed-base)) `..HEAD`, not
-   `origin/develop..HEAD`. A `fixup!` subject matches by its own subject
-   until it is folded. After a fold it has folded away, so the check then
-   needs only the issue's plain subject, once. A missing or duplicated
-   subject stops the run, and the stop names the subject. It is never
-   repaired silently.
+2. **Every commit is accounted for.** Once the rebase has finished, run
+   `vrg-writer-ledger check --issue '<owner>/<repo>#<N>'
+   --base origin/develop --after-rebase`. The check skips `fixup!` subjects,
+   because fixups are always folded before handoff and their content lands in
+   the folded commit. Every other `writer`, `security-fix` and `rebase` subject
+   in the [writer-commits ledger](#the-writer-commits-ledger) must still be
+   present exactly once in `origin/develop..HEAD`. In a batch, each issue's
+   subjects are matched against its own ledger, with that issue as `--issue`,
+   over the batch's fold base (the first issue's parent, see
+   [A fixed base](#a-fixed-base)) as `--base`, giving `<fold base>..HEAD`,
+   not `origin/develop..HEAD`. Until vergil-project/vergil-tooling#5513 ships,
+   `--issue` covers only one issue, so the driver runs this check once per
+   issue. A missing or duplicated subject stops the run, and the stop names
+   the subject. It is never repaired silently.
 3. **A restored commit is the human's call.** If a commit is found missing,
    the human decides whether to restore it. The driver never restores one
    itself, for example with `vrg-git cherry-pick`.
@@ -741,13 +735,24 @@ them can stop a run.
 Every non-review item the run posts carries an `N0.<i>` ID, assigned by the
 driver before it posts, as the doctrine's `Write each item down at once` rule
 says ([§1.7](../../docs/paad-review-doctrine.md#17-creating-issues)).
-`<i>` continues from the highest `N0.<i>` in a trusted author's comment on the
-issue, read with `vrg-issue-read`, and starts at 1 when there is none. Items
-from one post take consecutive numbers. A security item takes `N0.S<i>`
-instead, as the doctrine says. The writer's `Beyond the issue:` line is posted
-verbatim under its ID, as `N0.<i>: <the line>`. A comment that lists an item
-with no ID is never posted: the driver re-reads the issue's trusted comments
-for the highest ID just before posting.
+The driver does this with `vrg-non-review-item`, never by hand:
+
+- `vrg-non-review-item next-id --issue '<owner>/<repo>#<N>'` prints the ID
+  the next non-review item would get. `<i>` continues from the highest
+  `N0.<i>` in a trusted author's comment on the issue, and starts at 1 when
+  there is none.
+- `vrg-non-review-item post --issue '<owner>/<repo>#<N>' --item-file FILE`,
+  repeated with `--item-file` for each item, posts the items in one comment
+  under `Awaiting a ruling`. Each file holds one item's text with no ID in
+  it; the tool assigns the consecutive `N0.<i>` IDs from one post and
+  refuses a malformed item. The writer's `Beyond the issue:` line goes in
+  its file verbatim, and is posted under its ID, as `N0.<i>: <the line>`.
+
+A security item takes `N0.S<i>` instead, as the doctrine says; the tool
+assigns only the `N0.<i>` form, and a security item is never posted through
+`vrg-non-review-item post`. A comment that lists an item with no ID is
+never posted: the driver re-reads the issue's trusted comments for the
+highest ID just before posting.
 
 A block of the previous definition, one with no `Beyond the issue:` line
 ([check 1](#check-the-writers-result)), is never silently accepted. Its
@@ -878,9 +883,12 @@ task (one whose epic's kind is `proxy` in `vrg-epic-parent`) has no
 bookend of its own: its items are recorded on the **primary's**
 documentation-review bookend, the primary being the `primary` key of
 `vrg-epic-audit --epic <proxy ref>`, `<proxy ref>` the epic
-`vrg-epic-parent` printed (an exit 1 there is link drift: stop
-and tell the human, never post anywhere else). An ad-hoc
-task has no bookend: a documentation gap it finds outside its scope is a
+`vrg-epic-parent` printed (an exit 1 there, with no JSON, is proxy
+link drift or chain drift: stop and tell the human, never post
+anywhere else). The audit's `children` are the items of the epic's
+whole chain (the epic and every continuation past GitHub's
+100-sub-issue limit, the continuations themselves left out) plus its
+proxy tasks. An ad-hoc task has no bookend: a documentation gap it finds outside its scope is a
 follow-up, under `Awaiting a ruling`.
 
 The documentation-review task itself starts from that list: before its own
@@ -970,9 +978,10 @@ only once a trusted author's ruling line for it (§1.7) is on the issue;
 listing it under `Awaiting a ruling` does not settle it. With the human
 present (the human started this skill in this session and answers you
 directly), settle each pending item in the terminal and post its ruling
-line; a `fix` among them is committed and validated to green (in a task
-run, by the writer as [The writer](#the-writer) says, a security item's
-fix by you), and the
+line; a `fix` among them is committed and validated to green (in an
+`issue-implement` run, as opposed to a docs-PR skill, which has no writer:
+there the writer makes it, as [The writer](#the-writer) says, and a security
+item's fix is yours), and the
 skill then reviews afresh, since `HEAD` has moved. Any other run (dispatched by `epic-implement` or by any other
 driver, or unsure which it is) never decides an item itself: the gate
 posts the pending items and ends `waiting: non-review items`, and so does
@@ -1062,7 +1071,7 @@ rmdir -- "$main/build/.vergil-state/issue-implement/<N>"   # only if `ls -A` sho
 ```
 
 The task's [writer-commits ledger](#the-writer-commits-ledger) stays: the
-cleanup never deletes it, since pr-watch checks the fixes it makes after
+cleanup never deletes it, since pr-repair checks the fixes it makes after
 submit against it. So the `rmdir` is skipped as non-empty, which is
 expected. The ledger goes once the PR has merged.
 
@@ -1147,8 +1156,8 @@ Act on its exit status:
 
 | Exit | Then |
 | --- | --- |
-| 0 | The PR merged and `develop` is settled. Run the **`pr-watch`** skill (`vergil:pr-watch`) on the PR too: its preflight sees it merged and goes straight to its [The PR merged](../pr-watch/SKILL.md#the-pr-merged) step, which reads the review comments posted during the wait (with `vrg-issue-read '<owner>/<repo>#<N>' --pr`, never a raw `vrg-gh pr view --json` read) and proposes a follow-up for each one still unaddressed. Finalize has already counted the merge, so it is not rerun. Then tell the human it merged, with its URL. The task is done. |
-| 3 | Not merged (or merged with a provenance violation). If no PR opened, show submit's output and stop: its refusal names the cause, and a re-run once it is fixed submits normally. Otherwise run the **`pr-watch`** skill (`vergil:pr-watch`) on the PR, starting from the reason finalize's report gives it, and pass it "writer" ([its writer input](../pr-watch/SKILL.md#who-fixes--the-writer-input)), so the code of its fixes goes to the writer, and also "wait" when this run's own dispatch said to wait for a release. |
+| 0 | The PR merged and `develop` is settled. Run the **`pr-repair`** skill (`vergil:pr-repair`) on the PR too: its preflight sees it merged and goes straight to its [The PR merged](../pr-repair/SKILL.md#the-pr-merged) step, which reads the review comments posted during the wait (with `vrg-issue-read '<owner>/<repo>#<N>' --pr`, never a raw `vrg-gh pr view --json` read) and proposes a follow-up for each one still unaddressed. Finalize has already counted the merge, so it is not rerun. Then tell the human it merged, with its URL. The task is done. |
+| 3 | Not merged (or merged with a provenance violation). If no PR opened, show submit's output and stop: its refusal names the cause, and a re-run once it is fixed submits normally. Otherwise run the **`pr-repair`** skill (`vergil:pr-repair`) on the PR, starting from the reason finalize's report gives it, and pass it "writer" ([its writer input](../pr-repair/SKILL.md#who-fixes--the-writer-input)), so the code of its fixes goes to the writer, and also "wait" when this run's own dispatch said to wait for a release. |
 | 4 | `develop` did not validate after the settle. Stop and tell the human, with the output. |
 | 6 | Held by release, at the deadline. Not a failure. Report the release it names (version and stage). If a PR is open (finalize's watch ran out, the PR still held by the release), re-run the watch from the main clone: `cd <main clone> && vrg-finalize-pr <PR URL>`, never with `--release`, and never turn auto-merge on by hand. If the submit itself waited (`--wait-for-release`) and ran out at the deadline, nothing was pushed and no PR was opened, so re-run the same `(cd <worktree> && vrg-submit-pr --wait-for-release)`. Repeat until it exits 0, 3 or 4, then act as those rows say. |
 | 7 | Held by release, and the submit did not wait: nothing pushed, and no PR opened by the submit (the branch is already pushed and reported ready by `report-ready`). Not a failure, and the run does not decide. End the run reporting a stop that names the release (its holder, version, stage and health, as the output gives them) and says the PR is not opened. The driver decides: re-submit waiting (a new run of this skill resumes at this step, its prompt saying to wait for the release, so the run submits with `--wait-for-release`), hold the work to submit after the release, or stop. With the human present, ask them which. Never retry with other flags, and never push by hand. |
@@ -1157,11 +1166,11 @@ Act on its exit status:
 `vrg-finalize-pr` runs only from the repo's main clone and refuses inside a
 task worktree. `vrg-submit-pr` itself runs from the worktree and is
 unaffected. Every rerun of `vrg-finalize-pr` in this skill, and in
-`pr-watch`, is therefore `cd <main clone> && vrg-finalize-pr <PR URL>`, where
+`pr-repair`, is therefore `cd <main clone> && vrg-finalize-pr <PR URL>`, where
 the main clone is `dirname "$(vrg-git rev-parse --path-format=absolute --git-common-dir)"`,
 run from the main clone, where the shell already is.
 
-**Once the PR has merged** (exit 0, or a merge that `pr-watch` reports
+**Once the PR has merged** (exit 0, or a merge that `pr-repair` reports
 under exit 3), delete the task's writer-commits ledger, then its
 `issue-implement/<N>/` directory if it is then empty, from the main clone.
 A batch PR does this for each member issue. The ledger is the one file the
@@ -1175,11 +1184,10 @@ rmdir -- "$main/build/.vergil-state/issue-implement/<N>"   # only if `ls -A` sho
 ```
 
 If a deletion fails, tell the human; the merge stands. A PR that never
-merges keeps its ledger, for the human's next run of the watch.
+merges keeps its ledger, for the human's next run of pr-repair.
 
 Find the PR's URL with `vrg-gh pr list --repo <owner>/<repo> --head
-<branch> --state all --json url,state`. `pr-watch` holds the one watch
-procedure: it fixes, merge-reviews and pushes, reruns `vrg-finalize-pr`
+<branch> --state all --json url,state`. `pr-repair` repairs the PR: it fixes, merge-reviews and pushes, reruns `vrg-finalize-pr`
 itself after each fix, and goes on until the PR merges or the human is
 needed. Its stops are yours: end the run with what it reports.
 
@@ -1278,14 +1286,14 @@ feature branch onto its base. Always use `--force-with-lease` (the safe form —
 it refuses to overwrite if the remote moved unexpectedly), never a bare
 `--force`. This covers a branch with no PR yet. Once the PR is open,
 `vrg-git` refuses a plain push to its branch: every push to an open PR, a
-rebase included, is `pr-watch`'s `vrg-submit-pr --push --force-with-lease`,
+rebase included, is `pr-repair`'s `vrg-submit-pr --push --force-with-lease`,
 never a plain `vrg-git push`.
 
 If the base only advances **after** you have reported ready, do **not** rebase
 the frozen branch — the push path refuses it. Leave it: a conflict that surfaces
 between report-ready and submit is resolved after the submit, in
-`pr-watch` (submitting lifts the freeze, so the post-submit rebase is
-legitimate, and `pr-watch` pushes it with
+`pr-repair` (submitting lifts the freeze, so the post-submit rebase is
+legitimate, and `pr-repair` pushes it with
 `vrg-submit-pr --push --force-with-lease`, never a plain `vrg-git push`). Reopening earlier requires a deliberate
 `vrg-pr-workflow unfreeze`. After an unfreeze, rebase and validate as in steps
 1–3, but skip step 4: re-running `report-ready` pushes the rebased branch with a
@@ -1386,7 +1394,7 @@ commit is rewritten only by a
 its re-review. [Resolving conflicts with the base branch](#resolving-conflicts-with-the-base-branch)
 does not apply to a batch. A conflict with a moved `develop` that the
 batch has not rebased onto surfaces once the PR is submitted (submit
-does not rebase) and is resolved by `pr-watch`. The **previous issue's
+does not rebase) and is resolved by `pr-repair`. The **previous issue's
 commit** of the first issue is `base_sha` (the parent of its own commit
 once the branch has been rebased); of every later issue it is the
 one folded commit of the issue just before it in the list. It is the
@@ -1482,9 +1490,13 @@ into that commit, never added as a commit of its own:
    of this fold names the issue and the commit SHA the fixup landed in,
    read from the `vrg-git log --format='%H %s'` output or from
    `vrg-pr-workflow batch-gates --json` (step 5), never from memory.
-4. The rewrite voids the review of **that issue and every later one**,
-   since each record covers its own commit together with every commit
-   before it. Merge-review each of them again, in order, as
+4. The rewrite voids the review of **that issue and every later one**:
+   each record covers its own commit alone, but the gate reads the batch
+   as a chain (a record counts only if posted at or after the review of
+   the commit before it), so the rewritten commit's own record no longer
+   matches, and each later record, though it still matches its own
+   commit, predates the new review and is out of date. Merge-review each
+   of them again, in order, as
    [Each issue, in order](#each-issue-in-order) step 3 says (each issue's
    `--issue` its own ref), and validate to green before each, then fold
    any fixups those reviews leave, as step 4 says, or at once as step 3
@@ -1596,8 +1608,9 @@ with the word its `Human ruling:` line records
   stays in it. Each whole group then starts afresh as a batch
   (`batch-start`, its members in the group's build order). The members'
   finished commits stay on the branch for the fresh batch, each
-  merge-reviewed again as the chained gate requires: each record covers
-  its own commit together with every commit before it. A group of one
+  merge-reviewed again: each record covers its own commit alone, and the
+  chained gate counts it only if posted at or after the review of the
+  commit before it. A group of one
   member goes to the single-issue path, since `batch-start` needs at
   least two issues, and each standalone task is left to its own PR. For
   each issue on the single-issue path:

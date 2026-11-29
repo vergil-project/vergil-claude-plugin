@@ -464,17 +464,22 @@ round. The human decides every round. Each round has seven steps:
    ([§2.2](../../docs/paad-review-doctrine.md#22-one-round), step 5). Never
    rebase the docs branch between rounds. If the round changed the spec or
    the plan, run the epic body sync (see "Epic body sync" below) before
-   posting the round comment.
+   posting the round comment. The commit does not finish the round: nothing
+   is deleted between it and step 6, which does.
 6. **Post the round comment** on the planning issue
    ([§2.6](../../docs/paad-review-doctrine.md#26-the-round-comment)), with the
    checkpoint and the recommendation
    ([§2.5](../../docs/paad-review-doctrine.md#25-the-recommendation)), after
    recording its security findings
-   ([§2.7](../../docs/paad-review-doctrine.md#27-security-findings)). Then,
-   once the scratch copy is deleted or kept, take the end-of-round hash that
-   seals the state directory until the next round
-   ([§1.5](../../docs/paad-review-doctrine.md#15-state-directories)). The
-   round comment is the round's checkpoint: take
+   ([§2.7](../../docs/paad-review-doctrine.md#27-security-findings)). Only
+   once the comment is posted and confirmed present on the planning issue
+   (re-read its trusted comments, e.g. with `vrg-issue-read`, and find the
+   comment there) do you delete the scratch copy or keep it, then take the
+   end-of-round hash that seals the state directory until the next round
+   ([§1.5](../../docs/paad-review-doctrine.md#15-state-directories)). Never
+   delete the scratch copy or take the seal before that: the round comment is
+   the round's only durable finding record, and until it is posted the scratch
+   copy is the only copy. The round comment is the round's checkpoint: take
    [the checkpoint pause](#the-checkpoint-pause) now.
 7. **Ask the human:** another round of this stage, or stop it
    ([§2.2](../../docs/paad-review-doctrine.md#22-one-round), step 7). The
@@ -498,8 +503,26 @@ for this stage (`spec pushback`, `plan pushback` or `alignment`)
   resume](#a-dirty-worktree-on-resume) says
   ([§2.4](../../docs/paad-review-doctrine.md#24-output-checks-and-broken-rounds)).
   Committed, it is that round's commit: post its round comment (step 6) and
-  go on as for a round that has one. Discarded, the round is re-run from
-  step 1.
+  go on as for a round that has one. If the worktree is clean and the commit
+  has no round comment, it is the next bullet's case instead. Discarded, the
+  round is re-run from step 1.
+- **A clean docs worktree whose branch holds a round commit with no round
+  comment** is a committed round whose comment was lost: the commit landed,
+  and the session ended before step 6 posted the comment. Find it by
+  comparing the docs branch's `docs(epic-<N>)` commits, in order, with the
+  stage's trusted round comments. List the commits with
+  `vrg-git -C <docs worktree> log`. A commit after the latest round
+  comment's posting that no round comment accounts for is the orphan. Stop
+  and show the human the commit and what is missing. Never reconstruct
+  findings, severities or decisions from memory or from the commit. If the
+  round's result and scratch copy are still at hand (a kept scratch copy),
+  post the full round comment (step 6), as for a committed round in a dirty
+  worktree. Otherwise, and only with the human's
+  ruling, post a minimal round comment whose first line is
+  `Design review: <stage> round <n>` (as
+  [§2.6](../../docs/paad-review-doctrine.md#26-the-round-comment) requires)
+  that records only what the commit changed and states plainly that the
+  findings record was lost. Then go on as for a round that has its comment.
 - **The latest round has its round comment:** start at that round's step 7.
   Dispatch nothing until the human answers: another round is dispatched, and
   the stage ticked, only on the human's word.
@@ -810,7 +833,7 @@ checkpoint leaves (what a later stage or a resume reads back), and what
   worktree), the `Planned as` comment and the docs PR. Re-entry: if the docs PR has
   merged (the documentation task is closed as completed), finish as step 0
   says for a closed planning issue; if the docs PR is open, run the
-  **`pr-watch`** skill on it, then tick `docs-pr` as step 10 says; if report-ready has recorded the
+  **`pr-repair`** skill on it, then tick `docs-pr` as step 10 says; if report-ready has recorded the
   handoff, re-run it, which only rewrites the prose, then finish the rest of
   step 9 after it (deleting the merge-review directory if it is still there,
   `vrg-epic-docs set --spec … --plan …`, which makes no edit when the links

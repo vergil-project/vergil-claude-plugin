@@ -8,8 +8,20 @@ import type { Register } from 'claude-code'
 /** An issue reference: `owner/repo#N`, `repo#N` or `#N`. */
 const ISSUE_REF = /(?:\b[\w.-]+\/)?(?:\b[\w.-]+)?#\d+\b/g
 
-/** A task or batch name: `Task 15`, `Task 6b`, `Batch 6b/6c/9/10`. */
-const TASK_NAME = /\b(Task|Batch)\s+(\d+[a-z]?(?:\/\d+[a-z]?)*)\b/i
+/**
+ * A plan task ID: an optional letter, digits and an optional letter (`6`,
+ * `13b`, `D2`, `V1a`), or `doc-review`, the documentation-review bookend.
+ */
+const TASK_ID = String.raw`(?:[a-z]?\d+[a-z]?|doc-review)`
+
+/**
+ * A task or batch name: `Task 15`, `Task 6b`, `Task D2`, `Task doc-review`,
+ * `Batch 6b/6c/9/10`, `Batch 6/D2/doc-review`.
+ */
+const TASK_NAME = new RegExp(
+  String.raw`\b(Task|Batch)\s+(${TASK_ID}(?:\/${TASK_ID})*)\b`,
+  'i',
+)
 
 /**
  * The label for an agent dispatched with `description`, or `undefined` when

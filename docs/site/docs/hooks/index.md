@@ -234,8 +234,9 @@ post-finalization action — not the agent's.
 ### block-agent-merge
 
 **What.** Denies Bash tool invocations that call `gh pr merge`,
-`gh pr review --approve`, or the equivalent `gh api` calls —
-unconditionally.
+`gh pr review --approve` (or `-a`), or the equivalent `gh api` calls
+(the merge, reviews and review-events endpoints, and the GraphQL
+merge and review mutations) — unconditionally.
 
 **Why.** No agent merges a PR directly or approves one: a PR
 merges only through `vrg-submit-pr`, which opens it with auto-merge
@@ -276,7 +277,10 @@ it leads: a path that leads out of `build/` through `..` or a symlink,
 or through a `build` that is itself a symlink, is not allowed as
 `build/` scratch. A relative target path is denied. Without
 `python3` the hook denies every Write and Edit, wherever it points; a
-write whose path `python3` cannot normalise is denied.
+write whose path `python3` cannot normalise is denied. A path inside a
+git directory (the main `.git/` or a worktree's `.git/worktrees/<name>/`)
+is denied too: git reports no work tree there, and the hook fails
+closed rather than allow it.
 Design: `docs/specs/2026-05-09-worktree-write-guard-design.md`.
 Tests: `hooks/tests/block-worktree-bypass-write.test.sh`.
 
@@ -586,12 +590,13 @@ forms, matched exactly, since the
 ID for a task with no
 plan task ID (an ad-hoc task, say); see its
 [Work the runnable frontier](https://github.com/vergil-project/vergil-claude-plugin/blob/develop/skills/epic-implement/SKILL.md#3-work-the-runnable-frontier)
-section. The label leads with the task only when its ID is digits
-with at most one letter after them (`6`, `13b`); a task whose ID has
-another form (`D2`, `doc-review`) is labelled by its issue alone. In a
-`Batch` description the mod reads the IDs only up to the first that
-does not fit (`Batch 6/D2` is read as `Batch 6`), so `epic-implement`
-gives a batch the form with no ID when any member's ID does not fit.
+section. The label leads with the task when its ID is an optional letter, digits
+and an optional letter (`6`, `13b`, `D2`, `V1a`), or `doc-review`; a
+task whose ID has any other form is labelled by its issue alone. In a
+`Batch` description the mod reads the IDs in order, each one for as long
+as it fits, so `Batch 6/D2/doc-review` is labelled with all three.
+`epic-implement` gives a batch the form with no ID when any member's ID
+is missing or of another form.
 A fixture run's change, release and validation tasks take these forms
 too, so no task run goes out in a free-form wording such as
 `Fixture change <repo>#N`; the [`guard-task-dispatch`](#guard-task-dispatch)
@@ -692,7 +697,7 @@ cannot merge. No state is left where a PR is submitted but not
 finalized, so a session-end gate keyed to it has no correct trigger.
 
 **What replaces it.** Nothing needs to: finalization is part of the
-submit. When a PR does not merge, `pr-watch` fixes it and reruns
+submit. When a PR does not merge, `pr-repair` fixes it and reruns
 `vrg-finalize-pr` itself after each fix. The retired
 `remind-finalize` PostToolUse hook (removed in #441) is gone for
 the same reason: a reminder to finalize after `vrg-submit-pr` has

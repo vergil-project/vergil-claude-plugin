@@ -1,11 +1,11 @@
 ---
-name: pr-watch
-description: Monitor and reconcile an open PR that `vrg-submit-pr` opened with auto-merge on: the one watch procedure, which issue-implement runs after its own submit reports a PR not merged, and the standalone entry for re-entering an open PR. Use whenever a submitted PR needs watching or fixing — `vrg-submit-pr` or `vrg-finalize-pr` reports a PR not merged, the human reports a red check or a conflict, or the human asks to watch, monitor, babysit or fix the PR through CI and review. On a reported failure the agent runs it at once and never hands the command back; it does not start while submit or finalize is still watching the PR. Runs in the USER agent session: block on vrg-pr-await until the PR merges (exit 0) or cannot merge (exit 1, with a reason), reconcile failing CI, conflicts and human review comments (found by pr-watch itself, since the wait never returns on a review), merge-review every fix but a clean rebase before pushing it, run the batch check before any push to a batch PR, and rerun `vrg-finalize-pr` itself once a fix is pushed. Never runs anything with `--release`.
+name: pr-repair
+description: Repair a submitted PR that did not merge: the skill the agent runs, at once and without handing the command back, on an open PR that `vrg-submit-pr` opened with auto-merge on, once `vrg-submit-pr` or `vrg-finalize-pr` reports it not merged for a conflict, a failed or cancelled check, or a timeout. Also the standalone entry for re-entering an open PR. Use whenever a submitted PR needs repairing, watching or fixing — the human reports a red check or a conflict, or the human asks to watch, monitor, babysit or fix the PR through CI and review. An issue-implement driver (a task run included) runs it on such a report, a standalone run is the agent's, and it does not start while submit or finalize is still watching the PR. Runs in the USER agent session: block on vrg-pr-await until the PR merges (exit 0) or cannot merge (exit 1, with a reason), reconcile failing CI, conflicts and human review comments (found by pr-repair itself, since the wait never returns on a review), merge-review every fix but a clean rebase before pushing it, run the batch check before any push to a batch PR, and rerun `vrg-finalize-pr` itself once a fix is pushed. Never runs anything with `--release`.
 ---
 
-# PR watch
+# PR repair
 
-Drive the post-submit loop. `vrg-submit-pr` opens each PR against `develop`
+Repair a submitted PR that did not land. `vrg-submit-pr` opens each PR against `develop`
 with GitHub **auto-merge on**, pinned to the pushed head, so the PR lands by
 itself as soon as its required checks are green. Submitting is the
 consent to merge. This skill's job is to get a PR that did not land to
@@ -13,15 +13,16 @@ green: it fixes failing CI, resolves conflicts and addresses review
 comments, and it guards every push, because a pushed fix that turns CI
 green merges with no further human step.
 
-It is the one watch procedure, and how the agent repairs a submitted PR
-that did not merge. `issue-implement` runs it after its own `vrg-submit-pr`
+It is how the agent repairs a submitted PR that did not merge. `issue-implement` runs it after its own `vrg-submit-pr`
 reports the PR not merged; it is also the standalone entry for re-entering
-an open PR. Run it yourself, at once, when the report of `vrg-submit-pr` or
-`vrg-finalize-pr` names a PR as not merged (see
-[Finalize's reasons](#finalizes-reasons--what-to-do-for-each)), when the
-human reports a red check or a conflict on one, or when the human asks for
-a PR to be watched or fixed. Never hand the `/vergil:pr-watch <PR_URL>`
-command back to the human to run. Do not start it while submit or finalize
+an open PR. An `issue-implement` driver, a task run included, runs it at
+once when the report of `vrg-submit-pr` or `vrg-finalize-pr` names a PR as
+not merged (see [Finalize's reasons](#finalizes-reasons--what-to-do-for-each)).
+A standalone run is the agent's, when the human reports a red check or a
+conflict on a PR, or asks for a PR to be watched or fixed.
+`epic-implement`'s main session never runs it on a task's PR; it dispatches
+a task run of `issue-implement` for that PR instead. Never hand the
+`/vergil:pr-repair <PR_URL>` command back to the human to run. Do not start it while submit or finalize
 is still watching the PR: they watch it first, and this skill starts from
 their report.
 
@@ -57,19 +58,24 @@ Forward the input to every merge-review run this skill starts
   committed.
   After the writer's fix result passes
   [checks 1 to 4](../issue-implement/SKILL.md#check-the-writers-result),
-  the driver appends a `writer` line for each commit it names to the
+  the driver runs `vrg-writer-ledger add --issue <owner/name#N> --kind writer`
+  with each commit it names as `--commit <SHA>`, against the
   [writer-commits ledger](../issue-implement/SKILL.md#the-writer-commits-ledger)
   of the issue the fix is for (on a single-issue PR, its one `Closes`
-  issue; on a batch PR, the issue whose commit the fix changes), after
-  the mode-700 directory checks that
+  issue; on a batch PR, the issue whose commit the fix changes). The tool
+  does the mode-700 directory checks that
   [issue-implement's ledger section](../issue-implement/SKILL.md#the-writer-commits-ledger)
-  gives. It then
-  runs check 5 over `origin/develop..HEAD`, before the fix is
-  merge-reviewed or pushed. On a batch PR, check 5 matches against the
-  ledgers of all the PR's issues. A commit it cannot account for stops the
+  gives. It then runs check 5 with `vrg-writer-ledger check --issue
+  <owner/name#N> --base origin/develop` over `origin/develop..HEAD`, before
+  the fix is merge-reviewed or pushed. On a batch PR, check 5 matches against the
+  ledgers of all the PR's issues. `vrg-writer-ledger check --issue` covers only a
+  single issue until vergil-project/vergil-tooling#5513 ships (it makes `--issue`
+  repeatable), so until then the driver checks each issue's ledger in turn, by
+  hand, as this rule says. A commit it cannot account for stops the
   run for the human, as issue-implement says. A commit the driver made
   under the marker (`rebase` or `security-fix`) gets its line as that
-  section says.
+  section says, with `vrg-writer-ledger add --kind rebase` or
+  `--kind security-fix`.
 - **Without a writer,** you make every fix in this session, as below.
 
 ## Waiting for a release
@@ -247,7 +253,7 @@ replaced, within a two-minute grace period, ends as `check_cancelled`.
 ### Review comments — found and handled here
 
 `vrg-pr-await` never returns on a review: a review comment posted after
-submit is advisory and never holds the merge. So pr-watch finds the
+submit is advisory and never holds the merge. So pr-repair finds the
 comments itself, before each wait and once each wait has returned:
 
 ```bash
@@ -507,8 +513,10 @@ batch check confirms that before it is pushed. It changes no commit's own
 diff, so it voids no merge-review record.
 
 A fix to one issue's commit voids the record of that commit and of every
-later issue's, since each record covers its own commit together with every
-commit before it. So on a batch PR, before the push, merge-review each
+later issue's. Each record covers its own commit alone, but the gate reads
+the batch as a chain (a record counts only if posted at or after the review
+of the commit before it), so a later issue's record, though it still matches
+its own commit, is out of date after an earlier rewrite. So on a batch PR, before the push, merge-review each
 later issue again, in the list's order, with that issue as `<ref>`, as
 [issue-implement's fix to a finished issue](../issue-implement/SKILL.md#a-fix-to-a-finished-issue)
 says. The batch check and the push then go on the head those reviews

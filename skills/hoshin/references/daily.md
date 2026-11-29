@@ -304,12 +304,16 @@ and settles what needs action today.
   vrg-gh run view --job <jobId> --repo <owner>/<repo> --log-failed
   ```
 
-  From the go-live on, for each in-scope repo, read its latest completed
-  scheduled run and its jobs (the `run view` above):
+  From the go-live on, for each in-scope repo, find its latest completed
+  scheduled run and read its jobs (the `run view` above). List the latest
+  runs without an `--event` or `--status` filter, then pick the newest run
+  whose `event` is `schedule` and whose `status` is `completed`. The
+  filtered query (`--event schedule --status completed --limit 1`) is not
+  used: it can skip a newer completed scheduled run, as on 2026-11-27.
 
   ```bash
-  vrg-gh run list --repo <owner>/<repo> --workflow ops.yml --event schedule \
-    --status completed --limit 1 --json databaseId,conclusion,createdAt
+  vrg-gh run list --repo <owner>/<repo> --workflow ops.yml --limit 10 \
+    --json databaseId,conclusion,createdAt,event,status
   ```
 
   Belongs to `vergil-project/.github#1316` (fleet state).

@@ -1,6 +1,6 @@
 ---
 name: epic-implement
-description: Drive a GitHub epic's tasks to their human gates as the USER agent. Use whenever the human wants to start or resume work on an epic as a whole — "implement epic #135", "pick up epic X where we left off", "drive this epic", "keep working the epic" — or on the ad-hoc tasks, org-wide or for one repo, in its adhoc mode — "work the ad-hoc tasks", "implement ad hoc", "crank through the ad-hoc queue", `/vergil:epic-implement adhoc [--repo <owner>/<repo>]`, or a repo's ad-hoc epic ref. A thin layer above the issue-* skills: it resumes from GitHub (the epic and its plan, or vrg-queue adhoc), works every runnable task (each task run a vergil:task-runner agent), batches everything needing the human once, and stops. Refuses a queue epic (use epic-review), the hoshin epic (use /vergil:hoshin), a proxy epic (drive its primary epic instead) or a non-epic. Each task run submits its own PR and watches it to the merge; after every merge it re-reads the epic and continues with the next runnable task, a proxy task in another org included, stopping for the human only on a ruling, a failure, or a task blocked on a release or a human-gated deployment precondition. A PR the human reports did not merge gets a new task run of issue-implement at once; it never runs pr-watch on a task's PR or submits a task itself, never cuts a release, and hands the terminal retrospective to epic-retrospective, which submits its PR.
+description: Drive a GitHub epic's tasks to their human gates as the USER agent. Use whenever the human wants to start or resume work on an epic as a whole — "implement epic #135", "pick up epic X where we left off", "drive this epic", "keep working the epic" — or on the ad-hoc tasks, org-wide or for one repo, in its adhoc mode — "work the ad-hoc tasks", "implement ad hoc", "crank through the ad-hoc queue", `/vergil:epic-implement adhoc [--repo <owner>/<repo>]`, or a repo's ad-hoc epic ref. A thin layer above the issue-* skills: it resumes from GitHub (the epic and its plan, or vrg-queue adhoc), works every runnable task (each task run a vergil:task-runner agent), batches everything needing the human once, and stops. Refuses a queue epic (use epic-review), the hoshin epic (use /vergil:hoshin), a proxy epic (drive its primary epic instead) or a non-epic. Each task run submits its own PR and watches it to the merge; after every merge it re-reads the epic and continues with the next runnable task, a proxy task in another org included, stopping for the human only on a ruling, a failure, or a task blocked on a release or a human-gated deployment precondition. A PR the human reports did not merge gets a new task run of issue-implement at once; it never runs pr-repair on a task's PR or submits a task itself, never cuts a release, and hands the terminal retrospective to epic-retrospective, which submits its PR.
 ---
 
 # Epic implement
@@ -199,14 +199,14 @@ and one issue reference per member, in batch order. An ad-hoc task (the
 forms with no ID, which still carry the issue reference, so the row is
 labelled by its issue. Put nothing else in the description: the mod
 lists every issue reference it finds, so a reference to the epic or to
-another issue would join the label. The mod reads an ID only when it is
-digits with at most one letter after them (`6`, `13b`). A task whose ID
-has another form (`D2`, `V1a`, `doc-review`) keeps the `Task <id>` form,
-and its row is labelled by its issue alone. A batch takes the form with
-no ID when any member has no ID or an ID of another form: from
-`Batch 6/D2 …` the mod would read the IDs only up to the first that does
-not fit (`Batch 6`), so the label would name some members' tasks and not
-others.
+another issue would join the label. The mod reads an ID when it is an
+optional letter, digits and an optional letter (`6`, `13b`, `D2`, `V1a`),
+or `doc-review`. A task whose ID has any other form keeps the `Task <id>`
+form, and its row is labelled by its issue alone. A batch's IDs are read
+in order, each one for as long as it fits, so `Batch 6/D2/doc-review …`
+is labelled with all three. A batch takes the form with no ID when any
+member has no ID or an ID of another form, since the label would then
+name only some members' tasks.
 
 A fixture run's change, release and validation tasks take the same forms,
 with the ID the first word of their `Plan task:` key (`Plan task: 7 python-lib`
@@ -434,7 +434,7 @@ each one does and what to paste back:
 - PRs a run left at report-ready for the human to submit (step 3: the
   repo's CLAUDE.md still forbids agent submits, or a workflow-file push
   was refused);
-- every PR whose watch stopped for the human, with what `pr-watch`
+- every PR whose repair stopped for the human, with what `pr-repair`
   reported;
 - operational tasks needing a human-gated release, each with the
   filled-in attestation command its run's report gives, where its
@@ -643,17 +643,17 @@ as one batch and one PR. In the `adhoc` mode the confirmed
 the same time only tasks it judged not to overlap, and a task it put after
 an overlapping one waits until that one has merged.
 
-Present the gate **once** and stop. A run that submits watches its own PR
-through `pr-watch`; never start a second watch on a PR a run is watching.
-The main session never runs `pr-watch` on a task's PR itself. When the
+Present the gate **once** and stop. A run that submits carries its own PR
+through `pr-repair`; never start a second `pr-repair` on a PR a run already owns.
+The main session never runs `pr-repair` on a task's PR itself. When the
 human reports a task's PR that did not merge (a finalize line naming it,
 a red check, a conflict) or asks for one to be fixed, dispatch a task run
 of the task's `issue-implement` at once, as step 3 says (a task-run
 `description`, as `vergil:task-runner`), never alongside another run of
 the same task: its Preflight finds the task reported ready and resumes at
 [Submit and watch to the merge](../issue-implement/SKILL.md#submit-and-watch-to-the-merge),
-running `pr-watch` on the PR under its driver, so every fix runs in the
-task run, on its pinned model. Never hand the watch back to the human to run.
+running `pr-repair` on the PR under its driver, so every fix runs in the
+task run, on its pinned model. Never hand the repair back to the human to run.
 When the human returns, the reset
 leaves two paths open: they continue in this session, or, after a reset the
 agent recommended, they clear and re-invoke this skill. Either way, re-run
@@ -667,12 +667,12 @@ advance the frontier, do not re-run its issue (a run given rulings only, above,
 is the one exception) or add commits to its branch. A reported-ready task
 whose run ended before its PR merged (a lost session) is picked up where it
 stopped, never re-implemented, and never by the main session itself: with
-an open PR and no run watching it, or with no PR yet in a repo that lets
+an open PR and no run owning it, or with no PR yet in a repo that lets
 agents submit, dispatch a task run of its `issue-implement`, as step 3
 says (a task-run `description`, as `vergil:task-runner`). Its Preflight
 finds the task reported ready and resumes at
 [Submit and watch to the merge](../issue-implement/SKILL.md#submit-and-watch-to-the-merge),
-submitting it when no PR is open yet and running `pr-watch` on the PR
+submitting it when no PR is open yet and running `pr-repair` on the PR
 when one is. Both re-entries take this one path. Its merge review is
 over and its merge-review directory was deleted at `report-ready`: expect
 none, and look for none. More
@@ -838,7 +838,7 @@ code-task dispatch, in the order and grouping the strategy set.
 
 Each `issue-implement` dispatch prompt in this mode says to wait for a
 release: the run submits with `vrg-submit-pr --wait-for-release` and passes
-"wait" to `pr-watch`. Ad-hoc tasks are small, independent, background work,
+"wait" to `pr-repair`. Ad-hoc tasks are small, independent, background work,
 for which holding until a release finishes is the right behaviour.
 
 ### Step 6: Gate and stop
@@ -847,9 +847,9 @@ Gate and stop as the development path's step 4 does, without that step's reset r
 everything needing the human once, relay rulings to stopped runs, give
 the human any PRs a run left for their submit, one command per repo, and
 stop. A task's PR that did not merge, and a reported-ready task with no
-run watching it, are re-entered as step 4 says: by a task run of its
+run owning it, are re-entered as step 4 says: by a task run of its
 `issue-implement`, dispatched as `vergil:task-runner`, never by running
-`pr-watch` or submitting in the main session. When the human says
+`pr-repair` or submitting in the main session. When the human says
 continue, re-run the mode from step 1.
 
 ### Where an adhoc run writes its records

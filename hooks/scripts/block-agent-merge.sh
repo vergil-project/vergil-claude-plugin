@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # block-agent-merge.sh — PreToolUse hook for Bash.
 # Unconditionally denies gh pr merge / gh pr review --approve and the
-# equivalent gh api calls. No agent merges a PR directly or approves one:
+# equivalent gh api calls (the reviews and review-events endpoints, and the
+# merge and review GraphQL mutations). No agent merges a PR directly or approves one:
 # a PR merges only through vrg-submit-pr, which opens it with auto-merge
 # on. This hook is the ergonomic fast-fail on top of the hard credential
 # and server-side gates.
@@ -33,7 +34,7 @@ stripped=$(strip_quoted_segments "$command")
 is_merge_command=false
 
 if echo "$stripped" \
-     | grep -qE '(^|[;&|({]\s*)gh\s+pr\s+(merge(\s|$)|review\s+.*--approve)'; then
+     | grep -qE '(^|[;&|({]\s*)gh\s+pr\s+(merge(\s|$)|review\s+.*(--approve|(\s|^)-a(\s|$)))'; then
   is_merge_command=true
 fi
 
@@ -44,6 +45,21 @@ fi
 
 if gh_api_targets "$command" '/pulls/[0-9]+/reviews' \
   && gh_api_sends_method "$command" POST; then
+  is_merge_command=true
+fi
+
+# Submitting a pending review as an approval.
+if gh_api_targets "$command" '/pulls/[0-9]+/reviews/[0-9]+/events' \
+  && gh_api_sends_method "$command" POST; then
+  is_merge_command=true
+fi
+
+# GraphQL mutations that merge a PR or approve one. The mutation text sits
+# inside a quoted argument, so it is read from the raw command; `gh api
+# graphql` itself is matched on the stripped one.
+if echo "$stripped" | grep -qE 'gh\s+api\s+(.*\s)?graphql(\s|$)' \
+  && echo "$command" \
+    | grep -qE 'mergePullRequest|addPullRequestReview|submitPullRequestReview'; then
   is_merge_command=true
 fi
 

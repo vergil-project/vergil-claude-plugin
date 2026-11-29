@@ -87,8 +87,8 @@ runs only on the session's model.
 | `issue-implement` | the human's session, run with `/issue-implement` | session | `sonnet` |
 | `merge-review` | inside an `issue-implement` driver | `sonnet` | `sonnet` |
 | `merge-review` | the human's session, under `issue-implement` or a docs-PR skill (`epic-create`, `epic-retrospective`, `hoshin`) | session | `sonnet` |
-| `pr-watch` | inside an `issue-implement` driver | `sonnet` | `sonnet` |
-| `pr-watch` | the human's session, standalone or under a docs-PR skill | session | `sonnet` |
+| `pr-repair` | inside an `issue-implement` driver | `sonnet` | `sonnet` |
+| `pr-repair` | the human's session, standalone or under a docs-PR skill | session | `sonnet` |
 | `issue-deploy` | a task run, as `vergil:task-runner` | `sonnet` | `sonnet` |
 | `issue-deploy` | the human's session | session | `sonnet` |
 | `issue-validate` | a task run, as `vergil:task-runner` | `sonnet` | `sonnet` |
@@ -214,7 +214,7 @@ the human approves:
   once the driver-and-writer split has proved itself.
 - **`issue-deploy` and `issue-validate`**: split their mechanical steps
   onto Haiku.
-- **`pr-watch`**: separate the wait-and-report loop from the diagnosis.
+- **`pr-repair`**: separate the wait for the PR and its report from the diagnosis.
 - **`fixture-run`**: move its rule-following filing to a pinned agent or
   a forked skill, on Haiku or Sonnet.
 - **Human-run skills judged below Opus** (`epic-review`, `hoshin`,

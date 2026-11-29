@@ -53,7 +53,7 @@ Canonical convention: `vergil-project/.github#40`; this skill's own epic:
    resumes on the branch its ruling was about. A merge-review directory
    with no such worktree: stop and ask the human. If instead the
    retrospective task's PR is already open (an earlier run submitted it and
-   ended before the merge), run the **`pr-watch`** skill on that PR once
+   ended before the merge), run the **`pr-repair`** skill on that PR once
    the gate below passes, and do nothing else. If report-ready has
    recorded the retrospective task's handoff (`vrg-pr-workflow status` in
    its worktree) and no PR is open yet, an earlier run ended between
