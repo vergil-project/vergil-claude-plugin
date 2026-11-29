@@ -191,7 +191,7 @@ the `build/` of a repo's main clone, never in the reviewer's worktree:
 
 | Kind | Path, in the main clone of | Used by |
 |---|---|---|
-| `design-review` | `build/.vergil-state/design-review/<M>/<round>/`, the docs repo, `<M>` the planning issue's number; created with `vrg-state-dir --kind design-review --issue <owner/name#M> --round <round> --ensure` | mode 1's scratch copy ([§2.7](#27-security-findings)) |
+| `design-review` | `build/.vergil-state/design-review/<M>/<round>/`, the docs repo, `<M>` the planning issue's number; created with `vrg-state-dir --kind design-review --issue <owner/name#M> --round <round> --ensure`; `--ensure` without `--round` creates and checks only `<M>/` | mode 1's scratch copy ([§2.7](#27-security-findings)) |
 | `issue-implement` | `build/.vergil-state/issue-implement/<N>/`, the task repo, `<N>` the task issue's number | a `record` ruling's `security-<i>.md`, written by the run that carries out the human's rulings ([§1.7](#17-creating-issues)); `merge-review/`, the working files of the task's merge review (below); `writer-commits`, the driver's ledger of the commits the writer and the two driver exceptions made, read by every resumed run and deleted once the PR merges; and `batch`, a batch member's marker, written and removed only by `vrg-pr-workflow` (`batch-start`, `batch-extract`, `report-ready`) |
 | `upstream-report` | `build/.vergil-state/upstream-report/<N>/`, `vergil-project/.github`, `<N>` the tracking issue's number | private reports to the paad author, each deleted once sent |
 | `operational` | `build/.vergil-state/operational/<N>/`, the repo the task is filed in, `<N>` the operational task's number | security items found by `issue-validate` and `issue-deploy` ([§1.7](#17-creating-issues)) |
@@ -1169,10 +1169,10 @@ Rules the template carries, and why:
   ([§1.5](#15-state-directories)): check its seal (or, in the first round
   of a session, the listing the human confirmed if it held anything; an
   absent one, or an empty one with nothing recorded as kept, needs no
-  confirmation), create it level by level if it is
-  absent, check its mode, and take its hash.
-  `vrg-state-dir` does not create `<M>/` without a round yet
-  (vergil-project/vergil-tooling#5490), so this step creates it itself.
+  confirmation), create and check it with
+  `vrg-state-dir --kind design-review --issue <owner/name#M> --ensure`
+  (absent levels are created at mode 700, every level is checked, and the
+  path is printed), and take its hash.
 
 A dirty worktree at this point (for example, a session resumed partway
 through a walk-through) is shown to the human as a diff. The human either
