@@ -44,9 +44,9 @@ is a JSON object (`merge-review-request/1`) with these fields:
 - `worktree`: the absolute path of the checkout at `head_sha`. Read the code
   around the change there.
 - `diff_path`: the whole branch's diff. Read all of it, in pages: see
-  [Read the whole diff](#read-the-whole-diff). If the request carries no
-  line count, page until a `Read` returns no more lines (a page past the
-  end).
+  [Read the whole diff](#read-the-whole-diff).
+- `diff_lines`: the whole diff's line count, the newline count of the patch.
+  The closing `Diff read: through line <n>` line is judged against it.
 - `diff_parts`: present only when the diff is over 2000 lines. The diff is
   then split into numbered parts, each `{path, lines}`, in manifest order.
   Read every part, in that order, instead of paging `diff_path`: see
@@ -89,6 +89,9 @@ A check step (`check` or `check-<k>`) adds:
 - `fix_diff_path`: the fix alone, from `fix_base_sha` to `head_sha`.
 - `fix_diff_parts`: present only when the fix is over 2000 lines. The same
   as `diff_parts`, for the fix alone: see [Read the whole diff](#read-the-whole-diff).
+- `fix_diff_lines`: the fix patch's line count, the newline count of the fix
+  alone. The closing `Fix diff read: through line <n>` line is judged against
+  it.
 - `earlier_result_paths`: every earlier step's result, in step order.
 - `earlier_finding_ids`: the earlier findings the implementer was asked to
   change.
