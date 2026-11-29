@@ -361,18 +361,31 @@ about an hour.
 
 The layout is fixed. The runner's transcript is
 `subagents/agent-<runner-id>.jsonl` under the main session's
-`~/.claude/projects/<project-dir>/<session-id>/` directory, where `<project-dir>`
-is the main session's encoded working directory and `<session-id>` is its ID.
+`~/.claude/projects/<project-dir>/<session-id>/` directory, where
+`<session-id>` is the main session's ID.
 The run's other transcripts are the `agent-*.jsonl` files in that same
 `subagents/` directory whose sibling `agent-<id>.meta.json` has a
 `parentAgentId` that chains, directly or through other sub-agents, to the
 runner's ID. The runner's own meta has no `parentAgentId`. Re-list the
 directory at each check, since the runner adds sub-agents as it goes.
 
+`<runner-id>` is the agent ID that the Agent tool returns when the task run is
+dispatched. The main session keeps it for the life of the watch.
+
+`<project-dir>` is the main session's working directory with each `/` and `.`
+replaced by `-`, for example `/home/<user>/dev/<org>/.github` becomes
+`-home-<user>-dev-<org>--github`. This was checked read-only against this
+machine's project directories, by name only. Only `/` and `.` are confirmed.
+Other characters, such as `_` or a space, are not, so the watch does not rely
+on the encoding alone (see Unknown layout).
+
 **Unknown layout.** If the runner's transcript cannot be found at that path,
-the watch reports it to the human at once as a watchdog failure, naming the
-run's ref and the path it looked in. It never treats the run as idle and never
-as active, and it sends no **SendMessage** on that basis.
+the watch first looks for the session directory by its `<session-id>` alone,
+as `~/.claude/projects/*/<session-id>/`, and uses the runner's transcript found
+there. If that also fails, the watch reports it to the human at once as a
+watchdog failure, naming the run's ref and the paths it looked in. It never
+treats the run as idle and never as active, and it sends no **SendMessage** on
+that basis.
 
 **Detection.** The main session runs the watch as a **Monitor** loop that
 checks once a minute. It is an until-loop that ends when the run ends, and a
