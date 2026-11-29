@@ -373,11 +373,11 @@ directory at each check, since the runner adds sub-agents as it goes.
 dispatched. The main session keeps it for the life of the watch.
 
 `<project-dir>` is the main session's working directory with each `/` and `.`
-replaced by `-`, for example `/Users/pmoore/dev/projects/vergil-project/.github`
-becomes `-Users-pmoore-dev-projects-vergil-project--github`. This was checked
-read-only against this machine's project directories, by name only. Only `/` and
-`.` are confirmed. Other characters, such as `_` or a space, are not, so the
-watch does not rely on the encoding alone (see Unknown layout).
+replaced by `-`, for example `/home/<user>/dev/<org>/.github` becomes
+`-home-<user>-dev-<org>--github`. This was checked read-only against this
+machine's project directories, by name only. Only `/` and `.` are confirmed.
+Other characters, such as `_` or a space, are not, so the watch does not rely
+on the encoding alone (see Unknown layout).
 
 **Unknown layout.** If the runner's transcript cannot be found at that path,
 the watch first looks for the session directory by its `<session-id>` alone,
