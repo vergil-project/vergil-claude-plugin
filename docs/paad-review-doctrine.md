@@ -569,14 +569,21 @@ that lists the item, or else in a new one, in this fixed form:
 A ruling that could not be carried out gets no line: keep its details and
 report it as still waiting.
 
-**Scope changes.** A ruling that changes what a task must deliver (it adds
-work the issue does not ask for, drops or defers part of what it asks, as a
-split does, or settles a question the issue leaves open) is put on the task
-issue **by the human**, as a `Scope change` comment posted from the human's
-own login. Never post it as a comment from an agent identity, and never
-edit the issue body for it: merge review counts only the human's own
+**Scope changes.** A ruling that changes what a task must deliver, or the
+approach its issue prescribes (it adds work the issue does not ask for, drops
+or defers part of what it asks, as a split does, settles a question the issue
+leaves open, or replaces or alters a form, command, step, location or method
+the issue body spells out, so that the branch departs from the body), is put
+on the task issue **by the human**, as a `Scope change` comment posted from
+the human's own login. Never post it as a comment from an agent identity, and
+never edit the issue body for it: merge review counts only the human's own
 unedited comments as amending the scope, so an agent's scope comment changes
-nothing it judges against. Write the change alone (plain text, printable
+nothing it judges against. An approach change needs this even when the
+ruling is recorded: the reviewer never sees the `Human ruling:` line, which
+is an agent comment and so outside its trust boundary: only the human's own
+scope change reaches it. Without one, it reads a branch that follows the
+ruling as departing from the body, a defect or out-of-scope work. Write
+the change alone (plain text, printable
 ASCII, without the `Scope change` header) to a scratch file and, from a
 clone of the issue's repo (its `origin` must push there), run:
 

@@ -77,9 +77,11 @@ out as §1.7 says (security rulings as `Recorded: <ID>` and the counts line
 only); one it could not carry out gets no ruling line and is reported as
 still waiting (§1.7, "Under `epic-implement`").
 
-**A ruling that changes the task's scope** (a `fix` of something the issue
-does not ask for, a split that drops part of it, an open question settled)
-is put on the issue by the human, never as your comment
+**A ruling that changes the task's scope or the approach the issue prescribes**
+(a `fix` of something the issue does not ask for, a split that drops part of
+it, an open question settled, or a replaced or altered form, command, step,
+location or method the body spells out) is put on the issue by the human,
+never as your comment
 ([§1.7, "Scope changes"](../../docs/paad-review-doctrine.md#17-creating-issues)).
 With the human present, write the change to a scratch file and, from a
 clone of the task's repo (its worktree will do), run
