@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.1.107] - 2026-11-29
+
+### Bug fixes
+
+- keep a run's long gates in the foreground (#1532)
+- write the ledger line first and give every non-review item an ID (#1548)
+- keep a task run's shell in the main clone (#1569)
+
+### Documentation
+
+- name the run watchdog's transcript layout and the unknown-layout failure (#1568)
+- say how the watchdog finds the runner ID and project directory (#1572)
+- create the design-review state directory with vrg-state-dir (#1574)
+
+### Features
+
+- add a run watchdog for a stalled dispatched run (#1565)
+
 ## [2.1.106] - 2026-11-29
 
 ### Bug fixes
