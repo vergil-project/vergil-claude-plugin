@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.1.106] - 2026-11-29
+
+### Bug fixes
+
+- turn on the reload-plugins reminder (#1550)
+- run vrg-submit-pr in a subshell so the shell keeps its exit status (#1557)
+- draft a scope change when a ruling changes the prescribed approach (#1559)
+
+### Build
+
+- markdownlint the skill files through [markdownlint].paths (#1549)
+
+### Documentation
+
+- end the one-release acceptance of the old Diff read form (#1547)
+- align batch-stop, rules and record-scope wording (#1553)
+- say vrg-ruling respond marks open-request.json (#1554)
+- create the hoshin and design-review state directories with vrg-state-dir (#1555)
+
 ## [2.1.105] - 2026-11-28
 
 ### Bug fixes
