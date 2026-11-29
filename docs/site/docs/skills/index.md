@@ -443,8 +443,9 @@ batch worktree goes only once every such issue's work is carried over or
 dropped on purpose.
 A fix to a finished issue's commit in a running batch is folded into that
 commit (`fixup!` and autosquash), and that issue and every later one are
-merge-reviewed again before handoff, since a rewrite voids the record of
-each later commit; `vrg-pr-workflow batch-gates` confirms every commit is
+merge-reviewed again before handoff, since the gate chains the batch in
+order: a rewrite makes each later record out of date, as it predates the
+new review of the earlier commit; `vrg-pr-workflow batch-gates` confirms every commit is
 covered before `report-ready`. A clean rebase onto `origin/develop` before
 handoff is allowed: it voids no record and leaves the batch markers as
 they are. A fold or a rebase that conflicts is a batch stop.
@@ -690,7 +691,8 @@ rebase included, it runs
 to be pushed, and refuses to push on a non-zero exit. A fix owned by no
 single issue, or a fold that conflicts, stops for the human. A fix to one
 issue's commit also makes each later issue's commit due for merge review
-again before the push, since its record covers every commit before it. See its
+again before the push, since the gate counts its record only if posted at or
+after the review of the commit before it. See its
 [Batch PRs](https://github.com/vergil-project/vergil-claude-plugin/blob/develop/skills/pr-watch/SKILL.md#batch-prs--fold-every-fix-into-its-issues-commit)
 section.
 
