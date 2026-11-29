@@ -41,9 +41,9 @@ and [writer's notes](../skills/issue-implement/SKILL.md#the-writers-notes)
 sections, and nothing here overrides them.
 
 `vrg-finalize-pr` runs only from the repo's main clone and refuses inside a
-task worktree. Derive the main clone from inside your worktree with
-`dirname "$(vrg-git rev-parse --path-format=absolute --git-common-dir)"`, then
-run `cd <main clone> && vrg-finalize-pr <PR URL>`.
+task worktree. Derive the main clone with
+`dirname "$(vrg-git -C <worktree> rev-parse --path-format=absolute --git-common-dir)"`,
+then run `cd <main clone> && vrg-finalize-pr <PR URL>`.
 
 The task runner runs `vrg-submit-pr` in the subshell form the
 `issue-implement` skill gives ("Submit and watch to the merge"),
@@ -51,6 +51,14 @@ The task runner runs `vrg-submit-pr` in the subshell form the
 of the worktree and keeps the tool's exit status. This paragraph adds no
 rule of its own: the skill governs, and the merge is read from the tool's
 output, never from the exit status alone.
+
+The task runner keeps its shell's working directory in the main clone, and
+reaches the worktree only through subshells (`(cd <worktree> && …)`),
+`vrg-git -C <worktree> …`, or absolute paths, as
+[Keep the shell in the main clone](../skills/issue-implement/SKILL.md#keep-the-shell-in-the-main-clone)
+says. A dispatch prompt that quotes "cd into the worktree first" does not
+change this for the shell: this rule governs it. This paragraph adds no rule
+of its own: the skill governs.
 
 The task runner ends its run only when its own background work (commands,
 monitors, watches, and helpers it started) is finished or stopped. It waits
