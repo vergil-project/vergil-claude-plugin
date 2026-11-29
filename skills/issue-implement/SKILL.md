@@ -366,7 +366,10 @@ Dispatch the writer with the Agent tool:
   - the instruction to end with its result block, exactly as its
     definition gives it;
   - the instruction to finish or stop every background command it started
-    before its result block, with one blocking wait and no polling loop.
+    before its result block, with one blocking wait and no polling loop;
+  - the instruction to run `vrg-container-run -- vrg-validate` in the
+    foreground, with the Bash tool's `timeout` at its maximum, 600000 ms,
+    and never in the background.
 
 Before every writer dispatch, the driver records the worktree's `HEAD`
 (`vrg-git -C <worktree> rev-parse HEAD`). When the prompt names a commit to
@@ -658,6 +661,32 @@ The driver's own final report, and a dispatched run's end, come only once
 the driver's own background work (a `vrg-submit-pr` or `vrg-finalize-pr`
 run, a watch, a helper) has finished or been stopped. A run never ends with
 one of its own background commands still running.
+
+**Long gates run in the foreground.** The driver runs
+`vrg-container-run -- vrg-validate` (check 4's own validate included) and
+every other long gate in the foreground, with the Bash tool's `timeout` set
+to its maximum, 600000 ms. The default 120 s timeout is too short for a full
+validate, so raise it; never move a gate to the background to get past a
+timeout. The writer is dispatched in the foreground too (the Agent call
+without `run_in_background`), so the driver never waits on a background
+writer.
+
+**A turn never waits on untracked work.** A turn never ends waiting on
+background work, except on a harness-tracked task whose completion notice
+will resume the run: a Bash call with `run_in_background`, or a Monitor. The
+one allowed case is the `vrg-submit-pr` run that
+[Submit and watch to the merge](#submit-and-watch-to-the-merge) says to run
+as a background command and wait for with one blocking wait. Work that is
+not harness-tracked cannot wake the run. A command whose exit status the
+driver cannot see, a writer that has already replied, and a helper whose
+task is finished are all such work. Ending the turn "waiting" on any of
+them leaves the run idle forever.
+
+**An unseen exit status is a problem, not a wait.** If a command's exit
+status cannot be seen (its output was cut off, the timeout hit before it
+finished, or it was backgrounded with no tracked task), the driver stops,
+names the command, and reports that its exit status could not be seen. It
+never waits for that command and never assumes it passed.
 
 ### The writer's notes
 

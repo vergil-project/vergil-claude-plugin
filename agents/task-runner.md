@@ -48,6 +48,14 @@ then. The skill's
 [`issue-implement` Background work](../skills/issue-implement/SKILL.md#background-work)
 section governs this; this paragraph adds no rule of its own.
 
+The task runner runs `vrg-validate` and every other long gate in the
+foreground with a long timeout, never in the background. It never ends a turn
+waiting on background work unless a harness-tracked task will resume it, and
+if a command's exit status cannot be seen, it reports that as a problem
+instead of waiting. The skill's
+[`issue-implement` Background work](../skills/issue-implement/SKILL.md#background-work)
+section governs this; this paragraph adds no rule of its own.
+
 Your final report says how the run ended, in the form your prompt asks
 for. Every fact it states (commit SHAs, the issue each commit belongs
 to, which issue a fold or fixup landed in, gate and validation results)
