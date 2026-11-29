@@ -1490,9 +1490,13 @@ into that commit, never added as a commit of its own:
    of this fold names the issue and the commit SHA the fixup landed in,
    read from the `vrg-git log --format='%H %s'` output or from
    `vrg-pr-workflow batch-gates --json` (step 5), never from memory.
-4. The rewrite voids the review of **that issue and every later one**,
-   since each record covers its own commit together with every commit
-   before it. Merge-review each of them again, in order, as
+4. The rewrite voids the review of **that issue and every later one**:
+   each record covers its own commit alone, but the gate reads the batch
+   as a chain (a record counts only if posted at or after the review of
+   the commit before it), so the rewritten commit's own record no longer
+   matches, and each later record, though it still matches its own
+   commit, predates the new review and is out of date. Merge-review each
+   of them again, in order, as
    [Each issue, in order](#each-issue-in-order) step 3 says (each issue's
    `--issue` its own ref), and validate to green before each, then fold
    any fixups those reviews leave, as step 4 says, or at once as step 3
@@ -1604,8 +1608,9 @@ with the word its `Human ruling:` line records
   stays in it. Each whole group then starts afresh as a batch
   (`batch-start`, its members in the group's build order). The members'
   finished commits stay on the branch for the fresh batch, each
-  merge-reviewed again as the chained gate requires: each record covers
-  its own commit together with every commit before it. A group of one
+  merge-reviewed again: each record covers its own commit alone, and the
+  chained gate counts it only if posted at or after the review of the
+  commit before it. A group of one
   member goes to the single-issue path, since `batch-start` needs at
   least two issues, and each standalone task is left to its own PR. For
   each issue on the single-issue path:

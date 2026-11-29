@@ -512,8 +512,10 @@ batch check confirms that before it is pushed. It changes no commit's own
 diff, so it voids no merge-review record.
 
 A fix to one issue's commit voids the record of that commit and of every
-later issue's, since each record covers its own commit together with every
-commit before it. So on a batch PR, before the push, merge-review each
+later issue's. Each record covers its own commit alone, but the gate reads
+the batch as a chain (a record counts only if posted at or after the review
+of the commit before it), so a later issue's record, though it still matches
+its own commit, is out of date after an earlier rewrite. So on a batch PR, before the push, merge-review each
 later issue again, in the list's order, with that issue as `<ref>`, as
 [issue-implement's fix to a finished issue](../issue-implement/SKILL.md#a-fix-to-a-finished-issue)
 says. The batch check and the push then go on the head those reviews
