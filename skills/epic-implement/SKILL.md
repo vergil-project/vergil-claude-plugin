@@ -344,6 +344,50 @@ security-class item is never recorded this way. In the `adhoc` mode there
 is no bookend, so nothing is left for a sweep: a documentation gap found
 there is a follow-up, as step 5 says.
 
+### The run watchdog
+
+The **run watchdog** flags a dispatched run that has gone quiet, so the main
+session can message it and the human can decide what happens next. The main
+session starts it once it has dispatched a run: every task-run dispatch gets
+one, a batch included and a re-dispatch included. It is never started for any
+other helper.
+
+**Activity.** A run is **active** while the newest modification time across
+all of its transcripts is recent. Those transcripts are the task runner's own
+transcript and the transcript of every sub-agent that runner dispatched, such
+as its writer and its merge reviewer. Never judge the runner's transcript
+alone: the runner is quiet while its writer works, and a writer can run for
+about an hour. Do not hard-code a transcript path. Locate the files from the
+harness's per-agent transcript files for that run, starting from the runner's
+agent ID, and re-list them at each check, since the runner adds sub-agents as
+it goes.
+
+**Detection.** The main session runs the watch as a **Monitor** loop that
+checks once a minute. It is an until-loop that ends when the run ends, and a
+run that ends clears its watch. It is not open polling.
+
+**Threshold.** N is **30 minutes** by default. The dispatching session can set
+a different N for any one run, in its own record of that dispatch. A run is
+**idle** when the newest modification time across its transcripts is older
+than N.
+
+**What the watch does.**
+
+- At **N idle**, the main session sends the run one **SendMessage** to its
+  agent ID. The message asks the run to report its status and continue. It
+  asks for nothing more, and no agent message authorises anything.
+- If the run is **still idle after a further N**, the main session reports it
+  at the gate in step 4 as a stuck run, with its ref and its idle time.
+
+The watch never stops the run (no **TaskStop**) and never re-dispatches it.
+Stopping and re-dispatching are the human's call, made at the gate.
+
+**The 172-minute stall.** On vergil-project/vergil-tooling#5414 (epic
+vergil-project/.github#1672) the run showed no transcript activity from
+2026-11-28T16:51:51Z to 19:44:28Z. At N = 30 the watch would have sent its
+SendMessage at 17:21:51Z, and a run still idle at 60 minutes (17:51:51Z)
+would have been reported stuck at the gate.
+
 ## 4. Batch at the gate, then stop
 
 The **gate** is the general boundary where you can no longer proceed without the
@@ -416,6 +460,8 @@ each one does and what to paste back:
   or re-pushes the held fix, with `--wait-for-release`; hold the task and
   dispatch it after the release; or stop. Recommend waiting unless the task
   is needed sooner or the release is broken;
+- every run the [run watchdog](#the-run-watchdog) reported stuck, with its ref
+  and idle time;
 - every run's **non-review** items **awaiting a ruling**, as its final
   report gives them, security details included and shown only here.
   Merge-review items are never among them: they go only through the
