@@ -34,12 +34,12 @@ task worktree. Derive the main clone from inside your worktree with
 `dirname "$(vrg-git rev-parse --path-format=absolute --git-common-dir)"`, then
 run `cd <main clone> && vrg-finalize-pr <PR URL>`.
 
-The task runner runs `vrg-submit-pr` in the status-keeping form the
-`issue-implement` skill gives ("Submit and watch to the merge"): the main
-clone is derived first, the command runs from the worktree, and the shell
-is put back in the main clone after it, with the tool's exit status kept.
-This paragraph adds no rule of its own: the skill governs, and the merge is
-read from the tool's output, never from the exit status alone.
+The task runner runs `vrg-submit-pr` in the subshell form the
+`issue-implement` skill gives ("Submit and watch to the merge"),
+`(cd <worktree> && vrg-submit-pr)`: the subshell keeps the calling shell out
+of the worktree and keeps the tool's exit status. This paragraph adds no
+rule of its own: the skill governs, and the merge is read from the tool's
+output, never from the exit status alone.
 
 The task runner ends its run only when its own background work (commands,
 monitors, watches, and helpers it started) is finished or stopped. It waits
