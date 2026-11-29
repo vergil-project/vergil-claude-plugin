@@ -47,6 +47,10 @@ is a JSON object (`merge-review-request/1`) with these fields:
   [Read the whole diff](#read-the-whole-diff). If the request carries no
   line count, page until a `Read` returns no more lines (a page past the
   end).
+- `diff_parts`: present only when the diff is over 2000 lines. The diff is
+  then split into numbered parts, each `{path, lines}`, in manifest order.
+  Read every part, in that order, instead of paging `diff_path`: see
+  [Read the whole diff](#read-the-whole-diff).
 - `change_class`: `docs-only` or `code`, decided by the caller's tools.
 - `design_sources`: the epic's spec and plan, when there are any. Read the
   parts that bear on the change: the design is what decides whether a fix
@@ -83,6 +87,8 @@ A check step (`check` or `check-<k>`) adds:
 
 - `fix_base_sha`: the commit the previous step judged.
 - `fix_diff_path`: the fix alone, from `fix_base_sha` to `head_sha`.
+- `fix_diff_parts`: present only when the fix is over 2000 lines. The same
+  as `diff_parts`, for the fix alone: see [Read the whole diff](#read-the-whole-diff).
 - `earlier_result_paths`: every earlier step's result, in step order.
 - `earlier_finding_ids`: the earlier findings the implementer was asked to
   change.
@@ -165,6 +171,20 @@ the final newline of the diff, numbered N+1; if it showed that line, that
 number counts as the last line number you read. Report it as `Read` gives
 it. In a check step, read `fix_diff_path` in pages to its end and report its
 last line number the same way.
+
+When the request carries `diff_parts`, the diff is split into parts, and
+`diff_path` stays the whole diff, the file the line count refers to. Read
+each part in full, in manifest order, in pages as above, and do not page
+`diff_path` as well. `Read` numbers each part from 1, so its line numbers
+restart in every part. Do not report the number `Read` showed in the last
+part. Count the whole diff instead: the `lines` of every earlier part, plus
+the last line number `Read` showed in the last part. That total is the
+`<n>` you report, counted against `diff_lines`, the whole diff's line count
+in the request. If `Read` showed the empty line after the final newline in
+the last part, that line counts as the last line, numbered one more than the
+part's last line. An earlier part's empty line is never counted. The same
+applies to `fix_diff_parts` in a check step, counted against
+`fix_diff_lines`, and `fix_diff_path` stays the whole fix patch.
 
 ## Two questions
 
@@ -369,7 +389,9 @@ bar.
 The prose ends with one last line, outside the block, exactly
 `Diff read: through line <n>`, where `<n>` is the last line number `Read`
 showed you in `diff_path`, the empty line after the final newline included
-if `Read` showed it. In a check step the prose ends with two lines, first
+if `Read` showed it. With `diff_parts`, `<n>` is instead the whole-diff
+count described in [Read the whole diff](#read-the-whole-diff), not the
+number `Read` showed in the last part. In a check step the prose ends with two lines, first
 exactly `Fix diff read: through line <n>` for `fix_diff_path`, reported the
 same way, then exactly `Diff read: through line <n>`. The skill treats a
 line that stops before the diff's last line as an incomplete review, so give
