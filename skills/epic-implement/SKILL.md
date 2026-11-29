@@ -199,14 +199,14 @@ and one issue reference per member, in batch order. An ad-hoc task (the
 forms with no ID, which still carry the issue reference, so the row is
 labelled by its issue. Put nothing else in the description: the mod
 lists every issue reference it finds, so a reference to the epic or to
-another issue would join the label. The mod reads an ID only when it is
-digits with at most one letter after them (`6`, `13b`). A task whose ID
-has another form (`D2`, `V1a`, `doc-review`) keeps the `Task <id>` form,
-and its row is labelled by its issue alone. A batch takes the form with
-no ID when any member has no ID or an ID of another form: from
-`Batch 6/D2 …` the mod would read the IDs only up to the first that does
-not fit (`Batch 6`), so the label would name some members' tasks and not
-others.
+another issue would join the label. The mod reads an ID when it is an
+optional letter, digits and an optional letter (`6`, `13b`, `D2`, `V1a`),
+or `doc-review`. A task whose ID has any other form keeps the `Task <id>`
+form, and its row is labelled by its issue alone. A batch's IDs are read
+in order, each one for as long as it fits, so `Batch 6/D2/doc-review …`
+is labelled with all three. A batch takes the form with no ID when any
+member has no ID or an ID of another form, since the label would then
+name only some members' tasks.
 
 A fixture run's change, release and validation tasks take the same forms,
 with the ID the first word of their `Plan task:` key (`Plan task: 7 python-lib`

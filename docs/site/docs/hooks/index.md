@@ -590,12 +590,13 @@ forms, matched exactly, since the
 ID for a task with no
 plan task ID (an ad-hoc task, say); see its
 [Work the runnable frontier](https://github.com/vergil-project/vergil-claude-plugin/blob/develop/skills/epic-implement/SKILL.md#3-work-the-runnable-frontier)
-section. The label leads with the task only when its ID is digits
-with at most one letter after them (`6`, `13b`); a task whose ID has
-another form (`D2`, `doc-review`) is labelled by its issue alone. In a
-`Batch` description the mod reads the IDs only up to the first that
-does not fit (`Batch 6/D2` is read as `Batch 6`), so `epic-implement`
-gives a batch the form with no ID when any member's ID does not fit.
+section. The label leads with the task when its ID is an optional letter, digits
+and an optional letter (`6`, `13b`, `D2`, `V1a`), or `doc-review`; a
+task whose ID has any other form is labelled by its issue alone. In a
+`Batch` description the mod reads the IDs in order, each one for as long
+as it fits, so `Batch 6/D2/doc-review` is labelled with all three.
+`epic-implement` gives a batch the form with no ID when any member's ID
+is missing or of another form.
 A fixture run's change, release and validation tasks take these forms
 too, so no task run goes out in a free-form wording such as
 `Fixture change <repo>#N`; the [`guard-task-dispatch`](#guard-task-dispatch)
