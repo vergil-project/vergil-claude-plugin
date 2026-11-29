@@ -376,17 +376,16 @@ one can merge unreviewed or unchecked code, because auto-merge stays on.
    checked out: after a rebase or a fold, `vrg-submit-pr --push
    --force-with-lease`; otherwise `vrg-submit-pr --push`, with
    `--wait-for-release` added when this run waits for a release
-   ([Waiting for a release](#waiting-for-a-release)). Run it in the
-   status-keeping form, so the shell ends in the main clone and the tool's
-   exit status is kept:
+   ([Waiting for a release](#waiting-for-a-release)). Run it in a subshell,
+   so the calling shell never enters the worktree and the tool's exit status
+   is kept:
 
    ```bash
-   main=$(dirname "$(vrg-git rev-parse --path-format=absolute --git-common-dir)")
-   cd <worktree> && vrg-submit-pr --push; rc=$?; cd "$main"; exit $rc
+   (cd <worktree> && vrg-submit-pr --push [--force-with-lease] [--wait-for-release])
    ```
 
-   The status comes from the tool, and the push is confirmed from its output:
-   `rc=0` alone never proves it.
+   Keep only the flags that apply. The status comes from the tool, and the
+   push is confirmed from its output: `rc=0` alone never proves it.
    Never `vrg-git push` to the branch of an open PR, and never a bare
    `--force`. Push mode judges the head before it pushes it (the PR path,
    the provenance check and the merge-review gates on
@@ -419,9 +418,7 @@ one can merge unreviewed or unchecked code, because auto-merge stays on.
    only from the repo's main clone and refuses inside a task worktree, so
    the rerun is `cd <main clone> && vrg-finalize-pr <PR URL>`, where the
    main clone is `dirname "$(vrg-git rev-parse --path-format=absolute --git-common-dir)"`,
-   run from the worktree. The rerun is a command that ends in the main
-   clone and keeps the tool's exit status, as the same form the push
-   uses in step 4 does. Every rerun of `vrg-finalize-pr` in this skill
+   run from the worktree. Every rerun of `vrg-finalize-pr` in this skill
    follows this rule. It watches the fixed head until the PR lands, then
    counts it as merged and settles `develop`. The merge-review judgment of the fixed head is
    made by the push itself (`vrg-submit-pr --push`, step 4), not by this
