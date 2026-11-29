@@ -438,10 +438,12 @@ Check the result before anything else reads it, merge review included. Before ac
    run by you at `HEAD`, exits 0.
 5. **Every commit is the writer's or an exception's:** once checks 1 to 4
    pass, the driver appends the writer lines to the task's
-   [writer-commits ledger](#the-writer-commits-ledger). Then every commit
-   in `<base>..HEAD` must be accounted for by a line of that ledger,
-   matched by subject, not SHA, since a fold or rebase rewrites SHAs (a
-   `fixup!` commit matches by its own subject). A `writer` line accounts
+   [writer-commits ledger](#the-writer-commits-ledger) with
+   `vrg-writer-ledger add`. Then
+   `vrg-writer-ledger check --issue '<owner>/<repo>#<N>' --base <base>`
+   requires every commit in `<base>..HEAD` to be accounted for by a line
+   of that ledger, matched by subject, not SHA, since a fold or rebase
+   rewrites SHAs (a `fixup!` commit matches by its own subject). A `writer` line accounts
    for a commit the writer's `Commits:` line names. A `security-fix` or
    `rebase` line accounts for a commit the driver made under the
    [driver-work marker](#resume) for one of the two exceptions (a security
@@ -457,8 +459,9 @@ Check the result before anything else reads it, merge review included. Before ac
    the final report.
 
 **The order after a green result.** Once the writer's result is green, the
-driver runs checks 1 to 4, then writes the ledger line
-([below](#the-writer-commits-ledger)), then runs check 5 against that ledger.
+driver runs checks 1 to 4, then writes the ledger line with
+`vrg-writer-ledger add` ([below](#the-writer-commits-ledger)), then runs
+check 5 with `vrg-writer-ledger check` against that ledger.
 Only then does it post any `Beyond the issue:` item and stop, or go on to
 merge review. The ledger line is written first, before any stop: a
 `Beyond the issue:` stop, a non-review item or a merge-review stop. A run
@@ -564,72 +567,54 @@ The driver keeps one record of the commits it accepts for a task, the
 clone, `build/.vergil-state/issue-implement/<N>/writer-commits`. Find the
 main clone from inside a worktree with
 `dirname "$(vrg-git rev-parse --path-format=absolute --git-common-dir)"`.
-Before each write to it, the driver checks the task's state directory and
-every level above it: `build/.vergil-state`,
+`vrg-writer-ledger add` does the state-directory checks itself, before
+each write, so the driver never runs them by hand. They require the task's
+state directory and every level above it, `build/.vergil-state`,
 `build/.vergil-state/issue-implement` and
-`build/.vergil-state/issue-implement/<N>` must each be a real directory,
-not a symlink, at mode 700. That is the
+`build/.vergil-state/issue-implement/<N>`, to be a real directory, not a
+symlink, at mode 700. That is the
 [doctrine §1.5](../../docs/paad-review-doctrine.md#15-state-directories)
-rule for the `issue-implement` row. Never create a missing level with
-`mkdir -p` or a plain `mkdir`: both leave mode 755, and merge review
-refuses a directory that is not mode 700. Create each missing level with
-`install -d -m 700`, from the main clone, in this order:
-
-```bash
-for d in build/.vergil-state build/.vergil-state/issue-implement \
-    build/.vergil-state/issue-implement/<N>; do
-  if [ -e "$d" ] || [ -L "$d" ]; then
-    test ! -L "$d" && test -d "$d" \
-      || { echo "not a real directory: $d" >&2; exit 1; }
-  fi
-  install -d -m 700 "$d"
-  if [ "$(uname)" = Darwin ]; then
-    mode=$(stat -f %Lp "$d")
-  else
-    mode=$(stat -c %a "$d")
-  fi
-  test "$mode" = 700 \
-    || { echo "mode $mode, want 700: $d" >&2; exit 1; }
-done
-```
+rule for the `issue-implement` row. The driver never creates a missing
+level with `mkdir -p` or a plain `mkdir`: both leave mode 755, and merge
+review refuses a directory that is not mode 700.
 
 `vrg-merge-review-request --issue '<owner>/<repo>#<N>' --ensure-dir` is not
 used for this: it also creates `merge-review/`, and
 [Preflight](#preflight) step 6 reads that directory's presence as a merge
-review under way. These checks run before each write to the ledger, as
-before.
+review under way.
 
-Each line records one commit, tab separated:
+`vrg-writer-ledger add` is the only way the driver writes a line. It
+takes the task's issue, the kind and one or more commits, each an ancestor
+of `HEAD`, and reads each commit's subject from git:
 
-<!-- markdownlint-disable MD010 -->
-
-```text
-<kind>	<sha>	<subject>
+```bash
+vrg-writer-ledger add --issue '<owner>/<repo>#<N>' --kind writer \
+  --commit <SHA> [--commit <SHA> ...]
 ```
 
-<!-- markdownlint-enable MD010 -->
+Each line records one commit, tab separated, as `<kind>`, `<sha>` and
+`<subject>`. The kind is `writer`, `security-fix` or `rebase`. Check 5
+matches the subject; the SHA is kept for the record and never matched.
+Lines are only appended. A fold or rebase that rewrites a commit leaves
+its line as it is.
 
-The kind is `writer`, `security-fix` or `rebase`. Check 5 matches the
-subject; the SHA is kept for the record and never matched. Lines are only
-appended. A fold or rebase that rewrites a commit leaves its line as it
-is.
+Nothing else writes the lines:
 
-The driver writes the lines, and nothing else does:
+- **`writer`:** `vrg-writer-ledger add --kind writer` for every commit the
+  writer's `Commits:` line names, run once checks 1 to 4 pass, never
+  before. The line is written first, before anything else is done with the
+  result: before any `Beyond the issue:` post or stop, any non-review item
+  and any merge-review stop. A `stuck` result or a failed check writes no
+  line.
+- **`security-fix` or `rebase`:** `vrg-writer-ledger add --kind security-fix`
+  or `--kind rebase` for each commit the driver makes under the
+  [driver-work marker](#resume), run when it commits. A rebase that
+  rewrites commits adds no line, since its commits keep their subjects.
 
-- **`writer`:** one line for every commit the writer's `Commits:` line
-  names, appended once checks 1 to 4 pass, never before. The line is written
-  first, before anything else is done with the result: before any
-  `Beyond the issue:` post or stop, any non-review item and any merge-review
-  stop. A `stuck` result or a failed check writes no line.
-- **`security-fix` or `rebase`:** one line for each commit the driver
-  makes under the [driver-work marker](#resume), appended when it commits.
-  A rebase that rewrites commits adds no line, since its commits keep
-  their subjects.
-
-In a batch, each issue's commits go to that issue's own ledger, and its
-check 5 reads that ledger against its fold base. A writer line for a fix
-to a finished issue's commit goes to the ledger of that issue, the one
-whose `(#<N>)` subject the commit fixes.
+In a batch, each issue's commits go to that issue's own ledger, with that
+issue as `--issue`, and its check 5 reads that ledger against its fold
+base. A writer line for a fix to a finished issue's commit goes to the
+ledger of that issue, the one whose `(#<N>)` subject the commit fixes.
 
 Every run reads the ledger afresh: a resumed run, a resumed batch and a
 re-dispatched run all check their commits against it. A commit in the
@@ -652,13 +637,15 @@ rebase starts, so an abort can be checked against it.
    rebase, run `vrg-git rebase --abort` and confirm `HEAD` is back at the
    recorded commit. Then retry the rebase from its start, once. Never
    continue past the error. A second failure stops the run for the human.
-2. **Every commit is accounted for.** Once the rebase has finished, each
-   `writer`, `security-fix` and `rebase` subject in the
+2. **Every commit is accounted for.** Once the rebase has finished, run
+   `vrg-writer-ledger check --issue '<owner>/<repo>#<N>'
+   --base origin/develop --after-rebase`. Each `writer`, `security-fix` and `rebase` subject in the
    [writer-commits ledger](#the-writer-commits-ledger) must still be present
    exactly once in `origin/develop..HEAD`. In a batch, each issue's subjects
-   are matched against its own ledger, over the batch's fold base (the first
-   issue's parent, see [A fixed base](#a-fixed-base)) `..HEAD`, not
-   `origin/develop..HEAD`. A `fixup!` subject matches by its own subject
+   are matched against its own ledger, with that issue as `--issue`, over the
+   batch's fold base (the first issue's parent, see
+   [A fixed base](#a-fixed-base)) as `--base`, giving `<fold base>..HEAD`,
+   not `origin/develop..HEAD`. A `fixup!` subject matches by its own subject
    until it is folded. After a fold it has folded away, so the check then
    needs only the issue's plain subject, once. A missing or duplicated
    subject stops the run, and the stop names the subject. It is never
@@ -741,13 +728,23 @@ them can stop a run.
 Every non-review item the run posts carries an `N0.<i>` ID, assigned by the
 driver before it posts, as the doctrine's `Write each item down at once` rule
 says ([§1.7](../../docs/paad-review-doctrine.md#17-creating-issues)).
-`<i>` continues from the highest `N0.<i>` in a trusted author's comment on the
-issue, read with `vrg-issue-read`, and starts at 1 when there is none. Items
-from one post take consecutive numbers. A security item takes `N0.S<i>`
-instead, as the doctrine says. The writer's `Beyond the issue:` line is posted
-verbatim under its ID, as `N0.<i>: <the line>`. A comment that lists an item
-with no ID is never posted: the driver re-reads the issue's trusted comments
-for the highest ID just before posting.
+The driver does this with `vrg-non-review-item`, never by hand:
+
+- `vrg-non-review-item next-id --issue '<owner>/<repo>#<N>'` prints the ID
+  the next non-review item would get. `<i>` continues from the highest
+  `N0.<i>` in a trusted author's comment on the issue, and starts at 1 when
+  there is none.
+- `vrg-non-review-item post --issue '<owner>/<repo>#<N>' --item-file FILE`,
+  repeated with `--item-file` for each item, posts the items in one comment
+  under `Awaiting a ruling`. Each file holds one item's text with no ID in
+  it; the tool assigns the consecutive `N0.<i>` IDs from one post and
+  refuses a malformed item. The writer's `Beyond the issue:` line goes in
+  its file verbatim, and is posted under its ID, as `N0.<i>: <the line>`.
+
+A security item takes `N0.S<i>` instead, as the doctrine says; the tool
+assigns only the `N0.<i>` form. A comment that lists an item with no ID is
+never posted: the driver re-reads the issue's trusted comments for the
+highest ID just before posting.
 
 A block of the previous definition, one with no `Beyond the issue:` line
 ([check 1](#check-the-writers-result)), is never silently accepted. Its
