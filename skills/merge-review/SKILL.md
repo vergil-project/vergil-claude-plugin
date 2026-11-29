@@ -470,8 +470,12 @@ means the human wants the review: run it.
    and take its JSON's `primary` key (`<owner>/<repo>#<N>`). Step 2 then
    reads the primary's body
    (`vrg-issue-read '<primary ref>' --json`, its `issue.body`) in place of
-   the proxy's. The audit exiting non-zero (a broken or disagreeing
-   `Primary:`/`Proxy:` link, its problems on stderr), its JSON having no
+   the proxy's. The audit's `children` are the items of the epic's whole
+   chain (the epic and every continuation past GitHub's 100-sub-issue
+   limit, the continuations themselves left out) plus its proxy tasks.
+   The audit exiting non-zero (proxy link drift, a broken or
+   disagreeing `Primary:`/`Proxy:` link, or chain drift, a container
+   breaking a chain rule; its problems on stderr), its JSON having no
    `primary` key, the primary's body not being readable (that read
    exiting 1, or 3 for a body that is not trusted), or the primary's
    Documents section listing no design source is a stop with item `D2`

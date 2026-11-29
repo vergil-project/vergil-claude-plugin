@@ -418,8 +418,11 @@ ruling needed.
 A documentation fix a run leaves for the epic's documentation-review sweep
 is recorded on that epic's documentation-review bookend. A proxy task has
 no bookend of its own: its sweep items go on the **primary's** bookend, the
-primary read from `vrg-epic-audit --epic <proxy ref>`, and a link-drift
-exit 1 there stops the run. An ad-hoc task has no bookend at all: a
+primary read from `vrg-epic-audit --epic <proxy ref>`, and an exit 1 there,
+with no JSON (proxy link drift or chain drift), stops the run. The audit's
+`children` are the items of the epic's whole chain (the epic and every
+continuation past GitHub's 100-sub-issue limit, the continuations themselves
+left out) plus its proxy tasks. An ad-hoc task has no bookend at all: a
 documentation gap it finds outside its scope is a follow-up for the
 human's ruling.
 
