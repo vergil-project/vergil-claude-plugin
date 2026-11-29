@@ -213,13 +213,13 @@ with the ID the first word of their `Plan task:` key (`Plan task: 7 python-lib`
 gives `Task 7 vergil-project/vergil-fixture-python-lib#88`). A free-form
 wording such as `Implement <repo>#N` or `Fixture change <repo>#N` is never
 used, and a retry or re-dispatch takes the same form exactly, with no
-` (retry)` suffix.
+` (retry)` suffix.<!-- markdownlint-disable-line MD038 -->
 
 **Batching ready tasks.** You may batch independent ready code tasks of one
-repo into one `issue-implement` run, on your own judgment, under the
-guidelines in `issue-implement`'s
-[What to batch](../issue-implement/SKILL.md#what-to-batch); the tooling
-enforces the hard rules there itself. Batch only tasks on the runnable
+repo into one `issue-implement` run, on your own judgment, under the rules in
+`issue-implement`'s [What to batch](../issue-implement/SKILL.md#what-to-batch):
+the tooling enforces its hard rules itself, and its batch rules bind every
+batch. Batch only tasks on the runnable
 frontier, which are independent of each other by construction, in the plan's
 order; a group's members are the exception, batched by the group rules below.
 In the `adhoc` mode there is no plan to make them independent: the
@@ -430,9 +430,11 @@ each one does and what to paste back:
   same task, which carries out those
   rulings and nothing else, even on a reported-ready or closed task
   ([doctrine §1.7](../../docs/paad-review-doctrine.md#17-creating-issues)).
-  A ruling that changes a task's scope (work the issue does not ask for, a
-  part of it dropped or split off, an open question settled) is put on the
-  task issue by the human, never as a comment you post (§1.7, "Scope
+  A ruling that changes a task's scope or the approach its issue prescribes
+  (work the issue does not ask for, a part of it dropped or split off, an open
+  question settled, or a replaced or altered form, command, step, location or
+  method the body spells out) is put on the task issue by the human, never as
+  a comment you post (§1.7, "Scope
   changes"): write the change to a
   scratch file and, from a clone of the task's repo (its main clone or
   worktree), run
@@ -461,10 +463,10 @@ each one does and what to paste back:
   issues would not have been made had it been known up front; revisiting it
   is the human's call, never yours. The human **extracts** the stopped
   issue, **continues** with it, **hands off what is done**, or **unbatches**
-  (extraction for every issue, each redone as its own PR). While the
-  batching guidelines are new, the human also asks why the issues were
-  batched together, to refine the guidelines: answer from the rationale line recorded
-  when you dispatched the batch (step 3), not from a reconstruction; after a
+  (extraction for every issue, each redone as its own PR). The human may
+  also ask why the issues were batched together: answer from the rationale
+  line recorded when you dispatched the batch (step 3), not from a
+  reconstruction; after a
   reset, a line posted as "security-related" is answered as that alone. Relay the ruling, with any comment the human
   approved for an extracted issue, in the dispatch prompt of one new run of
   the same list (the one `batch-show` prints), as the bullet above does for
@@ -724,9 +726,8 @@ one-line paraphrase. The **runnable frontier** is every `ready` task.
 
 ### Step 3: Propose a strategy
 
-Propose which ready tasks to batch together per repo (under
-`issue-implement`'s
-[What to batch](../issue-implement/SKILL.md#what-to-batch) guidelines),
+Propose which ready tasks to batch together per repo (under the rules in
+`issue-implement`'s [What to batch](../issue-implement/SKILL.md#what-to-batch)),
 which to run alone, which to leave for later, and the order: oldest first
 within a repo unless there is a reason to differ. Flag any task whose state
 suggests it is stale or larger than one PR, with a recommendation; moving

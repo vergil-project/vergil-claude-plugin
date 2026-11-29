@@ -373,10 +373,19 @@ one can merge unreviewed or unchecked code, because auto-merge stays on.
    single-issue PR it prints that the PR is not a batch PR and exits 0,
    so running it there is harmless but not needed.
 4. **Push through the one PR path**, from the worktree, with the new head
-   checked out: after a rebase or a fold,
-   `vrg-submit-pr --push --force-with-lease`; otherwise
-   `vrg-submit-pr --push`, with `--wait-for-release` added when this run
-   waits for a release ([Waiting for a release](#waiting-for-a-release)).
+   checked out: after a rebase or a fold, `vrg-submit-pr --push
+   --force-with-lease`; otherwise `vrg-submit-pr --push`, with
+   `--wait-for-release` added when this run waits for a release
+   ([Waiting for a release](#waiting-for-a-release)). Run it in a subshell,
+   so the calling shell never enters the worktree and the tool's exit status
+   is kept:
+
+   ```bash
+   (cd <worktree> && vrg-submit-pr --push [--force-with-lease] [--wait-for-release])
+   ```
+
+   Keep only the flags that apply. The status comes from the tool, and the
+   push is confirmed from its output: `rc=0` alone never proves it.
    Never `vrg-git push` to the branch of an open PR, and never a bare
    `--force`. Push mode judges the head before it pushes it (the PR path,
    the provenance check and the merge-review gates on

@@ -191,11 +191,11 @@ the `build/` of a repo's main clone, never in the reviewer's worktree:
 
 | Kind | Path, in the main clone of | Used by |
 |---|---|---|
-| `design-review` | `build/.vergil-state/design-review/<M>/<round>/`, the docs repo, `<M>` the planning issue's number | mode 1's scratch copy ([§2.7](#27-security-findings)) |
+| `design-review` | `build/.vergil-state/design-review/<M>/<round>/`, the docs repo, `<M>` the planning issue's number; created with `vrg-state-dir --kind design-review --issue <owner/name#M> --round <round> --ensure` | mode 1's scratch copy ([§2.7](#27-security-findings)) |
 | `issue-implement` | `build/.vergil-state/issue-implement/<N>/`, the task repo, `<N>` the task issue's number | a `record` ruling's `security-<i>.md`, written by the run that carries out the human's rulings ([§1.7](#17-creating-issues)); `merge-review/`, the working files of the task's merge review (below); `writer-commits`, the driver's ledger of the commits the writer and the two driver exceptions made, read by every resumed run and deleted once the PR merges; and `batch`, a batch member's marker, written and removed only by `vrg-pr-workflow` (`batch-start`, `batch-extract`, `report-ready`) |
 | `upstream-report` | `build/.vergil-state/upstream-report/<N>/`, `vergil-project/.github`, `<N>` the tracking issue's number | private reports to the paad author, each deleted once sent |
 | `operational` | `build/.vergil-state/operational/<N>/`, the repo the task is filed in, `<N>` the operational task's number | security items found by `issue-validate` and `issue-deploy` ([§1.7](#17-creating-issues)) |
-| `hoshin` | `build/.vergil-state/hoshin/<date>-<mode>/`, `vergil-project/.github`, `<date>-<mode>` the run's date and mode | the screen terms: `screen-literals.txt` (alert URLs read), `screen-numbers.txt` (alert numbers read) and the derived `screen-numbers.re`; written by the `hoshin` run while it reviews and deleted once the run ends ([creating it](../skills/hoshin/references/security.md#what-the-run-records-for-the-screen)) |
+| `hoshin` | `build/.vergil-state/hoshin/<date>-<mode>/`, `vergil-project/.github`, `<date>-<mode>` the run's date and mode; created with `vrg-state-dir --kind hoshin --repo <owner/name> --date <date> --mode <mode> --ensure` | the screen terms: `screen-literals.txt` (alert URLs read), `screen-numbers.txt` (alert numbers read) and the derived `screen-numbers.re`; written by the `hoshin` run while it reviews and deleted once the run ends ([creating it](../skills/hoshin/references/security.md#what-the-run-records-for-the-screen)) |
 
 The issue-numbered level (`<M>/` or `<N>/`) is the **task's state
 directory**; `<round>/` is the round's subdirectory: mode 1's round ID,
@@ -217,19 +217,25 @@ issue, finds it. Find the main clone from inside a worktree with
   under `build/` that git reports as ignored, and nowhere else in the
   main worktree. The hook does not guard the
   state directories: the checks below do.
-- **Creating it.** When the main clone has no `build` (neither `test -e`
-  nor `test -L` is true), create it with a plain `mkdir build`: it is the
-  repo's ignored scratch directory. `build` must then be a real directory:
-  check it with `test ! -L build` and `test -d build`, and never run
-  `install -d` or the mode check on it. Then take each level in turn (`build/.vergil-state`,
-  the kind, the task's state directory, and `<round>` where there is one).
-  For each that exists, first check that it is a real directory, not a
-  symlink (`test ! -L`, then `test -d`); only then run `install -d -m 700
-  <level>`, never one `mkdir -p`; then run the mode check below. A new
-  `<round>/` must not exist before you create it (`test ! -e` and `test !
-  -L`); if it does, write nothing and stop. Create a round's subdirectory
-  once, before its first write; later writes in the same round only repeat
-  the checks on the existing levels.
+- **Creating it.** `vrg-state-dir --kind <kind> ... --ensure` creates and
+  checks the levels (`build/.vergil-state`, the kind, the task's state
+  directory, and `<round>` where there is one). When `build` is absent
+  (neither `test -e` nor `test -L` is true), the tool creates it with a plain
+  mkdir: it is the repo's ignored scratch directory. The tool requires `build`
+  to be a real directory, so a skill never creates `build` by hand, and
+  `build` never gets `install -d` or the mode check. The kinds the tool
+  supports are `issue-implement`, `operational`, `upstream-report`,
+  `design-review` and `hoshin`: each absent level is created at mode 700,
+  each existing one must be a real directory, not a symlink, at mode 700, and
+  the command prints the path to use. A skill that
+  still creates a level by hand checks each existing level first (`test ! -L`,
+  then `test -d`), then runs `install -d -m 700 <level>`, never one `mkdir -p`,
+  then runs the mode check below. Before the caller creates a new `<round>/`,
+  it checks that the round directory does not exist (`test ! -e` and `test !
+  -L`), before running the tool: the tool is idempotent, so that check stays
+  with the caller. If it exists, write nothing and stop. Create a round's
+  subdirectory once, before its first write; later writes in the same round
+  only repeat the checks on the existing levels.
 - **The mode check.** Before each write into a state directory, check every
   level below `build` with `stat` (`stat -c %a <level>` on Linux,
   `stat -f %Lp <level>` on macOS). Its permission bits, the last three
@@ -563,14 +569,21 @@ that lists the item, or else in a new one, in this fixed form:
 A ruling that could not be carried out gets no line: keep its details and
 report it as still waiting.
 
-**Scope changes.** A ruling that changes what a task must deliver (it adds
-work the issue does not ask for, drops or defers part of what it asks, as a
-split does, or settles a question the issue leaves open) is put on the task
-issue **by the human**, as a `Scope change` comment posted from the human's
-own login. Never post it as a comment from an agent identity, and never
-edit the issue body for it: merge review counts only the human's own
+**Scope changes.** A ruling that changes what a task must deliver, or the
+approach its issue prescribes (it adds work the issue does not ask for, drops
+or defers part of what it asks, as a split does, settles a question the issue
+leaves open, or replaces or alters a form, command, step, location or method
+the issue body spells out, so that the branch departs from the body), is put
+on the task issue **by the human**, as a `Scope change` comment posted from
+the human's own login. Never post it as a comment from an agent identity, and
+never edit the issue body for it: merge review counts only the human's own
 unedited comments as amending the scope, so an agent's scope comment changes
-nothing it judges against. Write the change alone (plain text, printable
+nothing it judges against. An approach change needs this even when the
+ruling is recorded: the reviewer never sees the `Human ruling:` line, which
+is an agent comment and so outside its trust boundary: only the human's own
+scope change reaches it. Without one, it reads a branch that follows the
+ruling as departing from the body, a defect or out-of-scope work. Write
+the change alone (plain text, printable
 ASCII, without the `Scope change` header) to a scratch file and, from a
 clone of the issue's repo (its `origin` must push there), run:
 
@@ -816,10 +829,11 @@ Markers and keywords match without regard to case
 the start marker to the end marker, inclusive, are the security section.
 Write them to the round's scratch copy ([§2.7](#27-security-findings)) as
 `security-1.md` and hash it as a details file
-([§1.5](#15-state-directories)). That write creates the
-round's subdirectory, as [§1.5](#15-state-directories) says: it must not
-exist before (`test ! -e` and `test ! -L`), and if it does, write nothing
-and stop. From then on, every comment,
+([§1.5](#15-state-directories)). That write needs the round's subdirectory,
+which is created first with `vrg-state-dir --kind design-review --issue
+<owner/name#M> --round <round-id> --ensure`, as [§1.5](#15-state-directories)
+says: it must not exist before (`test ! -e` and `test ! -L`), checked before
+the command runs, and if it does, write nothing and stop. From then on, every comment,
 commit message, intake issue and note about the round is built only from
 the rest of the result. Inside the section, exactly one line starts with
 `Security:` and exactly one starts with `Security discards:`, matched at
@@ -1157,6 +1171,8 @@ Rules the template carries, and why:
   absent one, or an empty one with nothing recorded as kept, needs no
   confirmation), create it level by level if it is
   absent, check its mode, and take its hash.
+  `vrg-state-dir` does not create `<M>/` without a round yet
+  (vergil-project/vergil-tooling#5490), so this step creates it itself.
 
 A dirty worktree at this point (for example, a session resumed partway
 through a walk-through) is shown to the human as a diff. The human either
@@ -1441,8 +1457,9 @@ copy**, the orchestrator's own storage, and worked from there:
 `<docs main clone>/build/.vergil-state/design-review/<M>/<round-id>/`
 
 where `<M>` is the planning issue's number: a state directory
-([§1.5](#15-state-directories)), created level by level with mode 700 and
-mode-checked before each write. It survives a VM rebuild and an interrupted
+([§1.5](#15-state-directories)), its round's subdirectory created with
+`vrg-state-dir --kind design-review --issue <owner/name#M> --round <round-id> --ensure`
+after the not-exists check, and mode-checked before each write. It survives a VM rebuild and an interrupted
 session, and the path is fixed and derivable from the planning issue and
 the round ID, so a resumed session finds it. A round ID used in this path
 must match `^[SPA][0-9]+$`; otherwise refuse and ask the human. The

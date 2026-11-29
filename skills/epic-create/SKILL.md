@@ -667,6 +667,9 @@ A planning issue is public, so anyone can comment on it. When resuming:
   at the [§2.7](../../docs/paad-review-doctrine.md#27-security-findings) path,
   derived from the planning issue and the round ID. Use a round ID in that
   path only if it matches `^[SPA][0-9]+$`; otherwise refuse and ask the human.
+  A round's directory is created with `vrg-state-dir --kind design-review
+  --issue <owner/name#M> --round <round-id> --ensure`, after the caller's
+  not-exists check.
   If the planning issue's state directory holds anything, show the human
   its listing to confirm (an absent one, or an empty one with no kept copy
   recorded, needs none), and check each kept file against the hash its round comment
@@ -1780,7 +1783,7 @@ details, step 0's public-wording rule) goes into it.
       states): the docs PR does not close it, and `vrg-queue planning`
       never shows it `ready-to-close`. Once it would otherwise be
       `ready-to-close`, the queue note is the `held:` note. It has one part
-      per cause, joined by `; `, then the command that hands each advisory
+      per cause, joined by `` ; ``, then the command that hands each advisory
       on:
       - `<k> advisory still tracks` (one) or `<k> advisories still track`
         (several) `this planning issue (<GHSA-id>[, <GHSA-id>…])`: run the

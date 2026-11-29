@@ -147,7 +147,7 @@ the `--ensure-dir` command prints (below). Every file of the run lives in
 | `screen-<step>.json` | this skill | The step's [screen](#the-screen): `{"request_id": "<id>", "security_ids": [<ID>...], "withhold": <bool>}`. |
 | `ruling-<step>.json` | this skill | The items of a ruling request (`vrg-ruling`'s request items file). |
 | `draft-<step>.json` | this skill | The reply items for `vrg-ruling draft`, human present only. |
-| `open-request.json` | this skill | `{"request": <id>, "step": "<step>", "last": "<request_id>"}`, gaining `"reply": <id>` once the reply is read and `"responded": true` once the response lands. `last` is the `request_id` of the latest checked result when the request was posted, or `null` before any. An exemption request also has `"kind": "merge-review-exemption"` and `"head"`, the full SHA of `HEAD` when it was posted; its `<step>` is `exemption`. |
+| `open-request.json` | this skill | `{"request": <id>, "step": "<step>", "last": "<request_id>"}`, gaining `"reply": <id>`, `"response": <id>` (the response comment ID) and `"responded": true` once the response lands, all written by `vrg-ruling respond`, which keeps every other key. For an exemption request the skill also records `"reply"` itself after reading the reply, because the typed-reply path reads it from this file. `last` is the `request_id` of the latest checked result when the request was posted, or `null` before any. An exemption request also has `"kind": "merge-review-exemption"` and `"head"`, the full SHA of `HEAD` when it was posted; its `<step>` is `exemption`. |
 | `exemptions.json` | this skill | One entry per answered exemption request, oldest first: `{"request": <id>, "reply": <id>, "head": "<sha>", "decision": "approve" \| "refuse"}`. |
 | `respond-<step>.json` | this skill | The response items, kept until `respond` succeeds. |
 | `reask.json` | this skill | Request items still to be asked: a reply's unclear items, and an `M1`, `D1`, `D2` or `B1` reached while carrying out a reply. |
@@ -311,13 +311,16 @@ vrg-pr-workflow batch-show --issue '<ref>'
   commits on the branch, a fixup would sit after them, and the tooling
   refuses a fixup with another commit between it and its commit; so
   `issue-implement` folds the fix at once, onto the previous issue's
-  commit (its rebase, a conflict aborting it into an `error`). The fold is
-  a driver rebase, checked as [After a driver rebase](../issue-implement/SKILL.md#after-a-driver-rebase)
+  commit (its rebase). A conflicting fold is `vrg-git rebase --abort` and a
+  [batch stop](../issue-implement/SKILL.md#batch-stops), as
+  [issue-implement's Each issue, in order](../issue-implement/SKILL.md#each-issue-in-order)
+  step 3 says. The fold is a driver rebase, checked as
+  [After a driver rebase](../issue-implement/SKILL.md#after-a-driver-rebase)
   says: a `fatal:` from git aborts it and it is retried once, and every
   ledger subject must still be on the branch exactly once, a missing or
   duplicated subject being an `error` that names the subject, never
-  repaired silently. The fold moves `HEAD`, so the check that follows stops with `B1` and the human
-  rules a fresh review of the new `HEAD`.
+  repaired silently. The fold moves `HEAD`, so the check that follows stops
+  with `B1` and the human rules a fresh review of the new `HEAD`.
 - **Any other exit,** `<ref>` missing from the printed list, no single
   previous issue's commit, or a first commit that does not carry `<ref>`:
   an `error`. Show the human the output and stop. Never fall back to
@@ -591,22 +594,18 @@ means the human wants the review: run it.
    N = `wc -l < <dir>/fix-<step>.patch`.
    Any other `<n>` fails the check: `<n>` below N, N+1 on a
    patch not ending in a newline, N+2 or more, or a malformed line. A line missing
-   altogether is not judged here: step 5 handles it. This is a
+   altogether is not judged here: step 5 handles it. The old
+   `<read> of <total> lines` form is no longer accepted: a line in that form
+   counts as a missing line, left to step 5. This is a
    test of those lines alone: the prose is never read for it.
-   **The old form, for one release.** A reply may still end with
-   `Diff read: <read> of <total> lines` (and `Fix diff read: <read> of <total> lines`)
-   from a reviewer that uses the old form. Under the one-release
-   [compatibility rule](../../docs/site/docs/agents/models.md#protocol-lines-between-a-skill-and-its-agent), that form is accepted for one release, judged by the same rule on the
-   driver's own N: `<read>` is read as `<n>`, and the line passes when `<read>`
-   is N, or N+1 on a newline-ended patch (normalised as above). `<total>` is
-   never consulted, so `80 of 80` on a 114-line diff fails. Acceptance of the
-   old form ends in the plugin release after the first release that carries
-   this change, when the old form is dropped. A diff too large for the reviewer
+
+   A diff too large for the reviewer
    to page through in one dispatch is not split here: the builder does not
    split yet.
 5. **A missing protocol line**, on a result that passed `vrg-merge-review-check`:
    the `Diff read:` line, or in a check the `Fix diff read:` line, is absent
-   altogether. The reviewer's definition is then older than this skill, most
+   altogether, or is in the dropped `<read> of <total> lines` form, which
+   counts as absent. The reviewer's definition is then older than this skill, most
    likely because a plugin release landed mid-session (the
    [compatibility rule](../../docs/site/docs/agents/models.md#protocol-lines-between-a-skill-and-its-agent)).
    Building and dispatching again would load the same stale definition, so do
@@ -945,12 +944,14 @@ vrg-ruling read --issue '<ref>' --request <id> --json
 ```
 
 - **Exit 0:** stdout is one JSON object, `{"request", "reply", "body"}`.
-  Add `"reply": <reply>` to `open-request.json`. For an exemption
-  request (`open-request.json` has `"kind": "merge-review-exemption"`),
-  go to [A typed reply](#a-typed-reply). Any other `"kind"` (a
-  `protected-change` request left open by an earlier release) is an
-  `error`: show the human `open-request.json` and stop, recording
-  nothing. Otherwise read `body`, and do the
+  If `open-request.json` has `"kind": "merge-review-exemption"`, add
+  `"reply": <reply>` to `open-request.json` and go to
+  [A typed reply](#a-typed-reply), which reads `reply` from this file. Any other
+  `"kind"` (a `protected-change` request left open by an earlier release)
+  is an `error`: show the human `open-request.json` and stop, recording
+  nothing. For any other request, `respond` records `reply` in
+  `open-request.json`, so do not add it by hand. Otherwise read `body`,
+  and do the
   work it calls for, posting nothing on the issue:
   - carry out every clear ruling: [Filing](#filing), then
     [Fix and check](#fix-and-check) if any ruling or remaining defect
@@ -973,11 +974,14 @@ vrg-ruling read --issue '<ref>' --request <id> --json
   vrg-ruling respond --issue '<ref>' --request <id> --reply <reply> --items <dir>/respond-<step>.json
   ```
 
-  - exit 0: set `"responded": true` in `open-request.json`, delete
-    `respond-<step>.json`, and go to [After the response](#after-the-response);
-  - exit 1: keep both files and end with `error`. A rerun that finds
-    `respond-<step>.json` retries only the `respond`; 889 makes that safe,
-    reporting a landed response instead of posting it twice;
+  - exit 0: `respond` has marked `open-request.json` itself (`responded`,
+    `reply`, `response`), so delete `respond-<step>.json` and go to
+    [After the response](#after-the-response);
+  - exit 1: keep both files and end with `error`. Exit 1 may also mean the
+    response is posted but the marking of `open-request.json` failed. A rerun
+    of the same command retries only the marking and posts nothing; a rerun
+    that finds `respond-<step>.json` retries only the `respond`, and 889
+    makes that safe, reporting a landed response instead of posting it twice;
   - exit 4: as for `read` below.
 - **Exit 3** (no reply yet): end with `stopped: request <id>`, nothing
   changed.
@@ -1030,7 +1034,7 @@ item into `reask.json`.
 
 Once `respond` has succeeded, nothing may be read or responded to on the
 answered request again: any later trusted comment makes both fatal.
-`open-request.json`, marked `"responded": true`, stays until a new request
+`open-request.json`, marked by `respond` with `"responded": true`, stays until a new request
 replaces it or the run hands off.
 
 Continue from [Where the run stands](#where-the-run-stands). If the work ran
@@ -1211,8 +1215,9 @@ vrg-merge-review-close --issue '<ref>' --outcome '<eligible | not-eligible (<rea
 ```
 
 `--outcome` is exactly the eligibility line's. The command computes the
-head and the change fingerprint itself (for an issue of a batch, that
-issue's own change from the previous issue's commit), adds the record
+head and the change fingerprint itself (for an issue of a batch, the
+issue's own commit alone, diffed from that commit's parent: the previous
+issue's commit once it is folded to one commit), adds the record
 line right below the eligibility line (below the branch line, when there
 is one),
 `Merge review record: head=<sha> fingerprint=<hex> outcome=<outcome>`,
