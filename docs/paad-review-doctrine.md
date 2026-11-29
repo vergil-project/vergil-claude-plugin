@@ -217,16 +217,17 @@ issue, finds it. Find the main clone from inside a worktree with
   under `build/` that git reports as ignored, and nowhere else in the
   main worktree. The hook does not guard the
   state directories: the checks below do.
-- **Creating it.** When the main clone has no `build` (neither `test -e`
-  nor `test -L` is true), create it with a plain `mkdir build`: it is the
-  repo's ignored scratch directory. `build` must then be a real directory:
-  check it with `test ! -L build` and `test -d build`, and never run
-  `install -d` or the mode check on it. Then `vrg-state-dir --kind <kind> ...
-  --ensure` creates and checks the levels (`build/.vergil-state`, the kind,
-  the task's state directory, and `<round>` where there is one) for the
-  kinds it supports, `design-review` and `hoshin` included: each absent level
-  is created at mode 700, each existing one must be a real directory, not a
-  symlink, at mode 700, and the command prints the path to use. A skill that
+- **Creating it.** `vrg-state-dir --kind <kind> ... --ensure` creates and
+  checks the levels (`build/.vergil-state`, the kind, the task's state
+  directory, and `<round>` where there is one). When `build` is absent
+  (neither `test -e` nor `test -L` is true), the tool creates it with a plain
+  mkdir: it is the repo's ignored scratch directory. The tool requires `build`
+  to be a real directory, so a skill never creates `build` by hand, and
+  `build` never gets `install -d` or the mode check. The kinds the tool
+  supports are `issue-implement`, `operational`, `upstream-report`,
+  `design-review` and `hoshin`: each absent level is created at mode 700,
+  each existing one must be a real directory, not a symlink, at mode 700, and
+  the command prints the path to use. A skill that
   still creates a level by hand checks each existing level first (`test ! -L`,
   then `test -d`), then runs `install -d -m 700 <level>`, never one `mkdir -p`,
   then runs the mode check below. Before the caller creates a new `<round>/`,
@@ -1161,8 +1162,11 @@ Rules the template carries, and why:
   ([§1.5](#15-state-directories)): check its seal (or, in the first round
   of a session, the listing the human confirmed if it held anything; an
   absent one, or an empty one with nothing recorded as kept, needs no
-  confirmation), create it level by level if it is
-  absent, check its mode, and take its hash.
+  confirmation), create it if it is absent, check its mode, and take its
+  hash. The creation is `vrg-state-dir --kind design-review --issue
+  <owner/name#M> --round <round> --ensure`, which needs a round: the tool
+  creates `<M>/` together with that round's directory, not `<M>/` alone, and
+  the round's not-exists check ([§2.7](#27-security-findings)) comes first.
 
 A dirty worktree at this point (for example, a session resumed partway
 through a walk-through) is shown to the human as a diff. The human either

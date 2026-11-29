@@ -112,10 +112,10 @@ the worktree:
 **Creating the directory.** Before its first write, the run creates the
 directory from the docs main clone with `vrg-state-dir`, which creates each
 absent level at mode 700, checks every level is a real directory, not a
-symlink, at mode 700, and prints the directory's path. If `build` itself is
-absent, create it with a plain `mkdir build` first, as
+symlink, at mode 700, and prints the directory's path. When `build` itself is
+absent, the tool creates it first, with a plain mkdir, as
 [doctrine §1.5](../../../docs/paad-review-doctrine.md#15-state-directories)
-allows for `build` alone. Then run:
+describes. Then run:
 
 ```bash
 vrg-state-dir --kind hoshin --repo <owner/name> --date <date> --mode <mode> --ensure
