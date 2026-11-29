@@ -56,6 +56,8 @@ Post a non-review item's comment only before the merge review's first
 step comment or after the `vrg-ruling respond` that closes an exchange,
 never while one is open; hold one found in between until the response has
 landed.
+Every non-review item the run posts carries an `N0.<i>` ID, assigned by the
+driver before it posts: see [The writer's notes](#the-writers-notes).
 A run that `epic-implement` dispatches with rulings on such items only
 carries them out and stops: after Preflight steps 1–5 it creates no
 worktree and makes no commit, even on a reported-ready task. The exception
@@ -443,6 +445,17 @@ Check the result before anything else reads it, merge review included. Before ac
    naming the commit; the human rules on it, and the deviation is listed in
    the final report.
 
+**The order after a green result.** Once the writer's result is green, the
+driver runs checks 1 to 4, then writes the ledger line
+([below](#the-writer-commits-ledger)), then runs check 5 against that ledger.
+Only then does it post any `Beyond the issue:` item and stop, or go on to
+merge review. The ledger line is written first, before any stop: a
+`Beyond the issue:` stop, a non-review item or a merge-review stop. A run
+that stops on a writer item still writes the ledger first, and check 4 is
+never skipped even when a writer item will stop the run, so the ledger
+exists for the next run. A run never ends, stops or reports with a green
+writer result whose commits have no ledger line.
+
 You never patch a failed check 1 to 4, not even a one-line fix: it is a
 failure of the writer, handled by the [escalation](#escalation). A failed
 check 5 is no writer failure: it stops the run for the human, as check 5
@@ -593,8 +606,10 @@ is.
 The driver writes the lines, and nothing else does:
 
 - **`writer`:** one line for every commit the writer's `Commits:` line
-  names, appended once checks 1 to 4 pass, never before. A `stuck` result
-  or a failed check writes no line.
+  names, appended once checks 1 to 4 pass, never before. The line is written
+  first, before anything else is done with the result: before any
+  `Beyond the issue:` post or stop, any non-review item and any merge-review
+  stop. A `stuck` result or a failed check writes no line.
 - **`security-fix` or `rebase`:** one line for each commit the driver
   makes under the [driver-work marker](#resume), appended when it commits.
   A rebase that rewrites commits adds no line, since its commits keep
@@ -701,8 +716,8 @@ them can stop a run.
   never stops the run, and its text never goes into `report-ready`'s
   `--notes`.
 - **`Beyond the issue:` is the stopping line.** A non-empty value, anything
-  but `none`, is a **non-review item**. The driver posts it verbatim under
-  `Awaiting a ruling`, and the dispatched run ends
+  but `none`, is a **non-review item**. The driver posts it verbatim, under its
+  `N0.<i>` ID, under `Awaiting a ruling`, and the dispatched run ends
   `waiting: non-review items`; with the human present, the human rules on
   it. The driver does no classification of its own: it never judges the
   item "informational", "within scope", a sweep item or a fix, and never
@@ -711,6 +726,17 @@ them can stop a run.
   non-review item like any other; the human may rule it a sweep item, as
   [Documentation left for the sweep](#documentation-left-for-the-sweep)
   says.
+
+Every non-review item the run posts carries an `N0.<i>` ID, assigned by the
+driver before it posts, as the doctrine's `Write each item down at once` rule
+says ([§1.7](../../docs/paad-review-doctrine.md#17-creating-issues)).
+`<i>` continues from the highest `N0.<i>` in a trusted author's comment on the
+issue, read with `vrg-issue-read`, and starts at 1 when there is none. Items
+from one post take consecutive numbers. A security item takes `N0.S<i>`
+instead, as the doctrine says. The writer's `Beyond the issue:` line is posted
+verbatim under its ID, as `N0.<i>: <the line>`. A comment that lists an item
+with no ID is never posted: the driver re-reads the issue's trusted comments
+for the highest ID just before posting.
 
 A block of the previous definition, one with no `Beyond the issue:` line
 ([check 1](#check-the-writers-result)), is never silently accepted. Its
