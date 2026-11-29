@@ -234,8 +234,9 @@ post-finalization action — not the agent's.
 ### block-agent-merge
 
 **What.** Denies Bash tool invocations that call `gh pr merge`,
-`gh pr review --approve`, or the equivalent `gh api` calls —
-unconditionally.
+`gh pr review --approve` (or `-a`), or the equivalent `gh api` calls
+(the merge, reviews and review-events endpoints, and the GraphQL
+merge and review mutations) — unconditionally.
 
 **Why.** No agent merges a PR directly or approves one: a PR
 merges only through `vrg-submit-pr`, which opens it with auto-merge
