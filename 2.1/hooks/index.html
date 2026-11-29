@@ -801,6 +801,8 @@
       
         
       
+        
+      
     
     
     
@@ -853,6 +855,34 @@
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
             
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../releases/v2.1.108/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.1.108
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
               
             
               
@@ -6416,8 +6446,9 @@ automation owns it (a future close-analysis agent may).</p>
 post-finalization action — not the agent's.</p>
 <h3 id="block-agent-merge">block-agent-merge<a class="headerlink" href="#block-agent-merge" title="Permanent link">&para;</a></h3>
 <p><strong>What.</strong> Denies Bash tool invocations that call <code>gh pr merge</code>,
-<code>gh pr review --approve</code>, or the equivalent <code>gh api</code> calls —
-unconditionally.</p>
+<code>gh pr review --approve</code> (or <code>-a</code>), or the equivalent <code>gh api</code> calls
+(the merge, reviews and review-events endpoints, and the GraphQL
+merge and review mutations) — unconditionally.</p>
 <p><strong>Why.</strong> No agent merges a PR directly or approves one: a PR
 merges only through <code>vrg-submit-pr</code>, which opens it with auto-merge
 on, and <code>vrg-finalize-pr</code> only watches and settles. Skill prose saying "do
@@ -6452,7 +6483,10 @@ it leads: a path that leads out of <code>build/</code> through <code>..</code> o
 or through a <code>build</code> that is itself a symlink, is not allowed as
 <code>build/</code> scratch. A relative target path is denied. Without
 <code>python3</code> the hook denies every Write and Edit, wherever it points; a
-write whose path <code>python3</code> cannot normalise is denied.
+write whose path <code>python3</code> cannot normalise is denied. A path inside a
+git directory (the main <code>.git/</code> or a worktree's <code>.git/worktrees/&lt;name&gt;/</code>)
+is denied too: git reports no work tree there, and the hook fails
+closed rather than allow it.
 Design: <code>docs/specs/2026-05-09-worktree-write-guard-design.md</code>.
 Tests: <code>hooks/tests/block-worktree-bypass-write.test.sh</code>.</p>
 <p><strong>Alternative.</strong> Write to your assigned worktree's absolute path.</p>
@@ -6710,12 +6744,13 @@ forms, matched exactly, since the
 ID for a task with no
 plan task ID (an ad-hoc task, say); see its
 <a href="https://github.com/vergil-project/vergil-claude-plugin/blob/develop/skills/epic-implement/SKILL.md#3-work-the-runnable-frontier">Work the runnable frontier</a>
-section. The label leads with the task only when its ID is digits
-with at most one letter after them (<code>6</code>, <code>13b</code>); a task whose ID has
-another form (<code>D2</code>, <code>doc-review</code>) is labelled by its issue alone. In a
-<code>Batch</code> description the mod reads the IDs only up to the first that
-does not fit (<code>Batch 6/D2</code> is read as <code>Batch 6</code>), so <code>epic-implement</code>
-gives a batch the form with no ID when any member's ID does not fit.
+section. The label leads with the task when its ID is an optional letter, digits
+and an optional letter (<code>6</code>, <code>13b</code>, <code>D2</code>, <code>V1a</code>), or <code>doc-review</code>; a
+task whose ID has any other form is labelled by its issue alone. In a
+<code>Batch</code> description the mod reads the IDs in order, each one for as long
+as it fits, so <code>Batch 6/D2/doc-review</code> is labelled with all three.
+<code>epic-implement</code> gives a batch the form with no ID when any member's ID
+is missing or of another form.
 A fixture run's change, release and validation tasks take these forms
 too, so no task run goes out in a free-form wording such as
 <code>Fixture change &lt;repo&gt;#N</code>; the <a href="#guard-task-dispatch"><code>guard-task-dispatch</code></a>
@@ -6799,7 +6834,7 @@ while <code>vrg-finalize-pr</code> watches the PR to a merge or to a reason it
 cannot merge. No state is left where a PR is submitted but not
 finalized, so a session-end gate keyed to it has no correct trigger.</p>
 <p><strong>What replaces it.</strong> Nothing needs to: finalization is part of the
-submit. When a PR does not merge, <code>pr-watch</code> fixes it and reruns
+submit. When a PR does not merge, <code>pr-repair</code> fixes it and reruns
 <code>vrg-finalize-pr</code> itself after each fix. The retired
 <code>remind-finalize</code> PostToolUse hook (removed in #441) is gone for
 the same reason: a reminder to finalize after <code>vrg-submit-pr</code> has

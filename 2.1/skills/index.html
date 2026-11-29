@@ -801,6 +801,8 @@
       
         
       
+        
+      
     
     
     
@@ -853,6 +855,34 @@
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
             
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../releases/v2.1.108/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.1.108
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
               
             
               
@@ -5341,10 +5371,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#pr-watch" class="md-nav__link">
+  <a href="#pr-repair" class="md-nav__link">
     <span class="md-ellipsis">
       
-        pr-watch
+        pr-repair
       
     </span>
   </a>
@@ -5688,10 +5718,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#pr-watch" class="md-nav__link">
+  <a href="#pr-repair" class="md-nav__link">
     <span class="md-ellipsis">
       
-        pr-watch
+        pr-repair
       
     </span>
   </a>
@@ -5807,8 +5837,14 @@ human spec review → plan → plan pushback rounds → alignment rounds) and at
 the <strong>hard gates</strong> (merge review, the checks <code>vrg-submit-pr</code> and
 <code>vrg-finalize-pr</code> run, CI, and the human-only release). Between those,
 agents run these skills by the most efficient means available —
-<strong>sub-agents are encouraged</strong> for research fan-out and parallel work —
-and only stop mid-flight for a problem they cannot resolve. The plugin
+<strong>sub-agents are welcome</strong> for research fan-out and parallel work, under
+two rules: every change to a task's tracked files is written by the
+<code>vergil:implementer</code> agent (pinned to Haiku) under an <code>issue-implement</code>
+driver, and every other helper names its model by the
+<a href="../agents/models/#the-helper-model-rule">helper model rule</a> (a read-only
+search or exploration helper is <code>haiku</code>, any other helper is <code>sonnet</code>, and
+a design-review delegate is <code>opus</code>) — and only stop mid-flight for a
+problem they cannot resolve. The plugin
 no longer tunes agent behavior for continuous human observability; that
 older "Continuous Oversight" model is retired. The never-fabricate and
 never-suppress-a-gate rules are unaffected.</p>
@@ -5863,7 +5899,7 @@ unattended runner, <code>paad:paad-delegate</code>
 </tr>
 <tr>
 <td><a href="#epic-implement">epic-implement</a></td>
-<td>USER agent: drive an epic's tasks, or in its <code>adhoc</code> mode the ad-hoc tasks (org-wide or one repo), to their human gates — resume from the epic issue + plan, work the runnable frontier (sub-agents encouraged), batch what needs the human, including merge-review requests it drafts replies for; each task run submits its own PR and watches it to the merge, and after every merge it continues with the next runnable task; hands the terminal retrospective to <code>epic-retrospective</code>, which submits its PR</td>
+<td>USER agent: drive an epic's tasks, or in its <code>adhoc</code> mode the ad-hoc tasks (org-wide or one repo), to their human gates — resume from the epic issue + plan, work the runnable frontier (each task run is a <code>vergil:task-runner</code> agent), batch what needs the human, including merge-review requests it drafts replies for; each task run submits its own PR and watches it to the merge, and after every merge it continues with the next runnable task; hands the terminal retrospective to <code>epic-retrospective</code>, which submits its PR</td>
 <td>Current (2.1)</td>
 </tr>
 <tr>
@@ -5873,12 +5909,12 @@ unattended runner, <code>paad:paad-delegate</code>
 </tr>
 <tr>
 <td><a href="#issue-implement">issue-implement</a></td>
-<td>USER agent: implement an issue, validate to green, run <code>merge-review</code> (resuming a run stopped for a ruling), record the PR metadata with the eligibility line, then submit the PR itself and watch it to the merge; a list of issues becomes one batch PR</td>
+<td>USER agent: implement an issue (every change is written by the <code>vergil:implementer</code> agent), validate to green, run <code>merge-review</code> (resuming a run stopped for a ruling), record the PR metadata with the eligibility line, then submit the PR itself and watch it to the merge; a list of issues becomes one batch PR</td>
 <td>Current (2.1)</td>
 </tr>
 <tr>
 <td><a href="#merge-review">merge-review</a></td>
-<td>USER agent: the pre-PR merge review <code>issue-implement</code> (and <code>epic-create</code>, <code>epic-retrospective</code> and <code>hoshin</code> for their docs PRs) runs once validation is green, on every PR — one review by the read-only <code>merge-reviewer</code>, at most one fix and check, every stop through <code>vrg-ruling</code>, every item closed before handoff, an exemption only on the human's instruction, and a closing comment posted with <code>vrg-merge-review-close</code> as the PR's merge-review record, carrying the eligibility line for report-ready's notes; also the whole-branch review <code>pr-watch</code> runs on a fix to an open PR before it pushes</td>
+<td>USER agent: the pre-PR merge review <code>issue-implement</code> (and <code>epic-create</code>, <code>epic-retrospective</code> and <code>hoshin</code> for their docs PRs) runs once validation is green, on every PR — one review by the read-only <code>merge-reviewer</code>, at most one fix and check, every stop through <code>vrg-ruling</code>, every item closed before handoff, an exemption only on the human's instruction, and a closing comment posted with <code>vrg-merge-review-close</code> as the PR's merge-review record, carrying the eligibility line for report-ready's notes; also the whole-branch review <code>pr-repair</code> runs on a fix to an open PR before it pushes</td>
 <td>Current (2.1)</td>
 </tr>
 <tr>
@@ -5897,8 +5933,8 @@ unattended runner, <code>paad:paad-delegate</code>
 <td>Current (2.1)</td>
 </tr>
 <tr>
-<td><a href="#pr-watch">pr-watch</a></td>
-<td>USER agent: wait on a submitted PR with <code>vrg-pr-await</code> until it auto-merges (exit 0) or cannot merge (exit 1, with a reason), fix a failing check or conflict and stop for the human on any other reason, and handle review comments it reads itself; merge-review every fix but a clean rebase before pushing it, then rerun <code>vrg-finalize-pr</code> itself; on a batch PR, fold each fix into its issue's commit and run the batch check before every push</td>
+<td><a href="#pr-repair">pr-repair</a></td>
+<td>USER agent: repair a submitted PR that did not merge, waiting on it with <code>vrg-pr-await</code> until it auto-merges (exit 0) or cannot merge (exit 1, with a reason), fixing a failing check or conflict and stopping for the human on any other reason, and handle review comments it reads itself; merge-review every fix but a clean rebase before pushing it, then rerun <code>vrg-finalize-pr</code> itself; on a batch PR, fold each fix into its issue's commit and run the batch check before every push</td>
 <td>Current (2.1)</td>
 </tr>
 <tr>
@@ -6050,7 +6086,9 @@ the <code>issue-*</code> skills. Given an epic, it reconstructs state from the e
 issue and its referenced plan (the authoritative driver), works every
 currently-runnable task to its gate — routing by kind to
 <code>issue-implement</code> / <code>issue-validate</code> / <code>issue-deploy</code>, and <strong>dispatching
-parallel sub-agents where efficient</strong> — then batches everything needing
+each task run as a <code>vergil:task-runner</code> agent</strong> (in parallel where
+efficient, with no per-call <code>model</code>, so the agent's Sonnet pin applies) —
+then batches everything needing
 the human once and stops. It is stateless by design: re-invoking after a
 lost session re-derives position from GitHub.</p>
 <p>Its frontier is built from the <code>children</code> of <code>vrg-epic-audit --epic</code>: the
@@ -6170,7 +6208,10 @@ merge. After every merge it re-reads the epic and dispatches the next
 runnable task, stopping for the human only on a ruling, a failure, or a
 task blocked on a release or a human-gated deployment precondition. When
 the human reports a PR that did not merge, or asks for one to be fixed, it
-runs <code>pr-watch</code> on it at once and never hands the command back. It hands
+dispatches a new task run of the task's <code>issue-implement</code> (as
+<code>vergil:task-runner</code>) at once, whose driver runs <code>pr-repair</code> on the PR, so
+every fix runs in the task run. The main session never runs <code>pr-repair</code> on a
+task's PR itself and never hands the command back to the human. It hands
 the terminal retrospective to <code>epic-retrospective</code>, which merge-reviews
 and submits the retrospective's docs PR itself. It never cuts a release:
 releases and promotion stay human.</p>
@@ -6214,7 +6255,7 @@ deletes once <code>report-ready</code> succeeds.
 push step. The skill then submits the PR itself with <code>vrg-submit-pr</code>
 (never <code>--release</code>), which opens it with auto-merge on and always
 finalizes, and owns the PR until it merges or needs the human: on a PR
-that does not merge it runs <a href="#pr-watch">pr-watch</a>, which fixes it,
+that does not merge it runs <a href="#pr-repair">pr-repair</a>, which fixes it,
 merge-reviews each fix and reruns <code>vrg-finalize-pr</code> itself. A watch that
 exits 6 (<code>held by release</code>) is not a failure: the agent reports the release
 it names and re-runs the same watch, and never turns auto-merge on by hand.
@@ -6242,10 +6283,34 @@ ruling needed.</p>
 <p>A documentation fix a run leaves for the epic's documentation-review sweep
 is recorded on that epic's documentation-review bookend. A proxy task has
 no bookend of its own: its sweep items go on the <strong>primary's</strong> bookend, the
-primary read from <code>vrg-epic-audit --epic &lt;proxy ref&gt;</code>, and a link-drift
-exit 1 there stops the run. An ad-hoc task has no bookend at all: a
+primary read from <code>vrg-epic-audit --epic &lt;proxy ref&gt;</code>, and an exit 1 there,
+with no JSON (proxy link drift or chain drift), stops the run. The audit's
+<code>children</code> are the items of the epic's whole chain (the epic and every
+continuation past GitHub's 100-sub-issue limit, the continuations themselves
+left out) plus its proxy tasks. An ad-hoc task has no bookend at all: a
 documentation gap it finds outside its scope is a follow-up for the
 human's ruling.</p>
+<p>The driver does not edit the task's tracked files itself. Every change to
+them, code, docs and config alike, is written by the <code>vergil:implementer</code>
+agent, pinned to Haiku and dispatched with no <code>model</code> on the first try; one
+retry after a failure passes <code>model: "sonnet"</code>, the only form the
+<code>guard-task-dispatch</code> hook allows. The exceptions are a security item's fix
+and the conflicts of a stopped rebase, which the driver makes itself under
+a driver-work marker. The driver then checks the writer's result before
+anything reads it: the result block is well formed, the tree is clean, the
+commits are on the branch, its own <code>vrg-validate</code> is green at HEAD, and
+every commit is on the writer-commits ledger, kept with
+<code>vrg-writer-ledger add</code> and checked with <code>vrg-writer-ledger check</code> in the
+task's state directory in the main clone. A block missing one of its lines
+is a stale agent definition: the run stops with a <code>/reload-plugins</code> hint,
+undoing the dispatch's commits and keeping its changes uncommitted. The
+writer's <code>Notes:</code> line is informational; a non-empty <code>Beyond the issue:</code>
+line is a non-review item, posted with <code>vrg-non-review-item post</code> under its
+<code>N0.&lt;i&gt;</code> ID, and a dispatched run stops <code>waiting: non-review items</code>. The
+driver keeps its shell in the main clone and reaches the worktree only
+through subshells, <code>vrg-git -C</code> or absolute paths. See the
+<a href="../agents/#implementer-agent">implementer agent</a> and the
+<a href="https://github.com/vergil-project/vergil-claude-plugin/blob/develop/skills/issue-implement/SKILL.md#the-writer">writer section of the skill</a>.</p>
 <p>Given a list of same-epic issues, it implements them as one <strong>batch</strong>:
 <code>vrg-pr-workflow batch-start</code> checks the batch's hard rules and records
 the list and a fixed base, then each issue is implemented, validated,
@@ -6263,8 +6328,9 @@ batch worktree goes only once every such issue's work is carried over or
 dropped on purpose.
 A fix to a finished issue's commit in a running batch is folded into that
 commit (<code>fixup!</code> and autosquash), and that issue and every later one are
-merge-reviewed again before handoff, since a rewrite voids the record of
-each later commit; <code>vrg-pr-workflow batch-gates</code> confirms every commit is
+merge-reviewed again before handoff, since the gate chains the batch in
+order: a rewrite makes each later record out of date, as it predates the
+new review of the earlier commit; <code>vrg-pr-workflow batch-gates</code> confirms every commit is
 covered before <code>report-ready</code>. A clean rebase onto <code>origin/develop</code> before
 handoff is allowed: it voids no record and leaves the batch markers as
 they are. A fold or a rebase that conflicts is a batch stop.</p>
@@ -6304,7 +6370,11 @@ computing the head and the change fingerprint itself. That comment is the
 PR's <strong>merge-review record</strong>: <code>vrg-submit-pr</code>, finalize's watch and the
 daily audit read it back, and a PR with no record covering its change is
 refused. The fingerprint is of the branch's own changed lines, so a clean
-rebase keeps the record.</p>
+rebase keeps the record. Under an <code>issue-implement</code> run, which has a writer,
+the fix step hands the code edits to <code>vergil:implementer</code> and leaves a
+security fix to the driver; the docs-PR skills (<code>epic-create</code>,
+<code>epic-retrospective</code> and <code>hoshin</code>) have no writer, so the caller makes the
+fix.</p>
 <p>The one skip is a <strong>merge-review exemption</strong>, requested only on the
 human's instruction, before the review step comment is posted, through a
 typed <code>vrg-ruling</code> request the human answers with a <code>Decision: approve</code>
@@ -6330,7 +6400,7 @@ review an issue while later issues' commits sit on the branch, after a
 fix folded into that issue's commit: its fixups fold into that commit
 only, and the base is read afresh after a fold or a clean rebase. See its
 <a href="https://github.com/vergil-project/vergil-claude-plugin/blob/develop/skills/merge-review/SKILL.md#in-a-batch">In a batch</a> section.</p>
-<p>A fix to an open PR, which <code>pr-watch</code> reviews before it pushes, is
+<p>A fix to an open PR, which <code>pr-repair</code> reviews before it pushes, is
 reviewed as the whole branch against <code>origin/develop</code>, and every step
 passes <code>--pr &lt;PR_URL&gt;</code> to <code>vrg-merge-review-request</code>. On a batch PR the
 request then carries every batch issue's scope and the issue each commit
@@ -6341,13 +6411,13 @@ scope. See its
 before <code>vrg-pr-workflow report-ready</code>, by <code>epic-create</code>,
 <code>epic-retrospective</code> and <code>hoshin</code> on their docs PRs at the same point,
 and again on the same task to resume
-a run stopped for a ruling. Also run by <code>pr-watch</code> on a fix to an open,
+a run stopped for a ruling. Also run by <code>pr-repair</code> on a fix to an open,
 submitted PR (any fix but a rebase that resolves no conflict), before it
 pushes: a whole-branch review against <code>origin/develop</code>, with
 <code>--pr &lt;PR_URL&gt;</code> on every step. That run has no report-ready: its outcome
 is the closing comment on the task issue, which adds a
 <code>Branch as reviewed: &lt;yes | no&gt;</code> line saying whether the human's rulings
-left the reviewed branch as it was. <code>pr-watch</code> pushes on <code>eligible</code>, on
+left the reviewed branch as it was. <code>pr-repair</code> pushes on <code>eligible</code>, on
 <code>not-eligible (&lt;reason&gt;)</code> once every ruling the run asked for is
 answered, and on <code>exempt</code>, reporting the eligibility or exemption line
 (and the branch-as-reviewed line) with the push. The files, schemas and the result check follow
@@ -6426,15 +6496,15 @@ support, container images, shared CI workflows or release tooling:
 &lt;owner/repo#N&gt; [--after …]</code>.</p>
 <p><strong>Status.</strong> Current (Vergil 2.1). Requires <code>vrg-issue-create</code> with
 operational body files (vergil-tooling 2.1.309 or later).</p>
-<h2 id="pr-watch">pr-watch<a class="headerlink" href="#pr-watch" title="Permanent link">&para;</a></h2>
-<p><strong>What it does.</strong> USER-identity post-submit loop. <code>vrg-submit-pr</code> opens
+<h2 id="pr-repair">pr-repair<a class="headerlink" href="#pr-repair" title="Permanent link">&para;</a></h2>
+<p><strong>What it does.</strong> USER-identity repair of a submitted PR that did not merge. <code>vrg-submit-pr</code> opens
 each PR with auto-merge on, so a PR lands by itself once its required
-checks are green. pr-watch blocks on <code>vrg-pr-await &lt;PR&gt;</code>, which waits for
+checks are green. pr-repair blocks on <code>vrg-pr-await &lt;PR&gt;</code>, which waits for
 the merge for up to <code>$VRG_FINALIZE_DEADLINE</code> (7200s by default). It is one
 wait per pass, never polled: a background command where the harness
 notifies on its exit (Claude Code stops a foreground command at 600s), and
 otherwise a foreground wait kept under the harness's command timeout and
-repeated on <code>timed_out</code> up to the full deadline. Exit 0 means the PR merged and the watch is done; exit 1 means
+repeated on <code>timed_out</code> up to the full deadline. Exit 0 means the PR merged and the wait is done; exit 1 means
 it cannot merge, and the JSON's <code>reason</code> names why. A failing required
 check (<code>check_failed</code>) or a conflict with <code>develop</code> (<code>conflict</code>) is fixed
 and pushed, and the wait runs again. A required check cancelled with no
@@ -6444,7 +6514,7 @@ again; a check cancelled by a superseding run counts as pending, so it is
 never reported. A closed PR, an orphaned check or the deadline passing
 (<code>timed_out</code>) stops for the human.
 Any other exit is a tool error and stops it too. A new review never ends
-the wait, so pr-watch reads the PR's review, conversation and inline
+the wait, so pr-repair reads the PR's review, conversation and inline
 comments itself, before each wait and after it returns, through
 <code>vrg-issue-read --pr</code> (never a raw read), which prints only the items a
 trusted identity wrote, each under its role, and reports the rest as
@@ -6475,6 +6545,11 @@ and the driver chooses whether to wait, hold the fix or stop; a run told to
 wait pushes with <code>--wait-for-release</code>. A logbook PR (one titled
 <code>Logbook:</code>) is no exception:
 every fix to it is merge-reviewed like any other.</p>
+<p><code>issue-implement</code>'s driver passes "writer", so on a task's PR every fix to
+code (a CI fix, a review-comment change, a rebase's re-validation) is made by
+<code>vergil:implementer</code>, with the driver's diagnosis in its prompt and its
+result checked. A standalone run, or one under a docs-PR skill, has no
+writer and makes the fix itself.</p>
 <p>On a batch PR (one whose body has more than one <code>Closes</code> line), every fix
 is a <code>vrg-commit --fixup</code> of its issue's commit, folded with
 <code>vrg-git rebase -i --autosquash</code> onto the branch's merge base with
@@ -6485,15 +6560,19 @@ rebase included, it runs
 to be pushed, and refuses to push on a non-zero exit. A fix owned by no
 single issue, or a fold that conflicts, stops for the human. A fix to one
 issue's commit also makes each later issue's commit due for merge review
-again before the push, since its record covers every commit before it. See its
-<a href="https://github.com/vergil-project/vergil-claude-plugin/blob/develop/skills/pr-watch/SKILL.md#batch-prs--fold-every-fix-into-its-issues-commit">Batch PRs</a>
+again before the push, since the gate counts its record only if posted at or
+after the review of the commit before it. See its
+<a href="https://github.com/vergil-project/vergil-claude-plugin/blob/develop/skills/pr-repair/SKILL.md#batch-prs--fold-every-fix-into-its-issues-commit">Batch PRs</a>
 section.</p>
 <p><strong>When to use.</strong> It is the skill the USER agent uses to repair a
-submitted PR that did not merge. The agent runs it itself, at once, when
-<code>vrg-finalize-pr</code> reports a PR as not merged, when the human reports a red
-check or a conflict, or when the human asks for a PR to be fixed or
-watched; it never hands the <code>/vergil:pr-watch &lt;PR_URL&gt;</code> command back to the
-human. It does not start while <code>vrg-submit-pr</code> or <code>vrg-finalize-pr</code> is
+submitted PR that did not merge. An <code>issue-implement</code> driver, a task run
+included, runs it at once after its own submit or finalize reports the PR
+not merged; a standalone run is the agent's, when the human reports a red
+check or a conflict, or asks for a PR to be fixed.
+<code>epic-implement</code>'s main session never runs it on a task's PR: when the human
+reports one that did not merge, it dispatches a task run of <code>issue-implement</code>,
+whose driver runs it. The agent never hands the <code>/vergil:pr-repair &lt;PR_URL&gt;</code>
+command back to the human. It does not start while <code>vrg-submit-pr</code> or <code>vrg-finalize-pr</code> is
 still watching the PR; <code>issue-implement</code> runs it after its own submit
 reports the PR not merged, and on one that merged to read the review
 comments posted during the wait.</p>
@@ -6709,8 +6788,8 @@ before anything is pushed. The run then submits the logbook PR itself
 with <code>vrg-submit-pr</code>, never with <code>--release</code>, like the other docs PRs: the
 human's approval of the full text is the review's sign-off, and releases
 stay human actions. Its task closes through the <code>vrg-finalize-pr</code> that
-submit always runs; a PR that does not merge is watched and fixed by
-<a href="#pr-watch">pr-watch</a>, which merge-reviews each fix like any other. A logbook task lives under the hoshin epic, which
+submit always runs; a PR that does not merge is repaired by
+<a href="#pr-repair">pr-repair</a>, which merge-reviews each fix like any other. A logbook task lives under the hoshin epic, which
 <a href="#epic-implement">epic-implement</a> and <a href="#issue-implement">issue-implement</a>
 refuse.</p>
 <p><strong>When to use.</strong> At the start of each working day, <code>/vergil:hoshin start</code>
