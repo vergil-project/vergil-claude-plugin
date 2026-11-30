@@ -96,6 +96,17 @@ merge-review request and its response, where `vrg-scope-change` refuses.
 A run that `epic-implement` dispatches drafts none: the main session
 drafts it at the gate.
 
+A Tier A item, and a Tier B item settled by a cited spec or plan passage or
+by a cited engineering principle, needs no `Scope change`, even where its
+ruling alters a form, command, step, location or method the issue spells out
+([§1.7, "Scope changes"](../../docs/paad-review-doctrine.md#17-creating-issues)).
+With the human present, the gate presents every Tier C item with its
+recommendation and the human answers once: accept every recommendation, or
+accept all but named items with the ruling for each exception. The agent
+then posts every `Human ruling:` line from that answer, and every ruling that
+changes scope goes into one drafted text, through one
+`vrg-ruling draft-scope`, so the human runs one `vrg-scope-change` per task.
+
 ## Preflight
 
 ### Keep the shell in the main clone
@@ -720,17 +731,104 @@ them can stop a run.
   [Execute efficiently](#execute-efficiently--trust-and-escalate) says. It
   never stops the run, and its text never goes into `report-ready`'s
   `--notes`.
-- **`Beyond the issue:` is the stopping line.** A non-empty value, anything
-  but `none`, is a **non-review item**. The driver posts it verbatim, under its
-  `N0.<i>` ID, under `Awaiting a ruling`, and the dispatched run ends
-  `waiting: non-review items`; with the human present, the human rules on
-  it. The driver does no classification of its own: it never judges the
-  item "informational", "within scope", a sweep item or a fix, and never
-  carries it into `report-ready`'s `--notes`. An empty field or `none`
-  never stops the run. A documentation fix the writer reports there is a
-  non-review item like any other; the human may rule it a sweep item, as
+- **`Beyond the issue:` is the triage input.** A non-empty value, anything
+  but `none`, is one or more **non-review items** for the driver to triage
+  under [Triage](#triage) below. It never stops the run by itself. The
+  driver never carries an item into `report-ready`'s `--notes`, except the
+  tally line that [Record the PR metadata](#record-the-pr-metadata-and-hand-off)
+  names, and it counts an item settled only by its record. An empty field or
+  `none` never stops the run. A documentation fix the writer reports there is
+  triaged like any other item, and the human may rule it a sweep item, as
   [Documentation left for the sweep](#documentation-left-for-the-sweep)
   says.
+
+#### Triage
+
+The driver triages each item of the writer's `Beyond the issue:` line, in
+this order, before it posts anything.
+
+1. **Fetch the design sources.** Run `vrg-design-sources fetch --issue <ref>
+   --out <dir>`, and `vrg-engineering-principles --rev <base_sha>` in the
+   task repo's main clone. `<base_sha>` is the merge-base of the task branch
+   with `origin/develop`, computed as `vrg-merge-review-request` computes the
+   request's `base_sha`; the same value goes to `post --base` in item 4. If
+   `origin/develop` moves before the merge review, the reviewer checks each
+   principle citation against its own extraction at the request's
+   `base_sha`, and one that is no longer verbatim there is `out-of-scope`,
+   so it goes to the human.
+   - Exit 3 from the fetch: nothing can be cited from a spec or plan.
+   - Exit 4 from the fetch, or exit 1 from either command: treat every item
+     needing a citation from that source as Tier C, and name the failure in
+     the item.
+2. **Tier each item** with the rubric below, which is this skill's own.
+   - **Tier A, conformance.** Names forced by lint rules; extra tests, test
+     helpers and fixtures; files touched only to keep the build or tests
+     green; documentation the issue asked for; wording. The driver accepts
+     the item and records it tagged A. The run does not stop.
+   - **Tier B, settled by the design or the principles.** A departure from
+     the literal issue or plan that a spec or plan passage, or an engineering
+     principle, determines. The driver decides it and cites the passage. A
+     principle is cited by its leading sentence, verbatim, as
+     `vrg-engineering-principles` prints it; general best practice is not a
+     citation, and an item that rests on it is Tier C.
+   - **Tier C, genuine judgment.** Scope added or dropped; a change to a
+     contract with an external consumer; behaviour the spec leaves open;
+     anything the driver cannot settle by citing a passage. The run stops for
+     the human under `Awaiting a ruling`, and the item carries the driver's
+     recommendation.
+   - **Gate and configuration paths are never Tier A.** A change to a CI
+     workflow, lint or test configuration, a hook or the validate
+     configuration is Tier C, whatever reason the writer gives. The paths,
+     matched against repo-relative paths:
+     - `.github/workflows/**` and `.github/actions/**`;
+     - `.claude/**`, `hooks/**` and `scripts/bin/validate-custom`;
+     - `vergil.toml`, `.pre-commit-config.yaml`, `.markdownlint*`,
+       `.yamllint*`, `.shellcheckrc` and `.hadolint.yaml`;
+     - `pyproject.toml`, `ruff.toml`, `.ruff.toml`, `setup.cfg`, `tox.ini`,
+       `pytest.ini`, `.coveragerc` and a root `conftest.py`;
+     - `package.json`, `tsconfig*.json`, `eslint.config.*`, `.eslintrc*`,
+       `.prettierrc*`, `biome.json`, `vitest.config.*` and `jest.config.*`;
+     - `Cargo.toml`, `clippy.toml`, `rustfmt.toml`, `.rustfmt.toml`,
+       `deny.toml` and `rust-toolchain*`;
+     - `actions/**/action.yml` and `actions/**/*.sh` in vergil-actions.
+   - **Tier A's allow-list.** A file touched only to keep the build or tests
+     green is Tier A only as a source or test file, by the source extensions
+     in vergil-tooling's `src/vergil_tooling/lib/languages.py` for the task
+     repo's languages, and only when it is not on the list above. Every other
+     file, of a listed language or of none, is Tier C.
+   - **"Tiers A and B cover only the task's own work."** A change counts only
+     inside the code the task's issue or plan entry directs it to change.
+     Work the plan assigns to another task is Tier C, and so is an item about
+     a problem anywhere else, or one that needs a follow-up issue, whatever
+     its category or principle.
+   - **"A spec or plan citation must bear on this task's issue."**
+   - **"When unsure, Tier C."**
+   - **"Security items are never tiered."** They are screened against
+     [§1.6](../../docs/paad-review-doctrine.md#16-security-findings) first, as
+     [Execute efficiently](#execute-efficiently--trust-and-escalate) says, and
+     keep their own path.
+3. **Carry out each Tier B ruling that needs a change first.** Re-dispatch
+   the writer with the ruling as its change, under
+   [Escalation](#escalation)'s budget. Once the change is committed, the item
+   stays Tier B. If it cannot be made (a second failure), the item becomes
+   Tier C, its recommendation naming the ruling and the failure.
+4. **Write one JSON item file per item**, and only then post. A file is one
+   JSON object with the keys `tier` (`"A"`, `"B"` or `"C"`), `text`, `cites`
+   for a Tier B item (`{"source": "spec" | "plan" | "principle", "ref": <str>}`)
+   and `recommend` for a Tier C item (`{"word": <ruling word>, "direction":
+   <str>}`, the word one of `fix`, `accept`, `decline`, `dismiss` or `file`),
+   and no other key. Post the settled items (Tier A, and Tier B whose ruling
+   is carried out) in one `vrg-non-review-item post --base <base_sha>`, and
+   the Tier C items in another. A driver ruling is never posted for a ruling
+   not carried out.
+5. **Stop only on a pending Tier C item.** Run `vrg-non-review-item status
+   --issue <ref> --json`. Exit 0: every item is settled, and the run goes on.
+   Exit 3: a Tier C item is pending, and the run stops `waiting: non-review
+   items`. Exit 1 (a read failure, a malformed record or a pre-release
+   `Awaiting a ruling` comment): stop the run as a named failure, relaying the
+   tool's message whole to the human, the comment it names and its
+   delete-and-re-run remedy included. Never treat it as items pending or as
+   settled.
 
 Every non-review item the run posts carries an `N0.<i>` ID, assigned by the
 driver before it posts, as the doctrine's `Write each item down at once` rule
@@ -741,12 +839,15 @@ The driver does this with `vrg-non-review-item`, never by hand:
   the next non-review item would get. `<i>` continues from the highest
   `N0.<i>` in a trusted author's comment on the issue, and starts at 1 when
   there is none.
-- `vrg-non-review-item post --issue '<owner>/<repo>#<N>' --item-file FILE`,
-  repeated with `--item-file` for each item, posts the items in one comment
-  under `Awaiting a ruling`. Each file holds one item's text with no ID in
-  it; the tool assigns the consecutive `N0.<i>` IDs from one post and
-  refuses a malformed item. The writer's `Beyond the issue:` line goes in
-  its file verbatim, and is posted under its ID, as `N0.<i>: <the line>`.
+- `vrg-non-review-item post --issue '<owner>/<repo>#<N>' [--base <base_sha>]
+  --item-file FILE`, repeated with `--item-file` for each item, posts the
+  items of one call in one comment: the settled items in a comment that asks
+  for no ruling, the Tier C items under `Awaiting a ruling`. Each file is the
+  JSON item of [Triage](#triage) item 4, with no ID in it; the tool assigns
+  the consecutive `N0.<i>` IDs from one post, refuses a malformed item, and
+  renders each as `- N0.<i> [<tier>]: <text>`. The writer's
+  `Beyond the issue:` line goes into its item's `text` verbatim. `--base` is
+  needed when any item cites a principle.
 
 A security item takes `N0.S<i>` instead, as the doctrine says; the tool
 assigns only the `N0.<i>` form, and a security item is never posted through
@@ -974,8 +1075,11 @@ They have no writer, so they run merge review without one.
 every non-review item of the task is settled: the skill's
 [non-review gate](../merge-review/SKILL.md#non-review-items-first) runs
 before its first post, whatever the review decided. An item is settled
-only once a trusted author's ruling line for it (§1.7) is on the issue;
-listing it under `Awaiting a ruling` does not settle it. With the human
+only once one of §1.7's settling records for it is on the issue: its
+`Human ruling:` line, its `Recorded:` line for a security item, or its
+Tier A or Tier B entry in a settled machine record. The state of each item
+comes from `vrg-non-review-item status --issue <ref> --json`. Listing it
+under `Awaiting a ruling` does not settle it. With the human
 present (the human started this skill in this session and answers you
 directly), settle each pending item in the terminal and post its ruling
 line; a `fix` among them is committed and validated to green (in an
@@ -983,9 +1087,11 @@ line; a `fix` among them is committed and validated to green (in an
 there the writer makes it, as [The writer](#the-writer) says, and a security
 item's fix is yours), and the
 skill then reviews afresh, since `HEAD` has moved. Any other run (dispatched by `epic-implement` or by any other
-driver, or unsure which it is) never decides an item itself: the gate
+driver, or unsure which it is) never decides a Tier C item itself: the gate
 posts the pending items and ends `waiting: non-review items`, and so does
-any run that cannot show every item settled. A run re-dispatched for such
+any run that cannot show every item settled. A Tier A or Tier B item is
+settled by its record from the driver's [Triage](#triage), and this run
+decides none. A run re-dispatched for such
 a task, with their rulings in its prompt, carries them out first (a `fix`
 included, since the task is still being implemented: the writer
 commits it and validates to green, a security item's fix being yours, as
@@ -1025,15 +1131,20 @@ issue's trusted reads, not from memory:
   previous rule (a block with no `Beyond the issue:` line, as
   [The writer's notes](#the-writers-notes) says), or does the run's own
   `Awaiting a ruling` post hold such an item?
-- **(b)** If so, has a trusted author's ruling line for each such item
-  been posted on the issue?
+- **(b)** If so, does `vrg-non-review-item status --issue <ref> --json`
+  exit 0? Each item's state comes from that call: a Tier A or Tier B item is
+  settled by its record, and any other by a trusted author's `Human ruling:`
+  line (or, for a security item, its `Recorded:` line). Only exit 0 holds (b).
 
-If an item has no ruling line, do not run `report-ready`. It is a
-non-review item, and the run stops as
-[The writer's notes](#the-writers-notes) says. This checklist covers the
-writer's items only, with no classification of them: a documentation fix
-the writer reports under `Beyond the issue:` is a non-review item and
-blocks the call until the human rules on it.
+If the call exits 3, an item is not settled and the run stops as
+[The writer's notes](#the-writers-notes) says. Any other exit is a named
+failure under [Triage](#triage) item 5: do not run `report-ready`. This
+checklist covers the writer's items only: a documentation fix the writer
+reports under `Beyond the issue:` is triaged like any other item, and only a
+pending Tier C item blocks the call until the human rules on it.
+
+Before the call, run `vrg-non-review-item tally --issue <ref> --post`, and
+put its line in `--notes` as the one writer-derived line allowed there.
 
 The call:
 
@@ -1047,18 +1158,20 @@ vrg-pr-workflow report-ready --issue <N> \
 The `--notes` carry the merge review's eligibility line,
 `Merge review: done: <eligible | not-eligible (<reason>)>; accepted-risk <w>`,
 exactly as the skill gave it (it is also the first line of the closing
-comment on the issue) or, on `exempt`, the exemption line, then what a
-reviewer needs to know about the change, and any non-review item that is
+comment on the issue) or, on `exempt`, the exemption line, then the tally
+line from the checklist above, then what a reviewer needs to know about the
+change, and any non-review item that is
 not a writer's `Beyond the issue:` item and was found after the review's
 step comment was posted (still listed under `Awaiting a ruling`
 ([doctrine §1.7](../../docs/paad-review-doctrine.md#17-creating-issues))).
 Such an item is still a non-review item, not a decision the run made.
 One pending before then stops the run at merge review's non-review gate
 and never travels in the notes. A writer's `Beyond the issue:` item or a
-writer's `Notes:` text never goes in `--notes`: a `Beyond the issue:` item
-must already hold a ruling line, or the checklist above stops the run. The merge review leaves nothing awaiting a ruling, so the
-notes carry no merge-review item. Security items appear only as counts. Show the human
-the same summary.
+writer's `Notes:` text never goes in `--notes`, except through the tally
+line: a `Beyond the issue:` item must already be settled, or the checklist
+above stops the run. The merge review leaves nothing awaiting a ruling, so
+the notes carry no merge-review item. Security items appear only as counts.
+Show the human the same summary.
 
 **Once `report-ready` has succeeded, delete the merge-review directory**,
 and the task's `issue-implement/<N>/` if it is then empty, from the main

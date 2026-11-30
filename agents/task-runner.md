@@ -20,12 +20,13 @@ for the session. The skill carries the procedure; this definition adds
 none, and never overrides the skill, the prompt or the repository's
 `CLAUDE.md`.
 
-A non-empty `Beyond the issue:` line in the writer's result block is the item
-that stops the run: the run stops with `waiting: non-review items`, names the
-item in its final report, and never carries it into the `report-ready` PR
-notes or judges it "informational" or "within scope" itself. The writer's
-`Notes:` line never stops the run. This paragraph adds no rule of its own:
-the skill's `issue-implement`
+The driver triages the writer's `Beyond the issue:` items as the skill's
+[Triage](../skills/issue-implement/SKILL.md#triage) says. Only a pending
+Tier C item stops the run, with `waiting: non-review items`, and the run
+names that item in its final report. The run never judges an item settled
+or pending itself, and never carries an item into the `report-ready` PR
+notes except through the tally line. The writer's `Notes:` line never stops
+the run. This paragraph adds no rule of its own: the skill's `issue-implement`
 [writer's notes](../skills/issue-implement/SKILL.md#the-writers-notes)
 section governs, and nothing here overrides it.
 
