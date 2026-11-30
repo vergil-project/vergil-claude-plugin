@@ -229,6 +229,7 @@ A backward-looking record, **short and scannable up top, detail below**:
   landing view: *here is the bulk of what was done.*
 - **§1 How the plan evolved** — a **synthesized narrative** from `plan.md`'s
   "Evolution during execution" log (the *why* behind deviations, not a copy).
+  §0 also carries the **Triage** table ([below](#the-triage-table)).
 - **§2 Lessons learned** — transferable insight; same/different next time.
 - **§3 Compromises & tradeoffs** — corners cut, debt knowingly incurred, and the
   reasoning.
@@ -281,10 +282,26 @@ table, one row per window, never prose of raw timestamps:
 ### Sourcing §0 — queried facts, never invented
 
 Assemble §0 from **queried data**: `vrg-epic-audit` for the epic's task/PR graph,
-plus `vrg-gh` for PR titles, merge dates, and releases. Anything you cannot
+plus `vrg-gh` for PR titles, merge dates, and releases, and
+`vrg-non-review-item tally --issue <ref> --json` for each task's row of the
+Triage table. Anything you cannot
 determine is marked **unknown** — never invented. A retrospective that guesses at
 its own PR list is exactly the failure this rule prevents (no-fabrication
 doctrine).
+
+### The Triage table
+
+§0 gets a **Triage** table, one row per task of the epic, from
+`vrg-non-review-item tally --issue <ref> --json` run for each task (the
+`<ref>` is the task's issue). Its columns are, in order: the task, its
+Tier A, Tier B and Tier C items, untiered items, legacy comments, the merge
+review's out-of-scope and defect findings, the human's rulings by ruling word
+(accept, fix, decline, dismiss, file), and matched/total (the rulings that
+used the same word as their item's recommendation, over all the rulings).
+A totals row sums each column and gives the match rate. A task from before
+the triage release still gets a row: its legacy comments show in their
+column, and it is never left out. Nothing in the retrospective acts on these
+numbers; the table only reports them.
 
 ### A security epic — the public-wording rule
 

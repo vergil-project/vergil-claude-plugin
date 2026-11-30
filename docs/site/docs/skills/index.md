@@ -225,6 +225,13 @@ its **proxy tasks**, the tasks of the effort filed in another org under
 that org's proxy epic. A proxy task is driven from the primary epic like
 any other task, through the same skills and gates, and plan evolution that
 concerns it is recorded in the primary's plan, since a proxy has no plan.
+Once the plan is published, the only change `epic-implement` makes to it
+without a human approval is a new entry under its `## Evolution during
+execution` section, citing the human's scope change, ruling or approved new
+issue. An entry's one effect on a run is to add a stop, never to widen
+scope; any other spec or plan change is handed to the human as the
+`vrg-design-approval` command, as a stop.
+
 A child the audit reports `blocked` (one with open issues in its
 `open_blockers`, from native blocked-by links or trusted `Blocked-by:`
 body lines) stays off the frontier even when the plan names no blocker
@@ -249,6 +256,15 @@ own non-review items. A ruling there that changes a task's scope is drafted
 at the gate with `vrg-ruling draft-scope`, and the human posts it as
 themselves with the `vrg-scope-change` command it prints before the task is
 dispatched; the agents never post scope changes themselves.
+
+At the gate, `epic-implement` presents every run's pending Tier C items
+together, each with its recommendation. The human answers once: accept every
+recommendation, or accept all but named items with the ruling for each
+exception. The main session posts no `Human ruling:` line itself: it passes
+each task's rulings that have no trusted author's ruling or `Recorded:` line
+yet to one new run of that task, which posts each `Human ruling:` line once it
+has carried the ruling out. The rulings that change scope are bundled into one
+drafted text per task, so the human runs one `vrg-scope-change` per task.
 
 A deployment task whose `issue-deploy` run ended `waiting: human-run steps`
 also waits at the gate: `epic-implement` shows each step's precondition
@@ -379,6 +395,14 @@ either proxy link drift (a broken or disagreeing `Primary:`/`Proxy:` link)
 or chain drift (a container that breaks a chain rule, named on stderr with
 the container and the rule): either way, it shows the error and stops,
 since the gate cannot see every task until the drift is fixed.
+
+Its §0 carries a **Triage** table with one row per task, from
+`vrg-non-review-item tally` for each task: the Tier A, B and C items, untiered
+and legacy comments, the merge review's out-of-scope and defect findings, the
+human's rulings by word, and the match rate of those rulings against the
+recommendations, with a totals row. A task from before the triage release
+keeps its row, with its legacy comments. The table reports the numbers and
+nothing in the retrospective acts on them.
 
 **When to use.** To finish an epic — "run the retrospective", "close out this
 epic", "we're done with this epic".
