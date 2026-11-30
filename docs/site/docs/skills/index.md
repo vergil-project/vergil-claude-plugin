@@ -567,6 +567,19 @@ belongs to, and the reviewer judges each commit against its own issue's
 scope. See its
 [Fix to an open PR](https://github.com/vergil-project/vergil-claude-plugin/blob/develop/skills/merge-review/SKILL.md#fix-to-an-open-pr) section.
 
+**Design sources and the non-review gate.** The review's design sources come
+from `vrg-design-sources fetch`: the epic's spec and plan, or a proxy task's
+primary's. Exit 3 (no design source) is no stop. Exit 4 stops the run with
+`D2`, which has no `proceed-without`: a proxy task, or an epic whose sources
+cannot be determined, is never reviewed against nothing. Exit 1 stops it
+with `D1`. Before its first post, the run takes each non-review item's state
+from `vrg-non-review-item status --json`. An item is settled only by its
+settling record on the issue (a `Human ruling:` line, a `Recorded:` line for
+a security item, or a settled Tier A or Tier B machine record). A dispatched
+run posts each pending item as a Tier C item under `Awaiting a ruling`, with
+its recommendation, and stops `waiting: non-review items`. Merge review never
+tiers or settles an item itself.
+
 **When to use.** Run by `issue-implement` once validation is green and
 before `vrg-pr-workflow report-ready`, by `epic-create`,
 `epic-retrospective` and `hoshin` on their docs PRs at the same point,

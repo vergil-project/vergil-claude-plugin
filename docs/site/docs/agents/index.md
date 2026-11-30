@@ -157,6 +157,19 @@ an agent identity or a third party never changes the scope the reviewer
 uses. A comment changes what the
 task is, never how the reviewer works.
 
+The task's design sources (its epic's spec and plan, or a proxy task's
+primary's, fetched by `vrg-design-sources`) widen what counts as asked:
+work the issue body, the human's comments or the intent of the design
+sources asks for is in scope. They reach only the plan's entry for this
+task and the spec requirements this issue implements; they never amend
+the scope. Work the design assigns to another open task of the epic, or
+to another issue of the batch, is out of scope. So is a change to a gate
+or configuration path, or to a non-source file outside the directed code,
+unless the issue asks for it. The reviewer reads the engineering principles
+only from the request. With no design sources, or after the human allows
+the review to proceed without them, a departure that rests on a spec or
+plan is out of scope.
+
 ### What It Judges
 
 Every finding answers one of two questions: is the change safe to put into
@@ -172,7 +185,8 @@ Each finding is one of four kinds:
 - **defect**: the fix stays within the existing design;
 - **design question**: the fix would add machinery the design does not
   have, so the human decides;
-- **out-of-scope**: content the scope did not ask for;
+- **out-of-scope**: content the scope did not ask for, as
+  [The Scope](#the-scope) sets out;
 - **pre-existing**: a note on a problem the branch did not introduce, never
   asked to be fixed on the branch.
 
