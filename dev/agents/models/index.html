@@ -5888,7 +5888,10 @@ installed one. The rule and the diagnosis are the whole mechanism.</p>
   in the first plugin release after v2.1.105.</li>
 <li>The <code>Implementer result:</code> block of <code>vergil:implementer</code>: its first line,
   then <code>Commits:</code>, <code>Validate runs:</code>, <code>Tried:</code>, <code>Notes:</code> and <code>Beyond the
-  issue:</code>. <code>issue-implement</code> checks it. <code>Beyond the issue:</code> is the new line:
+  issue:</code>. <code>issue-implement</code> checks it. The lines are unchanged by the triage
+  change: a non-empty <code>Beyond the issue:</code> is now triaged by the driver and
+  does not stop the run by itself, so that change needs no previous form
+  under the one-release rule. <code>Beyond the issue:</code> is the new line:
   for one release, a block without it is read under the previous rule, so
   its <code>Notes:</code> line is judged as the old rule judged it, and the stale
   definition is named in the final report as a deviation. It is never

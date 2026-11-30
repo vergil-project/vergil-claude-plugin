@@ -6098,7 +6098,13 @@ its <strong>proxy tasks</strong>, the tasks of the effort filed in another org u
 that org's proxy epic. A proxy task is driven from the primary epic like
 any other task, through the same skills and gates, and plan evolution that
 concerns it is recorded in the primary's plan, since a proxy has no plan.
-A child the audit reports <code>blocked</code> (one with open issues in its
+Once the plan is published, the only change <code>epic-implement</code> makes to it
+without a human approval is a new entry under its <code>## Evolution during
+execution</code> section, citing the human's scope change, ruling or approved new
+issue. An entry's one effect on a run is to add a stop, never to widen
+scope; any other spec or plan change is handed to the human as the
+<code>vrg-design-approval</code> command, as a stop.</p>
+<p>A child the audit reports <code>blocked</code> (one with open issues in its
 <code>open_blockers</code>, from native blocked-by links or trusted <code>Blocked-by:</code>
 body lines) stays off the frontier even when the plan names no blocker
 for it: it is listed with its open blockers in the plan of work shown to
@@ -6121,6 +6127,14 @@ own non-review items. A ruling there that changes a task's scope is drafted
 at the gate with <code>vrg-ruling draft-scope</code>, and the human posts it as
 themselves with the <code>vrg-scope-change</code> command it prints before the task is
 dispatched; the agents never post scope changes themselves.</p>
+<p>At the gate, <code>epic-implement</code> presents every run's pending Tier C items
+together, each with its recommendation. The human answers once: accept every
+recommendation, or accept all but named items with the ruling for each
+exception. The main session posts no <code>Human ruling:</code> line itself: it passes
+each task's rulings that have no trusted author's ruling or <code>Recorded:</code> line
+yet to one new run of that task, which posts each <code>Human ruling:</code> line once it
+has carried the ruling out. The rulings that change scope are bundled into one
+drafted text per task, so the human runs one <code>vrg-scope-change</code> per task.</p>
 <p>A deployment task whose <code>issue-deploy</code> run ended <code>waiting: human-run steps</code>
 also waits at the gate: <code>epic-implement</code> shows each step's precondition
 result and paste-ready command, and once the human has run them
@@ -6238,6 +6252,13 @@ either proxy link drift (a broken or disagreeing <code>Primary:</code>/<code>Pro
 or chain drift (a container that breaks a chain rule, named on stderr with
 the container and the rule): either way, it shows the error and stops,
 since the gate cannot see every task until the drift is fixed.</p>
+<p>Its §0 carries a <strong>Triage</strong> table with one row per task, from
+<code>vrg-non-review-item tally</code> for each task: the Tier A, B and C items, untiered
+and legacy comments, the merge review's out-of-scope and defect findings, the
+human's rulings by word, and the match rate of those rulings against the
+recommendations, with a totals row. A task from before the triage release
+keeps its row, with its legacy comments. The table reports the numbers and
+nothing in the retrospective acts on them.</p>
 <p><strong>When to use.</strong> To finish an epic — "run the retrospective", "close out this
 epic", "we're done with this epic".</p>
 <p><strong>Status.</strong> Current (Vergil 2.1).</p>
@@ -6276,7 +6297,10 @@ fix as a follow-up task in its own repo, and close the ops issue by hand.
 It also refuses a task under the hoshin epic,
 pointing to <a href="#hoshin">hoshin</a>, the only skill that works one. A ruling that changes the task's scope is drafted
 with <code>vrg-ruling draft-scope</code> for the human to post with
-<code>vrg-scope-change</code>, before the merge review starts. An epic's
+<code>vrg-scope-change</code>, before the merge review starts. A Tier A item, and a
+Tier B item settled by a cited spec or plan passage or engineering principle,
+needs no scope change; the Tier C items that do are drafted as one text per
+task. An epic's
 documentation review whose own repo needs no change has no PR: the skill
 posts the search evidence on the task and closes it as completed, with no
 ruling needed.</p>
@@ -6305,8 +6329,9 @@ task's state directory in the main clone. A block missing one of its lines
 is a stale agent definition: the run stops with a <code>/reload-plugins</code> hint,
 undoing the dispatch's commits and keeping its changes uncommitted. The
 writer's <code>Notes:</code> line is informational; a non-empty <code>Beyond the issue:</code>
-line is a non-review item, posted with <code>vrg-non-review-item post</code> under its
-<code>N0.&lt;i&gt;</code> ID, and a dispatched run stops <code>waiting: non-review items</code>. The
+line is triaged by the driver into Tier A, B or C items, recorded with
+<code>vrg-non-review-item post</code> under their <code>N0.&lt;i&gt;</code> IDs, and only a pending Tier C
+item stops a dispatched run <code>waiting: non-review items</code>. The
 driver keeps its shell in the main clone and reaches the worktree only
 through subshells, <code>vrg-git -C</code> or absolute paths. See the
 <a href="../agents/#implementer-agent">implementer agent</a> and the
@@ -6407,6 +6432,18 @@ request then carries every batch issue's scope and the issue each commit
 belongs to, and the reviewer judges each commit against its own issue's
 scope. See its
 <a href="https://github.com/vergil-project/vergil-claude-plugin/blob/develop/skills/merge-review/SKILL.md#fix-to-an-open-pr">Fix to an open PR</a> section.</p>
+<p><strong>Design sources and the non-review gate.</strong> The review's design sources come
+from <code>vrg-design-sources fetch</code>: the epic's spec and plan, or a proxy task's
+primary's. Exit 3 (no design source) is no stop. Exit 4 stops the run with
+<code>D2</code>, which has no <code>proceed-without</code>: a proxy task, or an epic whose sources
+cannot be determined, is never reviewed against nothing. Exit 1 stops it
+with <code>D1</code>. Before its first post, the run takes each non-review item's state
+from <code>vrg-non-review-item status --json</code>. An item is settled only by its
+settling record on the issue (a <code>Human ruling:</code> line, a <code>Recorded:</code> line for
+a security item, or a settled Tier A or Tier B machine record). A dispatched
+run posts each pending item as a Tier C item under <code>Awaiting a ruling</code>, with
+its recommendation, and stops <code>waiting: non-review items</code>. Merge review never
+tiers or settles an item itself.</p>
 <p><strong>When to use.</strong> Run by <code>issue-implement</code> once validation is green and
 before <code>vrg-pr-workflow report-ready</code>, by <code>epic-create</code>,
 <code>epic-retrospective</code> and <code>hoshin</code> on their docs PRs at the same point,
