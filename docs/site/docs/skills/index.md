@@ -421,7 +421,10 @@ fix as a follow-up task in its own repo, and close the ops issue by hand.
 It also refuses a task under the hoshin epic,
 pointing to [hoshin](#hoshin), the only skill that works one. A ruling that changes the task's scope is drafted
 with `vrg-ruling draft-scope` for the human to post with
-`vrg-scope-change`, before the merge review starts. An epic's
+`vrg-scope-change`, before the merge review starts. A Tier A item, and a
+Tier B item settled by a cited spec or plan passage or engineering principle,
+needs no scope change; the Tier C items that do are drafted as one text per
+task. An epic's
 documentation review whose own repo needs no change has no PR: the skill
 posts the search evidence on the task and closes it as completed, with no
 ruling needed.
@@ -452,8 +455,9 @@ task's state directory in the main clone. A block missing one of its lines
 is a stale agent definition: the run stops with a `/reload-plugins` hint,
 undoing the dispatch's commits and keeping its changes uncommitted. The
 writer's `Notes:` line is informational; a non-empty `Beyond the issue:`
-line is a non-review item, posted with `vrg-non-review-item post` under its
-`N0.<i>` ID, and a dispatched run stops `waiting: non-review items`. The
+line is triaged by the driver into Tier A, B or C items, recorded with
+`vrg-non-review-item post` under their `N0.<i>` IDs, and only a pending Tier C
+item stops a dispatched run `waiting: non-review items`. The
 driver keeps its shell in the main clone and reaches the worktree only
 through subshells, `vrg-git -C` or absolute paths. See the
 [implementer agent](../agents/index.md#implementer-agent) and the
