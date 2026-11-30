@@ -101,15 +101,16 @@ release: a block without it is read under the previous rule for one release,
 and the driver says so in its final report.
 
 `Notes` is informational and never stops a run. `Beyond the issue` is the
-line that does: any entry other than `none` is posted under `Awaiting a
-ruling` and the run waits for the human, with no classification by the
-driver. The line is split out for a reason. Two runs stopped falsely when
-every writer note stopped the run: vergil-project/vergil-tooling#5463 stopped
-on a note that only described how the writer committed, and
-vergil-project/vergil-claude-plugin#1533 stopped on its own note, which
-described a section placed and then moved, and one over-long line that
-validation passed. Neither note was a scope question, so neither belonged in
-the line that stops a run.
+driver's input to triage, and a non-empty entry does not stop the run by
+itself. The driver tiers each item: a Tier A or Tier B item is settled and
+recorded on the issue, and a Tier C item is posted under `Awaiting a
+ruling`, where it waits for the human. The line is kept apart from `Notes`
+for a reason. Two runs stopped falsely when every writer note stopped the
+run: vergil-project/vergil-tooling#5463 stopped on a note that only
+described how the writer committed, and vergil-project/vergil-claude-plugin#1533
+stopped on its own note, which described a section placed and then moved,
+and one over-long line that validation passed. Neither note was a scope
+question, so neither belonged in the line the driver triages.
 `scripts/bin/validate-custom` pins its tool list, so it can never gain
 the Agent tool.
 
