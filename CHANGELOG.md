@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.1.109] - 2026-12-01
+
+### Documentation
+
+- settle non-review items by ruling lines and records (#1605)
+- triage writer notes in the driver and the task runner (#1606)
+- widen the reviewer's scope to the design sources and post Tier C items (#1607)
+- gate, plan evolution and triage roll-up for tiered task-run triage (#1608)
+
 ## [2.1.108] - 2026-11-29
 
 ### Bug fixes
