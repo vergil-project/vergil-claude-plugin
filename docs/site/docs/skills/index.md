@@ -76,6 +76,7 @@ unattended runner, `paad:paad-delegate`
 | [merge-review](#merge-review) | USER agent: the pre-PR merge review `issue-implement` (and `epic-create`, `epic-retrospective` and `hoshin` for their docs PRs) runs once validation is green, on every PR — one review by the read-only `merge-reviewer`, at most one fix and check, every stop through `vrg-ruling`, every item closed before handoff, an exemption only on the human's instruction, and a closing comment posted with `vrg-merge-review-close` as the PR's merge-review record, carrying the eligibility line for report-ready's notes; also the whole-branch review `pr-repair` runs on a fix to an open PR before it pushes | Current (2.1) |
 | [issue-deploy](#issue-deploy) | USER agent: run a `deployment` task — install/sync merged changes so they're usable, then record the outcome as a comment | Current (2.1) |
 | [issue-validate](#issue-validate) | USER agent: run a `validation` task — a live check whose acceptance is a recorded PASS/FAIL comment, not a code change | Current (2.1) |
+| [issue-coordinated-release](#issue-coordinated-release) | USER agent: run a `coordinated-release` task — take ownership of a cross-repo group's repos, submit its PRs, hand the human the releases, confirm them, then give up ownership and record the outcome; no worktree, no commits, never a release | Current (2.1) |
 | [fixture-run](#fixture-run) | USER agent: file a fixture run — the change, release and validation trio that drives a language fixture repo through the full cycle against a released Vergil change; files tasks only, and refuses a run without `--after` | Current (2.1) |
 | [pr-repair](#pr-repair) | USER agent: repair a submitted PR that did not merge, waiting on it with `vrg-pr-await` until it auto-merges (exit 0) or cannot merge (exit 1, with a reason), fixing a failing check or conflict and stopping for the human on any other reason, and handle review comments it reads itself; merge-review every fix but a clean rebase before pushing it, then rerun `vrg-finalize-pr` itself; on a batch PR, fold each fix into its issue's commit and run the batch check before every push | Current (2.1) |
 | [deprecation-triage](#deprecation-triage) | Triage deprecation warnings into tracking issues | Current (reviewed 2026-04-23, no changes) |
@@ -689,6 +690,24 @@ live-lab check, a post-deploy smoke test — and records PASS/FAIL as an
 
 **When to use.** When the human asks to validate, verify, or run the
 checklist on a validation issue.
+
+**Status.** Current (Vergil 2.1).
+
+## issue-coordinated-release
+
+**What it does.** USER-identity skill. Runs a `coordinated-release`-labelled
+task end to end, as one operational task kind. The task submits a group of PRs
+(one per repo, a batch or a single task) inside an ownership window: it takes
+ownership of every repo of the group, submits the PRs with `vrg-submit-pr`
+(`pr-repair` on a failure), hands the human the paste-ready `vrg-release`
+commands in the task's release order, then confirms each release with
+`vrg-release-record check` and gives ownership up. It records an
+`Outcome: SUCCESS` comment with the evidence and closes the task only then.
+It has no worktree of its own, makes no commits, and never runs a release.
+Every failure stops the run with ownership held and no outcome recorded.
+
+**When to use.** When the human asks to run a coordinated release for a group
+of cross-repo PRs that are each reported ready and not yet submitted.
 
 **Status.** Current (Vergil 2.1).
 
