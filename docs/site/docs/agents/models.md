@@ -143,7 +143,10 @@ The lines covered today, each in its current form:
   in the first plugin release after v2.1.105.
 - The `Implementer result:` block of `vergil:implementer`: its first line,
   then `Commits:`, `Validate runs:`, `Tried:`, `Notes:` and `Beyond the
-  issue:`. `issue-implement` checks it. `Beyond the issue:` is the new line:
+  issue:`. `issue-implement` checks it. The lines are unchanged by the triage
+  change: a non-empty `Beyond the issue:` is now triaged by the driver and
+  does not stop the run by itself, so that change needs no previous form
+  under the one-release rule. `Beyond the issue:` is the new line:
   for one release, a block without it is read under the previous rule, so
   its `Notes:` line is judged as the old rule judged it, and the stale
   definition is named in the final report as a deviation. It is never

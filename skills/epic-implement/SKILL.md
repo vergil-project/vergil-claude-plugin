@@ -131,16 +131,23 @@ neither is the source of position: the plan is. Where the plan's ordering is inf
 **One driver per epic.** One `epic-implement` session drives an epic at a
 time, in one place. Running a second session on the same epic is unsupported.
 
-**Plans evolve append-only once execution starts.** The plan is frozen when its
-first task ships. From then on, do not rewrite its task list: record each change
+**Plans evolve append-only once execution starts.** The plan is frozen once it is
+published (its docs PR merged). From then on, do not rewrite its task list: record each change
 — a new or dropped task, a discovered dependency, a scope shift — as a dated
 entry saying what changed and why, appended to an `## Evolution during
 execution` section at the bottom of `plan.md` (create the section on the first
 entry). The `children` of `vrg-epic-audit --epic` (the items of the epic's
 whole chain and its proxy tasks) stay the authoritative live task list; the log
 is the *why* behind any gap between them and the plan, and `epic-retrospective`
-builds its "How the plan evolved" section from it. Before the first task ships,
-edit the plan freely. Evolution that concerns a proxy task is recorded in the
+builds its "How the plan evolved" section from it. Once the plan is
+published (its docs PR merged), the only change made without a human approval
+is a new entry appended under `## Evolution during execution`. Each entry
+cites the authority it records: the human's `Scope change`, ruling or approved
+new issue (doctrine section 1.7). The entry records that decision and never makes
+one. The one effect an entry may have on a run is to add a stop, never to
+widen scope. Any other spec or plan change is a stop: hand the human the
+`vrg-design-approval` command the guard prints, and make no such change
+yourself. Evolution that concerns a proxy task is recorded in the
 **primary's** plan, the one this run drives: a proxy has no plan. A release or human-run deployment task that an entry under `## Evolution during execution` adds is a named reset point, as if the plan's `## Reset points` section listed it (step 4), and the entry that adds it says so. A plan written before `epic-create` wrote that section has none, so its run relies on the judgment rule alone.
 
 ## 3. Work the runnable frontier
@@ -494,28 +501,33 @@ each one does and what to paste back:
   is needed sooner or the release is broken;
 - every run the [run watchdog](#the-run-watchdog) reported stuck, with its ref
   and idle time;
-- every run's **non-review** items **awaiting a ruling**, as its final
-  report gives them, security details included and shown only here.
-  Merge-review items are never among them: they go only through the
-  request above. File
-  and post none of them: pass a task's rulings with no trusted author's
-  ruling or `Recorded:` line yet
-  together, with each
+- every run's **Tier C** items **awaiting a ruling**, all runs together, as
+  each run's final report gives them: each item with its recommendation (the
+  ruling word and direction its driver recorded), security details included
+  and shown only here. Tier A and Tier B items are settled and are never
+  listed. Merge-review items are never among them: they go only through the
+  request above. Present the whole list at one gate, and take one answer from
+  the human: accept every recommendation, or accept all except named items,
+  with the ruling for each exception. File none of them. The main session
+  posts no `Human ruling:` line itself. Then pass each task's rulings that
+  have no trusted author's ruling or `Recorded:` line yet, together, with each
   item's text, the approved form, any security details and the human's
   confirmation of the listing of any `operational/<N>/` state directory the
   task has that holds anything ([§1.5](../../docs/paad-review-doctrine.md#15-state-directories)),
   to one new run of that task's skill, never alongside another run of the
-  same task, which carries out those
-  rulings and nothing else, even on a reported-ready or closed task
-  ([doctrine §1.7](../../docs/paad-review-doctrine.md#17-creating-issues)).
+  same task. That run carries out those rulings and nothing else, even on a
+  reported-ready or closed task, and posts each `Human ruling:` line once it
+  has carried the ruling out, in the form
+  [doctrine section 1.7](../../docs/paad-review-doctrine.md#17-creating-issues)
+  gives.
   A ruling that changes a task's scope or the approach its issue prescribes
   (work the issue does not ask for, a part of it dropped or split off, an open
   question settled, or a replaced or altered form, command, step, location or
   method the body spells out) is put on the task issue by the human, never as
   a comment you post (§1.7, "Scope
-  changes"): write the change to a
-  scratch file and, from a clone of the task's repo (its main clone or
-  worktree), run
+  changes"): write every ruling of that
+  task that changes its scope, as one text, to a scratch file and, from a
+  clone of the task's repo (its main clone or worktree), run
   `vrg-ruling draft-scope --issue '<ref>' --text-file <file>`, give the
   human the `vrg-scope-change --issue '<ref>'` command it prints, and
   dispatch the run only once they have run it, so the task's merge review

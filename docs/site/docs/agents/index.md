@@ -101,15 +101,16 @@ release: a block without it is read under the previous rule for one release,
 and the driver says so in its final report.
 
 `Notes` is informational and never stops a run. `Beyond the issue` is the
-line that does: any entry other than `none` is posted under `Awaiting a
-ruling` and the run waits for the human, with no classification by the
-driver. The line is split out for a reason. Two runs stopped falsely when
-every writer note stopped the run: vergil-project/vergil-tooling#5463 stopped
-on a note that only described how the writer committed, and
-vergil-project/vergil-claude-plugin#1533 stopped on its own note, which
-described a section placed and then moved, and one over-long line that
-validation passed. Neither note was a scope question, so neither belonged in
-the line that stops a run.
+driver's input to triage, and a non-empty entry does not stop the run by
+itself. The driver tiers each item: a Tier A or Tier B item is settled and
+recorded on the issue, and a Tier C item is posted under `Awaiting a
+ruling`, where it waits for the human. The line is kept apart from `Notes`
+for a reason. Two runs stopped falsely when every writer note stopped the
+run: vergil-project/vergil-tooling#5463 stopped on a note that only
+described how the writer committed, and vergil-project/vergil-claude-plugin#1533
+stopped on its own note, which described a section placed and then moved,
+and one over-long line that validation passed. Neither note was a scope
+question, so neither belonged in the line the driver triages.
 `scripts/bin/validate-custom` pins its tool list, so it can never gain
 the Agent tool.
 
@@ -156,6 +157,19 @@ an agent identity or a third party never changes the scope the reviewer
 uses. A comment changes what the
 task is, never how the reviewer works.
 
+The task's design sources (its epic's spec and plan, or a proxy task's
+primary's, fetched by `vrg-design-sources`) widen what counts as asked:
+work the issue body, the human's comments or the intent of the design
+sources asks for is in scope. They reach only the plan's entry for this
+task and the spec requirements this issue implements; they never amend
+the scope. Work the design assigns to another open task of the epic, or
+to another issue of the batch, is out of scope. So is a change to a gate
+or configuration path, or to a non-source file outside the directed code,
+unless the issue asks for it. The reviewer reads the engineering principles
+only from the request. With no design sources, or after the human allows
+the review to proceed without them, a departure that rests on a spec or
+plan is out of scope.
+
 ### What It Judges
 
 Every finding answers one of two questions: is the change safe to put into
@@ -171,7 +185,8 @@ Each finding is one of four kinds:
 - **defect**: the fix stays within the existing design;
 - **design question**: the fix would add machinery the design does not
   have, so the human decides;
-- **out-of-scope**: content the scope did not ask for;
+- **out-of-scope**: content the scope did not ask for, as
+  [The Scope](#the-scope) sets out;
 - **pre-existing**: a note on a problem the branch did not introduce, never
   asked to be fixed on the branch.
 

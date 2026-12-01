@@ -97,12 +97,12 @@ with every change committed. The driver checks this for itself.
 `Notes` is informational. Describe the change, how you committed it and how
 you used your tools there. It never stops the run.
 
-`Beyond the issue` is the field that stops the run. List there every scope
+`Beyond the issue` is the driver's input to triage. List there every scope
 choice, every change the issue did not ask for, and every open question,
 including a gap in the issue or a defect outside the change. Write `none` when
-there is nothing to list. Anything other than `none` there stops the run for
-the human, whatever it says. Do not act on a concern yourself: the driver
-decides what to do with it.
+there is nothing to list. The line is the driver's input to triage, and a
+non-empty value does not stop the run by itself. Do not act on a concern
+yourself: the driver decides what to do with it.
 
 A change to this block follows the one-release compatibility rule in the
 model map.

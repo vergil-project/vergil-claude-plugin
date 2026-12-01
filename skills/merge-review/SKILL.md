@@ -138,7 +138,7 @@ the `--ensure-dir` command prints (below). Every file of the run lives in
 
 | File | Written by | Holds |
 |---|---|---|
-| `design-<n>-<basename>` | this skill | A design source fetched from the epic's home repo. |
+| `design-<n>-<basename>` | `vrg-design-sources fetch` | A design source written for the task (the spec or the plan, from the epic's home repo or a proxy task's primary's). |
 | `request-<step>.json`, `diff-<step>.patch`, `fix-<step>.patch`, `commits-<step>.patch` | `vrg-merge-review-request` | The request and its diffs; `commits-<step>.patch` on a batch PR only ([Fix to an open PR](#fix-to-an-open-pr)). |
 | `result-<step>.md` | the plugin's `capture-merge-review-result` hook | The reviewer's reply, stored unchanged ([Review](#review)). |
 | `reply-<step>.md` | the plugin's `capture-merge-review-result` hook | The same reply as a publishable copy: unchanged, in a fenced block inside a collapsed `<details>` section that gives its SHA-256 and size. The step comment carries it ([Records](#records)). |
@@ -159,8 +159,9 @@ Steps are `review`, `check`, then `check-<k>` (`k` from 2 to 9) for each
 further check a ruling grants. Finding IDs are `R<n>`, `C<n>` and
 `C<k>.<n>`. Stop items that are not findings are `M1` (result malformed, for
 any malformed result but a missing protocol line, which is an `error`: [Review](#review) step 5),
-`D1` (a design source not fetched), `D2` (a proxy task's design sources
-cannot be resolved from its primary) and `B1` (the fix base was rebased).
+`D1` (a design source not fetched), `D2` (the design sources cannot be
+determined, or a proxy task's primary has none) and `B1` (the fix base was
+rebased).
 
 ## The private directory
 
@@ -441,80 +442,52 @@ means the human wants the review: run it.
    ```
 
    It prints one line, `<epic ref> <kind>`, the epic being the head of
-   the chain that holds the task, never one of its continuations. The
-   epic ref it prints is the `<epic ref>` of step 2, so the Documents
-   section always comes from the head, never from the container; never
-   read the task's native parent and that parent's labels instead. Its
-   exit 1 (chain drift, a read failure, or a parent that is not a
-   well-formed epic) is an `error`, with its message shown.
+   the chain that holds the task, never one of its continuations. Its exit
+   1 (chain drift, a read failure, or a parent that is not a well-formed
+   epic) is an `error`, with its message shown. The design sources come
+   from step 2's fetch, not from this line.
 
    - **Under an epic:** any kind but the ones below (`development`,
      `proxy`, and the standing kinds such as `planning` or `hoshin`).
-   - **No design sources:** `ad-hoc` (an ad-hoc task), and `none` or
-     `not-epic` (the task has no parent, or a parent with no `epic`
-     label, so it is under no epic and step 2 loads no Documents
-     section).
+   - **No epic:** `ad-hoc` (an ad-hoc task), and `none` or `not-epic` (the
+     task has no parent, or a parent with no `epic` label, so it is under
+     no epic). These have no design source: step 2's fetch exits 3 for them.
    - **`archive`:** the task sits in an archive, as a closed item that no
      skill builds. It is an `error`, naming the archive.
 
-   **A proxy task.** When the kind is `proxy` (a proxy epic,
-   holding this org's tasks of a development epic in another org), the
-   design sources are its primary's, never the proxy's. Resolve the
-   primary from the task worktree, `<proxy ref>` being the epic
-   `vrg-epic-parent` printed:
+2. **The design sources.** Fetch them from the task worktree:
 
    ```bash
-   vrg-epic-audit --epic '<proxy ref>'
+   vrg-design-sources fetch --issue '<ref>' --out <dir>
    ```
 
-   and take its JSON's `primary` key (`<owner>/<repo>#<N>`). Step 2 then
-   reads the primary's body
-   (`vrg-issue-read '<primary ref>' --json`, its `issue.body`) in place of
-   the proxy's. The audit's `children` are the items of the epic's whole
-   chain (the epic and every continuation past GitHub's 100-sub-issue
-   limit, the continuations themselves left out) plus its proxy tasks.
-   The audit exiting non-zero (proxy link drift, a broken or
-   disagreeing `Primary:`/`Proxy:` link, or chain drift, a container
-   breaking a chain rule; its problems on stderr), its JSON having no
-   `primary` key, the primary's body not being readable (that read
-   exiting 1, or 3 for a body that is not trusted), or the primary's
-   Documents section listing no design source is a stop with item `D2`
-   ([The stop](#the-stop)): `retry` (the link is fixed) resolves the
-   primary again from this step; `stop` hands off
-   `not-eligible (human-ruling)` with no review run. `D2` has no
-   `proceed-without`: a proxy task is never reviewed against nothing. The
-   open tasks need nothing here: the builder resolves a proxy task's open
-   tasks through its primary itself.
-2. **The design sources.** For a task under an epic, read the epic body
-   (for a proxy task, the primary's) with
-   `vrg-issue-read '<epic ref>' --json` (its `issue.body`), and take its
-   Documents section (between
-   `<!-- vrg-epic-docs -->` and `<!-- /vrg-epic-docs -->`). Each entry
-   that links `https://github.com/<owner>/<repo>/blob/<branch>/<path>` is
-   a design source; an entry with no link (`Retrospective: pending`) is
-   not. An epic whose section lists none, an ad-hoc task and a task under
-   no epic have none;
-   a proxy task whose primary lists none is a `D2` stop (step 1). Fetch
-   each from `develop` of its repo, from the task worktree:
+   It writes the task's design sources into `<dir>`: the spec and the plan
+   of its epic, or, for a proxy task, of its primary's, the plan without
+   its Evolution log. It prints a JSON list of the files it wrote. Pass each
+   listed file to step 3 as `--design-source`. Its exits:
 
-   ```bash
-   vrg-git fetch --no-tags https://github.com/<owner>/<repo>.git develop
-   vrg-git show FETCH_HEAD:<path> > <dir>/design-<n>-<basename>
-   ```
+   - **Exit 0:** the sources are written, as the list says.
+   - **Exit 3:** no design source (the task has none, as with an ad-hoc task
+     or a task under no epic). No stop: the review runs with no
+     `--design-source`.
+   - **Exit 4:** stop `D2` ([The stop](#the-stop)). Its cases: a proxy task
+     whose primary has no design source, and an epic whose sources cannot be
+     determined. `D2` keeps no `proceed-without`: a proxy task, or an epic
+     whose sources cannot be determined, is never reviewed against nothing.
+     `retry` runs the fetch again once the link or the epic's Documents
+     section is fixed.
+   - **Exit 1:** stop `D1` ([The stop](#the-stop)), a source that could not be
+     fetched: `retry` runs the fetch again, `proceed-without` runs the
+     review without the sources. Delete any file the fetch partly wrote
+     before the retry.
 
-   (`FETCH_HEAD` is per worktree; one fetch serves every source in that
-   repo.) `<n>` numbers the sources from 1 in the section's order; a
-   `<basename>` that is not `[A-Za-z0-9._-]+` counts as not fetched. A
-   source that cannot be fetched (either command fails) is deleted if
-   partly written and is a stop with item `D1`
-   ([The stop](#the-stop)): `retry` fetches again, `proceed-without` runs
-   the review without it. `vrg-gh api` is not used: it is denied to the user
-   identity.
+   Any other exit is an `error`, with the tool's message shown.
+
 3. **The request.**
 
    ```bash
    vrg-merge-review-request --issue '<ref>' --base origin/develop --step review \
-     [--design-source <dir>/design-<n>-<basename>]... [--pr <PR_URL>]
+     [--design-source <file>]... [--pr <PR_URL>]
    ```
 
    `--base origin/develop` is passed for a single issue and for a batch
@@ -685,7 +658,8 @@ edge it is security. Check, in this order:
    [§1.7](../../docs/paad-review-doctrine.md#17-creating-issues)): hold
    it, its details only in the terminal (under `epic-implement`, in your
    final message), and the [non-review gate](#non-review-items-first)
-   settles it before anything is posted.
+   finds it settled by its settling record before anything is posted: the
+   gate decides that, not this run.
 
 `withhold` is also true whenever `security_ids` is not empty. Run the
 `--ensure-dir` command and write `screen-<step>.json`. A step's screen is
@@ -708,13 +682,27 @@ path through this skill skips it.
    trusted author's comment on the issue
    ([§1.2](../../docs/paad-review-doctrine.md#12-classification)), and
    every item this run found or held and has not posted yet.
-2. **Mark each one settled or pending.** An item is settled only when a
-   trusted author's ruling line for it is on the issue: its
-   `Human ruling: <ID> <word>: …` line, or for a security item its
-   `Recorded: <ID>` line or a security counts line covering it. Every
-   other item is pending. Posting an item under `Awaiting a ruling` does
-   not settle it, nor does a ruling you could not carry out, nor the
-   thought that report-ready's notes will list it.
+2. **Mark each one settled or pending.** Run
+   `vrg-non-review-item status --issue '<ref>' --json` and take each item's
+   state from its output. The driver's settling records decide it, and
+   nothing else does: under §1.7 an item is settled only once one of its
+   settling records is on the issue, in a trusted author's unedited comment:
+   a `Human ruling: <ID> <word>: …` line, a `Recorded: <ID>` line for a
+   security item, or its Tier A or Tier B entry in a settled
+   `non-review-items` machine record. Never read the comments to decide an
+   item; the tool reads them. Every other item is pending. The exits:
+   - **Exit 0:** every item is settled. The gate goes on from step 3.
+   - **Exit 3:** at least one item is pending. Go on from step 3, with the
+     items the output names as pending.
+   - **Exit 1** (a read failure, a malformed record, or a pre-release
+     `Awaiting a ruling` comment): the run stops for the human as an
+     `error`, relaying the tool's message whole, the comment it names and
+     its delete-and-re-run remedy included. Never treat it as pending or as
+     settled.
+
+   Posting an item under `Awaiting a ruling` does not settle it, nor does a
+   ruling you could not carry out, nor the thought that report-ready's notes
+   will list it.
 3. **No item pending:** the gate passes.
 4. **Items pending, human present** (as defined in
    [Terms and files](#terms-and-files)): settle each in the terminal now.
@@ -728,19 +716,34 @@ path through this skill skips it.
    afresh, and that review's Decide runs this gate again. Otherwise run
    the gate again from step 1.
 5. **Items pending, otherwise** (any dispatched run, or one unsure whether
-   the human is present): post every pending item not yet on the issue
-   under §1.7's `Awaiting a ruling`, screened against
-   [§1.6](../../docs/paad-review-doctrine.md#16-security-findings) first,
-   and end with `waiting: non-review items`. Keep any `result-<step>.md`
-   and write no `open-request.json`. This is the default whenever you cannot
-   show every item settled by step 2: when in doubt, stop.
+   the human is present): post every pending item not yet on the issue under
+   §1.7's `Awaiting a ruling`, with `vrg-non-review-item post --issue '<ref>'
+   --item-file <file>`, one `--item-file` for each item. Screen each item
+   against [§1.6](../../docs/paad-review-doctrine.md#16-security-findings)
+   first; a security item is never posted this way. Each item is a Tier C
+   item, a JSON object with exactly these keys, and never a plain-text
+   (legacy) file:
+   - `tier`: `"C"`;
+   - `text`: the item in one line, as the run found it;
+   - `recommend`: `{"word": <word>, "direction": <str>}`, the word one of
+     `fix`, `accept`, `decline`, `dismiss` or `file`, and the direction a
+     line on what the driver should do with it.
+
+   The item carries no ID in the file: the tool assigns the `N0.<i>` ID. A
+   Tier C item cites nothing, so no `--base` is passed. Merge review never
+   tiers an item `A` or `B` and never settles one: the driver's records do,
+   and anything merge review posts waits for a human. Then end the run with
+   `waiting: non-review items`. Keep any `result-<step>.md` and write no
+   `open-request.json`. This is the default whenever you cannot show every
+   item settled by step 2: when in doubt, stop.
 
 The run that carries out their rulings (a re-dispatch with the rulings in
 its prompt, as `epic-implement`'s gate does, or the human running
-`issue-implement` directly) records each ruling line first, so the gate
-then passes. It finds the kept result with no step comment and continues
-from Decide ([Starting and resuming](#starting-and-resuming)), reviewing
-afresh if `HEAD` has moved.
+`issue-implement` directly) records each ruling first, as a `Human ruling:`
+or `Recorded:` line or a settled machine record, so the gate then passes. It
+finds the kept result with no step comment and continues from Decide
+([Starting and resuming](#starting-and-resuming)), reviewing afresh if
+`HEAD` has moved.
 
 ## Decide
 
@@ -793,8 +796,8 @@ a stop whose items are each `not-fixed` ID and each new finding.
 | Proposal (an untracked pre-existing note that is not security) | `file`, `decline` | `file`: an issue. `decline`: nothing. |
 | Any security item | `fix`, `file`, `defer`, `wont-fix` | `fix`: the change recommended in the terminal, `--fix-id`. `file`, `defer`: a security record. `wont-fix`: an accepted risk. An introduced security defect not ruled `fix` is `--ruled-id`. |
 | `M1` | `retry`, `stop` | |
-| `D1` | `retry`, `proceed-without` | |
-| `D2` | `retry`, `stop` | |
+| `D1` (the fetch exited 1: a source not fetched) | `retry`, `proceed-without` | `retry`: the fetch runs again. `proceed-without`: the review runs without the sources. |
+| `D2` (the fetch exited 4: a proxy task whose primary has no design source, or an epic whose sources cannot be determined) | `retry`, `stop` | `retry`: the fetch runs again, once the link or the epic is fixed. `stop`: `not-eligible (human-ruling)`, no review run. `D2` has no `proceed-without`. |
 | `B1` | `restart`, `stop` | |
 
 A security item's words are epic 889's fixed set, and its response outcome
@@ -865,7 +868,7 @@ The steps, steps 1 and 2 made by whoever **Who fixes** names:
 
    ```bash
    vrg-merge-review-request --issue '<ref>' --base origin/develop --step <step> \
-     [--design-source <path>]... [--pr <PR_URL>] \
+     [--design-source <file>]... [--pr <PR_URL>] \
      --fix-base <head_sha of request-<prev>.json> \
      --earlier-result <dir>/result-review.md [--earlier-result <dir>/result-check.md ...] \
      --fix-id <ID>... [--ruled-id <ID>...]
