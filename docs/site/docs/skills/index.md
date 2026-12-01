@@ -671,7 +671,8 @@ leaves over for a deployment task, is defined in the skill's
 which `epic-create` plans deployment tasks from. A release precondition
 is confirmed from the release's own `Released:` records; where it must
 stay human-attested, the run hands the human the filled-in attestation
-command.
+command. A plugin reload a release leaves over is checked by the agent with
+`vrg-plugin-loaded`, not by pasted `/reload-plugins` output.
 
 **When to use.** When the human asks to deploy, install, roll out, or sync
 merged work, or when a later task needs a change deployed and usable rather
