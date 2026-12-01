@@ -5390,6 +5390,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#issue-coordinated-release" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        issue-coordinated-release
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#fixture-run" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5737,6 +5748,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#issue-coordinated-release" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        issue-coordinated-release
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#fixture-run" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5955,6 +5977,11 @@ unattended runner, <code>paad:paad-delegate</code>
 <tr>
 <td><a href="#issue-validate">issue-validate</a></td>
 <td>USER agent: run a <code>validation</code> task — a live check whose acceptance is a recorded PASS/FAIL comment, not a code change</td>
+<td>Current (2.1)</td>
+</tr>
+<tr>
+<td><a href="#issue-coordinated-release">issue-coordinated-release</a></td>
+<td>USER agent: run a <code>coordinated-release</code> task — take ownership of a cross-repo group's repos, submit its PRs, hand the human the releases, confirm them, then give up ownership and record the outcome; no worktree, no commits, never a release</td>
 <td>Current (2.1)</td>
 </tr>
 <tr>
@@ -6550,6 +6577,20 @@ live-lab check, a post-deploy smoke test — and records PASS/FAIL as an
 <code>Outcome:</code> comment. Like deployment, it is <em>run</em>, not built: no PR.</p>
 <p><strong>When to use.</strong> When the human asks to validate, verify, or run the
 checklist on a validation issue.</p>
+<p><strong>Status.</strong> Current (Vergil 2.1).</p>
+<h2 id="issue-coordinated-release">issue-coordinated-release<a class="headerlink" href="#issue-coordinated-release" title="Permanent link">&para;</a></h2>
+<p><strong>What it does.</strong> USER-identity skill. Runs a <code>coordinated-release</code>-labelled
+task end to end, as one operational task kind. The task submits a group of PRs
+(one per repo, a batch or a single task) inside an ownership window: it takes
+ownership of every repo of the group, submits the PRs with <code>vrg-submit-pr</code>
+(<code>pr-repair</code> on a failure), hands the human the paste-ready <code>vrg-release</code>
+commands in the task's release order, then confirms each release with
+<code>vrg-release-record check</code> and gives ownership up. It records an
+<code>Outcome: SUCCESS</code> comment with the evidence and closes the task only then.
+It has no worktree of its own, makes no commits, and never runs a release.
+Every failure stops the run with ownership held and no outcome recorded.</p>
+<p><strong>When to use.</strong> When the human asks to run a coordinated release for a group
+of cross-repo PRs that are each reported ready and not yet submitted.</p>
 <p><strong>Status.</strong> Current (Vergil 2.1).</p>
 <h2 id="fixture-run">fixture-run<a class="headerlink" href="#fixture-run" title="Permanent link">&para;</a></h2>
 <p><strong>What it does.</strong> USER-identity recipe skill. Files a <strong>fixture run</strong> on one
