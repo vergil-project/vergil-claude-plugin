@@ -114,6 +114,12 @@ Do **not** rely on any single tool as a state engine. Reconstruct position by:
    `runnable` and `blocked_by`, which step 3 batches from. A JSON without a readable
    `groups`, or an exit 1 naming a broken group, is a group the audit cannot
    read: show the error and stop (step 5), never dispatching around it.
+   Each child also carries `coordinated_release`, the ref of the coordinated
+   release task its `Coordinated release:` line names, or null when it has no
+   line. That field is the only read of a task's line: the skill never reads
+   the body for it, at re-entry, dispatch or a re-batch. An exit 1 (an
+   untrusted line is one, reported as an error and never as null) is a stop
+   (step 5), failing closed (epic-repo-ownership spec 5.4).
 3. Reconciling the two: the **runnable frontier** is every task the plan says is
    ready whose dependencies (per the plan) are closed, which is itself open,
    and whose `blocked` is false. A child with `blocked: true` stays off the
@@ -122,6 +128,14 @@ Do **not** rely on any single tool as a state engine. Reconstruct position by:
    you show the human. A member of a release group is the exception: it is
    judged by its group's `runnable` and `blocked_by` instead, since its
    `blocked` may be true only because a sibling in the group blocks it.
+   A coordinated release task is judged by the audit's rules, not this one:
+   `vrg-epic-audit` reports it runnable once every batch of its group is
+   recorded report-ready (or submitted, or closed), and a `Blocked-by:`
+   between two tasks of one group is met at report-ready, which the audit
+   applies too. While the task owns the group's repos, the audit reports it
+   in its window, never blocked, so it is dispatched and a resumed run reaches
+   its own gate. The skill does not recompute any of this (epic-repo-ownership
+   spec 5.4).
 
 `vrg-epic-audit` supplies the task list and states, and its drift-audit mode
 (no `--epic`) may be consulted as a **consistency check** (linking, drift), but
@@ -165,6 +179,17 @@ any other helper with `model: "sonnet"`. Route each task by its kind label:
 | code (default `task`) | `issue-implement` |
 | `validation` | `issue-validate` |
 | `deployment` | `issue-deploy` |
+| `coordinated-release` | `issue-coordinated-release` |
+
+A `coordinated-release` task is an operational task, not PR-workable, closed
+only on `Outcome: SUCCESS` (epic-repo-ownership spec 5.4). It is filed in the
+primary epic's home (`<org>/.github`), since it has no PR and may span orgs.
+Its run's `Outcome: SUCCESS` counts like any operational task's, for
+"Continue after each merge" in this step, below. An
+`issue-implement` run's outcome `held for coordinated release <ref>` is the
+task's gate passed, not a stop and not a failure: the PR is submitted inside
+that release task's window (spec 5.4), so the run re-reads the epic and goes
+on as after a merge.
 
 **Dispatch parallel efforts as sub-agents using the
 [Agent prompt contract](https://github.com/vergil-project/vergil-tooling/blob/develop/docs/specs/worktree-convention.md#agent-prompt-contract)** (the worktree convention). Each sub-agent gets one issue (or one batch,
@@ -254,6 +279,15 @@ one member goes to the single-issue path, not a batch. A member is never
 dispatched alone, as the batch marker rule below extends. A group the audit
 cannot read is a stop for the human, as step 2 says. When you dispatch a batch, record in one line why its issues were batched together, in a comment on the epic issue (in the `adhoc` mode, on the epic its records go to, under [Where an adhoc run writes its records](#where-an-adhoc-run-writes-its-records)): the comment that already carries the run's items, or a new comment if there is none. Screen the line against [§1.6](../../docs/paad-review-doctrine.md#16-security-findings) first, as a sweep item is: a security-class reason is posted only as "security-related", and its details are kept as a non-review security item's are (step 5).
 
+**Re-batching a grouped task.** A group's batches may change only before the
+group is taken. A re-batch that adds, moves or removes a grouped task's
+`Coordinated release:` line runs `vrg-repo-owner member --task <task ref>
+(--set <coordinated task ref> | --clear)`, the only way the line changes
+(epic-repo-ownership spec 5.4). Its refusal, exit 3 once any repo of the group
+is owned by its coordinated release task, is a stop for the human: never work
+around it, and never edit the body by hand. A change the window needs after
+the take is a stop for the human too (spec 5.4).
+
 **Check the batch marker before every code-task dispatch**, not only when you
 rebuild state in a new session. In the task repo's main clone, as the
 merge-review lookup below does, reading only, run
@@ -316,7 +350,8 @@ is runnable without the human. Stop for the human only on:
   cannot merge without the human, an operational `Outcome: FAILURE`, or
   a problem you cannot resolve (step 5);
 - a task **blocked on a release or a human-gated deployment
-  precondition**, its human-run steps included;
+  precondition**, its human-run steps included, and a coordinated release task
+  that ended `waiting: releases` (epic-repo-ownership spec 5.5);
 - a task **run stopped on a release lock** (its submit or push exit 7,
   see step 4), with the release it names;
 - a task whose body the trust layer refuses (above).
@@ -467,6 +502,16 @@ each one does and what to paste back:
   finished until it records an outcome, so on re-entry a task left waiting
   is dispatched again as any runnable deployment task, and its run ends
   `waiting` again until the human's output reaches it;
+- every coordinated release task whose `issue-coordinated-release` run ended
+  `waiting: releases`: show the human the paste-ready `vrg-release --epic
+  <epic ref> --task <task ref>` commands its comment names, one fenced block
+  per command, in the release order the comment states. Never run one
+  yourself, under any identity. Once the human says the releases are done,
+  dispatch one new `issue-coordinated-release` run of the task, never
+  alongside another run of it, which confirms them with `vrg-release-record
+  check` and finishes. A human who declines leaves the task open, and you say
+  so at the gate. On re-entry a task left waiting is dispatched again as any
+  runnable task (epic-repo-ownership spec 5.5 step 4);
 - every task **stopped at merge review**, with its request ID. Talk each
   item of the request through with the human in the terminal: the items
   are in the task's `merge-review/ruling-<step>.json` and its step comment,
@@ -676,7 +721,13 @@ sub-agent records `report-ready`, that branch is done: `vrg-commit` and the
 `vrg-git` push path refuse further commits until it is submitted. When you
 re-derive state, treat a reported-ready (or already-merged) task as finished —
 advance the frontier, do not re-run its issue (a run given rulings only, above,
-is the one exception) or add commits to its branch. A reported-ready task
+is the one exception) or add commits to its branch. A reported-ready task carrying a `Coordinated
+release:` line is the exception: it is handed off to that coordinated release
+task, never submitted and never dispatched to submit, and it is shown in the
+plan of work under that task's state. The line is read from the
+`coordinated_release` field of the step 2 audit, not from a refusal by
+`vrg-submit-pr` (epic-repo-ownership spec 5.4). A reported-ready task without
+that line
 whose run ended before its PR merged (a lost session) is picked up where it
 stopped, never re-implemented, and never by the main session itself: with
 an open PR and no run owning it, or with no PR yet in a repo that lets
