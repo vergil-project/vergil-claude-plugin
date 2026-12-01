@@ -228,8 +228,11 @@ Write a deployment task against a release from it:
 - Its steps never reinstall, update or re-verify what the release itself
   installs: for vergil-tooling, the host that ran the release and every
   running VM; for vergil-claude-plugin, the same, which leaves only the
-  `/reload-plugins` in each running session, a human-run step. Name only
-  what the page lists as left over and the next step needs.
+  reload of each running session. The task's procedure checks that reload
+  with `vrg-plugin-loaded --task <blocked-by dev task>` as an agent-run
+  precondition, its acceptance being exit 0, never human-pasted
+  `/reload-plugins` output. Name only what the page lists as left over and
+  the next step needs.
 - With nothing left over, the task is the release's gate: its procedure
   is the release-record check alone.
 - A check that the released behavior works is a validation task, not a

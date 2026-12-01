@@ -165,6 +165,41 @@ says: in the session when the human is present, and in the `blocked`
 comment and your final report either way. A later run checks the
 precondition again once the human has posted it.
 
+### Checking that a plugin reload happened
+
+Where a task's step or precondition is that running sessions reload a plugin
+(the `/reload-plugins` a plugin release leaves over, see the
+[coverage page](references/release-coverage.md#vergil-claude-plugin)), the
+reload is **agent-checked, not human-run**. Never ask the human to paste
+`/reload-plugins` output: that output shows nothing about which version is
+loaded. Run the check with `--task` repeated for each blocked-by development
+task of the release, all in one repo:
+
+```bash
+vrg-plugin-loaded --task <owner>/<repo>#<N> [--task <owner>/<repo>#<M> ...]; echo $?
+```
+
+Add `--json` to get the report's `verdict`, `failed` and `checks`. Act on the
+exit status:
+
+- **Exit 0 (`pass`):** the reload is confirmed. Record the step from this
+  evidence, citing the report's `verdict` and each of its `checks` (release,
+  installed, sessions).
+- **Exit 3 (`fail`):** the step is unmet. Name the failed checks from `failed`
+  and the sessions that have not reloaded, as the sessions reasons in the
+  output name them. Ask the human only to run `/reload-plugins` in those
+  named sessions, or restart them, then run the check again yourself. With no
+  human present to reload them, the unmet step is a precondition the
+  [preconditions gate](#preconditions-gate--release-is-a-precondition-not-your-job)
+  says to comment as `blocked`.
+- **Exit 1 or 2:** show the error and stop. Exit 1 is a failed read with no
+  verdict, never a pass or a fail; exit 2 is a bad argument.
+
+A reload the human already attested at the gate does not replace the check.
+A later run, given that attestation, records the step as the human's
+attestation and still runs the check, reporting its evidence. Never ask the
+human to attest the same reload again.
+
 ## Run the deploy steps (agent-safe, idempotent)
 
 Run the issue's **Deploy steps** against the target — install, sync, restart, and
@@ -265,6 +300,12 @@ agent then confirmed the result itself: the release was published, its
 workflows were green, its release record passed, and the tag contained the
 change. Those checks confirm the release's result on their own, so the
 report was enough. Under this rule the result comment names those checks.
+
+This rule does not apply to a plugin reload. The reload is checked by
+[Checking that a plugin reload happened](#checking-that-a-plugin-reload-happened),
+which is the independent check, so its exit 0 records the step and no pasted
+output is needed. Never ask for `/reload-plugins` output, and never record a
+reload from the human's report alone.
 
 ## Record the result and close
 
