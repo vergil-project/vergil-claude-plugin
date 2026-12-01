@@ -58,10 +58,10 @@ The report:
 A stop records **no `Outcome:`** and closes nothing. Under `epic-implement` the
 stop report goes in the final report.
 
-Two ends are not stops. **`waiting: releases`** (step 5) ends the run with the
-releases still to be run by the human: no outcome is recorded and nothing is
-closed. A run that has taken ownership and stops for the human keeps ownership
-held: the `take` that holds a repo is never undone by a stop.
+**`waiting: releases`** (steps 5 and 6) is the one end that is not a stop. The run
+ends with the releases still to be run by the human: no outcome is recorded,
+nothing is closed, and ownership stays held. A stop after ownership was taken
+likewise keeps ownership held: a stop never gives ownership up.
 
 ## 1. Preflight and the resumed-run gate
 
@@ -105,6 +105,11 @@ e. Find the run directory. Run from the task's repo main clone (the task is file
    run_dir=$(vrg-state-dir --kind operational --issue '<task ref>' --ensure) || exit 1
    ```
 
+   The command prints the directory's absolute path, which is the `<run_dir>` of
+   every later command. A shell variable does not carry to the next Bash call, so
+   take the path from that output again (or re-run the command, which is
+   idempotent) in each later call; never assume the variable persists.
+
    Any non-zero exit stops for the human, writing nothing. The directory holds
    `run.json` (the run identity, created by `take`), `taken.json`, `group.json`
    and the hand-off record. Its mode and state rules are the lifecycle's
@@ -120,7 +125,8 @@ f. Read the group, alone and before anything else:
    Its JSON is `{"task", "members": [{"ref","line"}...], "repos": [...], "by_repo": {repo: [member refs]}}`.
    Take the members, their `Coordinated release:` lines and the repos only from
    this output (call it "step 1's `group` output"). Never read the lines from a
-   body yourself.
+   body yourself. Save that output, unchanged, to a scratch file in the scratchpad,
+   which step 3 writes to `group.json`.
 
 g. Is any member submitted? A member counts as **submitted** when its issue is
    closed (merged), or when an open PR in its repo has a trusted body whose closing
@@ -233,10 +239,26 @@ Read the `held_by` field and the exit code, never the text.
   unreadable ref, a failure) stops for the human with its output. Nothing is held:
   `take` gives back what it adopted.
 
-Once taken, write step 1's `group` output, unchanged (exactly the JSON that step
-printed), to `<run_dir>/group.json`. Create it under a private umask, at mode 600,
-with the directory rules of the lifecycle's
+Once taken, write `group.json`. The write is one shell call, run from the task's
+repo main clone as step 1e is, that re-runs the run-directory step and writes the
+JSON under a private umask. The JSON comes from the scratch file saved in step 1f,
+which holds step 1's `group` output unchanged. Replace `<task ref>` and
+`<scratch file from step 1f>` with the real values:
+
+```bash
+dir=$(vrg-state-dir --kind operational --issue '<task ref>' --ensure) || exit 1
+f="$dir/group.json"
+test ! -L "$f" || { echo "stop: $f is a symlink"; exit 1; }
+(umask 077 && cp -- <scratch file from step 1f> "$f") || { echo "stop: cannot write $f"; exit 1; }
+test "$(stat -c %a "$f" 2>/dev/null || stat -f %Lp "$f")" = 600 || { echo "stop: $f is not mode 600"; exit 1; }
+echo "$f"
+```
+
+The directory rules are the lifecycle's
 [Writing to the state directory](../issue-validate/references/operational-task-lifecycle.md#writing-to-the-state-directory).
+A re-run of an adopted take rewrites `group.json` with the same content, which is
+fine. A non-zero exit stops for the human, with ownership held.
+
 It is the group as taken. Steps 4, 5, 6 and 7 read it, and a later run reads it
 too.
 
