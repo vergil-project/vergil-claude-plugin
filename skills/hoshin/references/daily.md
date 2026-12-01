@@ -54,11 +54,13 @@ and settles what needs action today.
    [Open security records](#check-open-security-records).
 5. Run [Outsider activity](#check-outsider-activity) and
    [Trusted-authors configuration audit](#check-trusted-authors-configuration-audit).
-6. Present the findings, then agree with the human **what needs action
+6. Run [Owned repos](#check-owned-repos).
+7. Present the findings, then agree with the human **what needs action
    today**: each failure to fix, PR to unstick, record to work, outsider
-   item to act on or drift to correct, and who or what takes it. File the
+   item to act on or drift to correct, owned repo whose stale or unreadable
+   ownership the human breaks, and who or what takes it. File the
    follow-ups decided on through `SKILL.md` step 5.
-7. Ask the kaizen prompt.
+8. Ask the kaizen prompt.
 
 ### Checks
 
@@ -321,17 +323,31 @@ and settles what needs action today.
 #### Check: Open security records
 
 - **Answers:** which security records are open, so every signal above is
-  matched to its record and none is reported without one.
+  matched to its record and none is reported without one; and how the open
+  count moved since the last entry, as records opened and closed since then.
 - **Sources:** the draft security advisories in each fleet org's `.github`
   and their neutral issues.
-- **Window:** none: the records open now.
+- **Window:** the records open now, and the records opened and closed from
+  `<from>` to now. Both are counted by UTC calendar date: `<from>` converted
+  to UTC, and its date.
 - **Output:** the count of open records across the fleet, and the neutral
-  issue ref of each one this review's findings touch. Never an advisory ID
-  or its text.
-- **Tool:** `vrg-security-record list --state draft`, run from inside a
-  clone of a repo in each fleet org (it finds the org from that clone's
-  `origin`). It prints advisory IDs: they stay in the review conversation
-  and go into the screen terms.
+  issue ref of each one this review's findings touch. Then, per fleet total,
+  `opened <n>, closed <m> since <date>`, where `<date>` is `<from>`'s UTC
+  date. The counts are by calendar day, so a record dated `<date>` may have
+  happened just before `<from>`: say so only when that bears on the reading.
+  The open count's change since the last entry is opened minus closed. When
+  it moved by a different amount, say so plainly and never present the
+  movement as explained (for example, records created and closed with no
+  record of either). Never an advisory ID or its text: the counts only.
+- **Tool:** two runs, each from inside a clone of a repo in each fleet org
+  (the org is found from that clone's `origin`). The open records:
+  `vrg-security-record list --state draft`. The window's records:
+  `vrg-security-record list --state all --since <date> --json`, with `<date>`
+  as in **Output**. Count a record whose `opened` is on or after `<date>` as
+  opened, and one whose `closed` is on or after `<date>` as closed; a record
+  whose `closed` is null or absent is open, not closed. Both runs print
+  advisory IDs, and the JSON holds them too: they stay in the review
+  conversation and go into the screen terms.
 
 #### Check: Outsider activity
 
@@ -431,6 +447,33 @@ and settles what needs action today.
   the human runs it and pastes its output. A failed command is a missing
   result, never `no drift`. Belongs to `vergil-project/.github#1316`
   (fleet state).
+
+#### Check: Owned repos
+
+- **Answers:** which repos in the fleet are owned by a coordinated release
+  task or epic, which of that ownership is stale or unreadable and so waits
+  for the human to break it, and which is fresh.
+- **Sources:** the ownership of each repo under `<projects-dir>`, as
+  `vrg-queue hoshin` reads it.
+- **Window:** none: the ownership now.
+- **Output:** one line per owned repo: repo, its epic and task refs, and its
+  age as a human age (`age_secs` rendered as days, hours or minutes, for
+  example `2d 5h`). A fresh repo is listed, and is not a finding. A repo
+  whose row is stale (`stale` true), unknown-stale (`stale` null) or
+  unreadable (a non-empty `error`) is a **finding**, flagged on its line,
+  and each finding names the human's command, to run in their own terminal:
+  `vrg-repo-owner break --repo <owner/repo> --reason "<why>"`. The agent
+  never runs `break`: nothing reclaims stale ownership, so the human breaks
+  it. An unreadable row shows its epic and task as `not read`, and its
+  `error` and `stale_reason` text stay in the review conversation. The
+  entry carries only the repo and the refs. With no owned repos, the entry
+  says `No repos are owned.`; with the read failing, the check is named to
+  the human as **not read**, with the stderr message, and the entry records
+  it as not read, never as no owned repos.
+- **Tool:** `vrg-queue hoshin --json --root <projects-dir>`, run with no
+  `--repo` so that it reads the whole fleet, and reading its `owned_repos`
+  array. Its output is one object; a failed discovery or ownership read
+  exits 1.
 
 ## `end`: 終礼 shūrei
 

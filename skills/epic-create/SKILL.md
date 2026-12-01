@@ -122,13 +122,17 @@ call, as before.
 
 Some steps in an epic are proven not by merging a PR but by *running* something
 after merge and recording the result as a comment. These are **operational
-tasks** — a family of not-PR-workable task types. Two kinds today:
+tasks** — a family of not-PR-workable task types. Three kinds today:
 
 - **`validation`** — *verify* prior work is correct (a cold rebuild, a live-lab
   check, a deploy smoke test). Run with `issue-validate`.
 - **`deployment`** — *make merged work usable*: install/sync/deploy it into the
   environment so the next step can actually run against it. Run with
   `issue-deploy`.
+- **`coordinated-release`** — *ship a release group together*: the release of
+  several PRs in different repos that must go out as one, named by their plan
+  task IDs, with any real release order. Run with `issue-coordinated-release`.
+  Its rules are in step 6 of the workflow.
 
 They share one mechanism; each kind supplies its own label, scaffold, and run
 skill.
@@ -148,7 +152,7 @@ task**; one that only needs it merged depends on the **impl task**. The existing
 `Blocked-by` + runnable-vs-blocked machinery does the rest — no special
 precondition mechanism.
 
-**Shared operational-task rules (both kinds):**
+**Shared operational-task rules (all kinds):**
 
 - **Not PR-workable.** No code PR; `vrg-submit-pr` and `vrg-pr-workflow
   report-ready` refuse an operational-labelled task. Run it via its run skill
@@ -228,8 +232,11 @@ Write a deployment task against a release from it:
 - Its steps never reinstall, update or re-verify what the release itself
   installs: for vergil-tooling, the host that ran the release and every
   running VM; for vergil-claude-plugin, the same, which leaves only the
-  `/reload-plugins` in each running session, a human-run step. Name only
-  what the page lists as left over and the next step needs.
+  reload of each running session. The task's procedure checks that reload
+  with `vrg-plugin-loaded --task <blocked-by dev task>` as an agent-run
+  precondition, its acceptance being exit 0, never human-pasted
+  `/reload-plugins` output. Name only what the page lists as left over and
+  the next step needs.
 - With nothing left over, the task is the release's gate: its procedure
   is the release-record check alone.
 - A check that the released behavior works is a validation task, not a
@@ -1076,8 +1083,8 @@ three tasks of one run share a key, and each fixture's run has its own. The
 documentation task, filed at `bootstrap`, has no key.
 
 **Writing the key.** A plain task's body file carries the line. An
-operational task (`--kind validation` or `deployment`) carries it in the
-`## Intro` section of its body file. A retrospective takes no body file, so its key is its `--body`:
+operational task (`--kind validation`, `deployment` or `coordinated-release`)
+carries it in the `## Intro` section of its body file. A retrospective takes no body file, so its key is its `--body`:
 
 ```bash
 vrg-issue-create --epic <home>#<N> --repo <org>/.github --kind retrospective \
@@ -1151,7 +1158,9 @@ anything:
    once step 3 has filed that task. A task the human matches to no ID is
    left as it is, and is shown again on the next entry.
 3. **File only what is missing**: the plan's task IDs, `doc-review` and
-   `retrospective` that no task carries, in the plan's order. A plan entry
+   `retrospective` that no task carries, in the plan's order, except that a
+   missing coordinated release task is filed first, before every other task,
+   even where the plan lists it later. A plan entry
    that seeds fixture runs is filed only when every fixture it names has
    its run's key: run `fixture-run` for the fixtures that have none, and
    only those. A
@@ -1184,6 +1193,17 @@ anything:
    depends on what an earlier session remembers. A refusal (a non-zero exit)
    stops the stage for the human, with the tool's output shown. Never retry
    with other flags, and never post `Tasks filed: yes`.
+6. **Write each member's `Coordinated release:` line**, once every ID is
+   filed and step 4 has completed every `Blocked-by:` ref, and before
+   `Tasks filed: yes` is posted, on every entry that reaches this point. For
+   each member of each coordinated release group the plan lists, run
+   `vrg-repo-owner member --task <owner>/<repo>#<T> --set <coordinated
+   release task ref>`, where the ref is the group's coordinated release task
+   from this listing's key-to-ref map, and the member is the task the plan
+   gives its PR. Take each ref from the map, never from memory. A re-entry
+   re-runs it, and an identical line changes nothing. A refusal (a non-zero
+   exit) stops the stage for the human, with the tool's output shown. Never
+   retry with other flags, and never post `Tasks filed: yes`.
 
 **A task created but not linked** (`vrg-issue-create` exits 1 with `created
 <url> but failed to link it`) is resolved before anything else is filed and
@@ -1593,6 +1613,32 @@ details, step 0's public-wording rule) goes into it.
      by `vrg-release-group set` in `file-tasks` (step 8). Nothing about a
      group is written into a task body.
 
+   When the plan has PRs in different repos that must ship together, it adds
+   one **coordinated release task** for each such group. It is listed like
+   any other operational task, with its own plan task ID, and its entry names
+   the group's PRs by plan task ID and gives any release order between the
+   group's repos. State an order only where it is real: for example, a plugin
+   release that breaks its users if it ships before the tooling release. Where
+   no such order exists, the releases run in parallel. Every such group keeps
+   to these shapes:
+
+   - The group holds one PR per repo, and each PR is one task or one batch
+     (one release group). Work in one repo that must ship with the group, or
+     that builds on another of the group's tasks in that repo, is one batch,
+     so no PR of the group is written on top of another unmerged one.
+   - A step that happens outside the tooling (something the human does in the
+     physical world) is not a release task. It is planned as its own task,
+     which the human attests and closes, ordered with `Blocked-by:` like any
+     other task. Ownership plays no part in it.
+   - Most epics need no coordinated release task: their batches are
+     releasable whenever they merge.
+   - The coordinated release task has no PR and may span orgs, so it is filed
+     in the primary epic's home (`<org>/.github`), under the primary epic (see
+     `file-tasks`, step 8).
+   - It carries no `Blocked-by:` to any task of its own group. The members'
+     `Coordinated release:` lines are that link. It may be blocked by tasks
+     outside its group, such as a deployment task.
+
    Then run the epic body sync (above), post the stage's progress comment,
    tick `plan`, and take the checkpoint pause.
 7. **`plan-pushback` and `alignment`: Stage 2, plan pushback rounds** (the
@@ -1603,8 +1649,13 @@ details, step 0's public-wording rule) goes into it.
    While walking the human through each plan pushback round, hold the plan to
    "Task sizing" above, and raise any task it marks too big. Hold it also to
    the group rules of step 6, the design-question rule included, and raise any
-   group that breaks one. In each plan pushback round **and each alignment
-   round**, check that the plan has the `## Reset points` section, that each
+   group that breaks one. Plan pushback also holds each coordinated release
+   group to the smallest set of repos that must ship together, one PR per
+   repo, with dependent same-repo work in one release group. It raises any
+   such group that has two PRs in one repo, spans more repos than it must, or
+   has a release order that is not real. In each plan pushback round **and
+   each alignment round**, check that the plan has the `## Reset points`
+   section, that each
    named reset point sits at a real human stop in the delivery table, and
    raise any planned release or human-run step the section leaves out.
 8. **`file-tasks`: file the tasks** from the plan, each in the repo where its PR
@@ -1616,9 +1667,10 @@ details, step 0's public-wording rule) goes into it.
    [keyed filing](#keyed-filing) pass lists the tasks already filed, keys
    any that have none, and files only those missing. When the
    last one is filed (every retarget below has succeeded, the key
-   pass has completed every task's `Blocked-by:` refs, and every release
-   group the plan lists is recorded first, [keyed filing](#keyed-filing)
-   step 5), post the progress comment with `Tasks filed: yes`, tick
+   pass has completed every task's `Blocked-by:` refs, every release
+   group the plan lists is recorded, and every member's `Coordinated
+   release:` line is written, first, [keyed filing](#keyed-filing) steps
+   5 and 6), post the progress comment with `Tasks filed: yes`, tick
    `file-tasks`, and take the checkpoint pause. The pause comes only at the
    stage's end, not after each task.
    - **The closing bookends are filed here,** with the plan's tasks. **File
@@ -1643,6 +1695,18 @@ details, step 0's public-wording rule) goes into it.
      any other, with the commands "Operational tasks" above gives. An
      operational task's body file is written from its plan entry, so it
      is runnable as filed.
+   - **A coordinated release task is filed first,** before every other task,
+     in the primary epic's home (`<org>/.github`), under the primary epic:
+     `vrg-issue-create --epic <home>#<N> --repo <org>/.github --kind
+     coordinated-release --title "<what>" --body-file <tmp>`. Its body file
+     holds the scaffold's `## Intro`, `## Preconditions`, `## Procedure` and
+     `## Acceptance` sections, an optional `## Release order` keyed by repo,
+     and the `Plan task:` key in `## Intro`. Its members' `Coordinated
+     release:` lines are written once they are filed, as
+     [keyed filing](#keyed-filing) step 6 says. It never gets a `Blocked-by:` to a task of its own group, which
+     `vrg-issue-create` and `vrg-epic-audit` refuse. A `Blocked-by:` to a task
+     outside the group, such as a deployment task, is completed like any
+     other.
    - **A task in another org goes under that org's proxy.** GitHub cannot
      link a sub-issue across orgs, so when the plan files a task in a repo
      whose org is not the epic's, first ensure that org's proxy epic:

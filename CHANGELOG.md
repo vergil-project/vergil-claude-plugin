@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.1.110] - 2026-12-01
+
+### Documentation
+
+- describe triage tiers, tally and design-source guard (#1610) (#1624)
+- use the repeatable --issue in the batch check 5 prose (#1587)
+- leave the Branch as reviewed line to the close tool (#1588)
+- say when rerunning a failed job is the reconciliation (#1598)
+- report security records opened and closed since the last entry (#1523) (#1629)
+- check plugin reloads with vrg-plugin-loaded in issue-deploy (#1470) (#1630)
+- hold coordinated-release tasks at report-ready and dispatch their run skill (#1453) (#1631)
+- plan and file coordinated release tasks (#1454)
+- list owned repos in the daily review (#1455)
+
+### Features
+
+- add the issue-coordinated-release run skill (#1632)
+
 ## [2.1.109] - 2026-12-01
 
 ### Documentation

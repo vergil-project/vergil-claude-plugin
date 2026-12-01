@@ -1222,11 +1222,14 @@ Merge review: done: <eligible | not-eligible (<reason>)>; accepted-risk <w>
 - R4: tracked as owner/repo#N
 ```
 
-On a [fix to an open PR](#fix-to-an-open-pr) only, the line right below
-the eligibility line is `Branch as reviewed: <yes | no>`
-([Branch as reviewed](#branch-as-reviewed-open-pr-only)); a run before
-report-ready writes no such line. The body has no record line: never
-write one.
+On a [fix to an open PR](#fix-to-an-open-pr) only, `vrg-merge-review-close`
+adds the line `Branch as reviewed: <yes | no>` right below the eligibility
+line, its value computed from the run's state
+([Branch as reviewed](#branch-as-reviewed-open-pr-only)). The agent does
+not write that line: the tool refuses a body that carries a line of its
+own which disagrees, so leave it out. A run before report-ready has no
+such line, and a body line there is refused. Like the record line, never
+write the branch line.
 
 Post it from the task worktree, clean, with nothing uncommitted:
 
@@ -1276,6 +1279,7 @@ run needed the human, and that stays true.
 A run on an open PR adds one more fact, which `pr-repair` reports to the
 human with the push: whether the human's rulings left the reviewed branch
 as it was.
+`vrg-merge-review-close` computes the value from the run's state files:
 `Branch as reviewed: yes` when **all** of these hold, and `no` otherwise:
 
 - `stop-reason.txt` is `human-ruling` from a [Decide](#decide) stop (not
@@ -1294,9 +1298,10 @@ as it was.
 Any other ruling (`change`, `split`, `revert`, `fix`, `stop`, `retry`,
 `proceed-without`, `restart`), any security item, any item not carried
 out, and every other reason (`too-many-blockers`, `check-failed`,
-`result-malformed`, `fix-base-rebased`) gives `no`. Work it out from the
-run's files and the responses on the issue before the closing comment is
-posted, and write it there; never change it after.
+`result-malformed`, `fix-base-rebased`) gives `no`. The agent never writes
+this line. The close tool sets it on the closing comment, below the
+eligibility line. After the comment is posted, the agent reads the line
+back from that comment and reports it to `pr-repair`.
 
 ## No unfinished business and handoff
 

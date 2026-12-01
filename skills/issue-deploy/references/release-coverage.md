@@ -88,8 +88,9 @@ re-checks the installed plugin, repeats the release.
 **Left over:** a running Claude Code session keeps the plugin version it
 loaded. Run `/reload-plugins` in each running session, or restart it,
 wherever the next step runs in a session started before the release.
-This is a human-run step: it is a session command, not one the agent
-runs. The caveats above for a VM not running at release time, and for
+The reload itself is run by the human in their session (a session command),
+but whether it happened is checked by the agent with `vrg-plugin-loaded`,
+never by the human's pasted output. The caveats above for a VM not running at release time, and for
 any other host (which runs `vrg-host plugins` itself), apply here too.
 
 ## Any other repo

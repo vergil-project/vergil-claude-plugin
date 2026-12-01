@@ -281,6 +281,7 @@ Shared workflow skills, invoked as `/vergil:<name>`.
 | `merge-review` | USER agent: the pre-PR merge review `issue-implement` (and `epic-create`, `epic-retrospective` and `hoshin` for their docs PRs) runs once validation is green — one review by `merge-reviewer`, at most one fix and check, every stop through `vrg-ruling`, and an eligibility line for report-ready's notes |
 | `issue-deploy` | USER agent: run a `deployment` task — install/sync merged changes so they're usable, then record the outcome as a comment |
 | `issue-validate` | USER agent: run a `validation` task — a live check whose acceptance is a recorded PASS/FAIL comment |
+| `issue-coordinated-release` | USER agent: run a `coordinated-release` task — take ownership of a cross-repo group's repos, submit its PRs, hand the human the releases, confirm them, then give up ownership and record the outcome |
 | `fixture-run` | USER agent: file a fixture run — the change, release and validation trio that drives a language fixture repo through the full cycle against a released Vergil change; files tasks only |
 | `pr-repair` | USER agent: repair a submitted PR that did not merge, waiting on it with `vrg-pr-await` until it auto-merges, fixing a failing check or a conflict and handling review comments along the way; on a batch PR, fold each fix into its issue's commit |
 | `deprecation-triage` | Triage deprecation warnings into tracking issues |

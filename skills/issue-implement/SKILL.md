@@ -294,7 +294,11 @@ Wherever this skill says to work in a worktree, it means through this rule.
    sort, and resume at
    [Submit and watch to the merge](#submit-and-watch-to-the-merge),
    running `pr-repair` on the PR, with the writer as that section says,
-   if one is already open for the branch. Otherwise, if the task's own
+   if one is already open for the branch. A reported-ready task whose line
+   holds it for a coordinated release (read as
+   [Submit and watch to the merge](#submit-and-watch-to-the-merge) says) is not
+   resumed at submit: it ends held again, with no submit and no `pr-repair`.
+   Otherwise, if the task's own
    worktree exists (`vrg-git worktree list` shows
    `.worktrees/issue-<N>-<slug>` on `feature/<N>-<slug>`), the run stopped
    during implementation, the stale-definition stop included: skip step 7,
@@ -455,9 +459,7 @@ Check the result before anything else reads it, merge review included. Before ac
    requires every commit in `<base>..HEAD` to be accounted for by a line
    of that ledger, matched by subject, not SHA, since a fold or rebase
    rewrites SHAs (a `fixup!` commit matches by its own subject). On a batch,
-   `--issue` covers only one issue until vergil-project/vergil-tooling#5513
-   ships (it makes `--issue` repeatable): until then the driver runs the
-   check once per issue, each against that issue's ledger over the batch's
+   one check repeats `--issue` for every issue of the batch, over the batch's
    fold base. A `writer` line accounts
    for a commit the writer's `Commits:` line names. A `security-fix` or
    `rebase` line accounts for a commit the driver made under the
@@ -660,14 +662,12 @@ rebase starts, so an abort can be checked against it.
    because fixups are always folded before handoff and their content lands in
    the folded commit. Every other `writer`, `security-fix` and `rebase` subject
    in the [writer-commits ledger](#the-writer-commits-ledger) must still be
-   present exactly once in `origin/develop..HEAD`. In a batch, each issue's
-   subjects are matched against its own ledger, with that issue as `--issue`,
-   over the batch's fold base (the first issue's parent, see
+   present exactly once in `origin/develop..HEAD`. In a batch, one
+   `--after-rebase` check repeats `--issue` for every issue of the batch, over
+   the batch's fold base (the first issue's parent, see
    [A fixed base](#a-fixed-base)) as `--base`, giving `<fold base>..HEAD`,
-   not `origin/develop..HEAD`. Until vergil-project/vergil-tooling#5513 ships,
-   `--issue` covers only one issue, so the driver runs this check once per
-   issue. A missing or duplicated subject stops the run, and the stop names
-   the subject. It is never repaired silently.
+   not `origin/develop..HEAD`. A missing or duplicated subject stops the run,
+   and the stop names the subject. It is never repaired silently.
 3. **A restored commit is the human's call.** If a commit is found missing,
    the human decides whether to restore it. The driver never restores one
    itself, for example with `vrg-git cherry-pick`.
@@ -1224,12 +1224,34 @@ If GitHub refuses the push for workflow files (an installation without
 `workflows: write`), stop and hand off: report-ready has recorded the state,
 and the human's `vrg-submit-pr` pushes it.
 
-Then go on to [Submit and watch to the merge](#submit-and-watch-to-the-merge).
+Then go on to [Submit and watch to the merge](#submit-and-watch-to-the-merge),
+where a task held for a coordinated release stops instead.
 
 ## Submit and watch to the merge
 
-Once `report-ready` has succeeded, submit the PR yourself, with no arguments,
-from the worktree, in a subshell:
+**A task held for a coordinated release stops at report-ready.** After
+`report-ready` has succeeded, read the task's `Coordinated release:` line from
+the trust-checked tooling, never from the body: take the `coordinated_release`
+key of the task's entry in the `children` of `vrg-epic-audit --epic <epic
+ref>`, the epic `vrg-epic-parent` printed in Preflight step 4 (a proxy task's
+entry is in its primary's audit, which lists the proxy tasks). A null value
+means the task has no line. An audit exit 1, or a missing entry or key, is a
+stop: show the error, and never take a failed read as "no line"
+(epic-repo-ownership spec 5.4). A task whose line names a coordinated release
+task does not run `vrg-submit-pr`. Its run ends at report-ready with the
+outcome `held for coordinated release <ref>`, and its final report names that
+outcome and the ref. The issue still closes when its PR merges, inside that
+release task's window, and that task's run submits the PR (spec 5.4).
+`vrg-submit-pr` also refuses such a submit unless the repo is owned by the task
+the line names (spec 5.5), so the guard is in the tooling, not only in this
+text. For a batch, read every member's line the same way: if any member
+carries one, the whole batch is held, since a PR with any member carrying the
+line submits only inside the window. A held run is never resumed at submit,
+in any session, cloud included: its final report gives the held outcome in
+place of the "run `vrg-submit-pr`" line.
+
+Otherwise, once `report-ready` has succeeded, submit the PR yourself, with no
+arguments, from the worktree, in a subshell:
 
 ```bash
 (cd <worktree> && vrg-submit-pr)
@@ -1921,7 +1943,9 @@ directory, and its `issue-implement/<N>/` if then empty, as
 issue keeps its `writer-commits` ledger there, so its `rmdir` is skipped
 until the merge. The
 freeze, the push outcomes, the submit and the watch are as for a
-single issue, except that the batch PR rebase-merges through auto-merge,
+single issue (or, for a batch held for a coordinated release, as
+[Submit and watch to the merge](#submit-and-watch-to-the-merge) says),
+except that the batch PR rebase-merges through auto-merge,
 so each issue's commit lands on `develop` as it is.
 
 ## Notes

@@ -67,11 +67,10 @@ Forward the input to every merge-review run this skill starts
   [issue-implement's ledger section](../issue-implement/SKILL.md#the-writer-commits-ledger)
   gives. It then runs check 5 with `vrg-writer-ledger check --issue
   <owner/name#N> --base origin/develop` over `origin/develop..HEAD`, before
-  the fix is merge-reviewed or pushed. On a batch PR, check 5 matches against the
-  ledgers of all the PR's issues. `vrg-writer-ledger check --issue` covers only a
-  single issue until vergil-project/vergil-tooling#5513 ships (it makes `--issue`
-  repeatable), so until then the driver checks each issue's ledger in turn, by
-  hand, as this rule says. A commit it cannot account for stops the
+  the fix is merge-reviewed or pushed. On a batch PR, check 5 is one
+  `vrg-writer-ledger check --issue <A> --issue <B> ... --base origin/develop`
+  naming every issue of the PR (repeat `--issue`; it reads the union of their
+  ledgers). A commit it cannot account for stops the
   run for the human, as issue-implement says. A commit the driver made
   under the marker (`rebase` or `security-fix`) gets its line as that
   section says, with `vrg-writer-ledger add --kind rebase` or
@@ -242,13 +241,36 @@ replaced, within a two-minute grace period, ends as `check_cancelled`.
 
 | `reason` | What to do |
 | --- | --- |
-| `check_failed` | Fix the checks `failed_checks` names, as a CI fix in [Kinds of fix](#kinds-of-fix). Push through [Before every push](#before-every-push) and loop. |
+| `check_failed` | Fix the checks `failed_checks` names, as a CI fix in [Kinds of fix](#kinds-of-fix), unless the failure is one GitHub caused: see [A failure GitHub caused](#a-failure-github-caused-rerun-the-job). Push through [Before every push](#before-every-push) and loop. |
 | `check_cancelled` | The checks `failed_checks` names were cancelled, and no newer run replaced them, so there is no failure to fix. Re-run them, the repo's documented way if it has one, otherwise with `vrg-gh run list --commit <head_sha> --status cancelled` and `vrg-gh run rerun <run-id> --failed` for each run behind a named check. Change no code and push nothing, then loop. |
 | `conflict` | Rebase onto `origin/develop`, as [Kinds of fix](#kinds-of-fix) says: a clean rebase is routine, a resolved conflict is merge-reviewed. Push through [Before every push](#before-every-push) and loop. |
 | `refused` | Stop and tell the human, naming the reason the one PR path gave for refusing to re-arm the PR. Push nothing, and never arm auto-merge by hand. |
 | `closed` | Stop and tell the human. Never reopen it. |
 | `orphaned_check` | Stop and tell the human, naming the `orphaned_checks`. They stayed pending after their workflow runs completed and will never conclude, so the PR cannot merge. Recovery is the human's: re-run the stuck job, or close and reopen the PR to re-run the gate. Push nothing. |
 | `timed_out` | After a short wait whose waits together have not yet reached the normal deadline (7200s, or the `$VRG_FINALIZE_DEADLINE` the session already had), loop from step 1 with another short wait. Otherwise stop and tell the human that `$VRG_FINALIZE_DEADLINE` passed with the PR still pending. Auto-merge is still on, so it may land by itself; the human decides whether to watch it again. Push nothing. |
+
+### A failure GitHub caused: rerun the job
+
+A failure GitHub itself caused is reconciled by rerunning the job, not by
+a code change. Examples: an outage; a code-scanning upload failure (on
+2026-11-25 the required `security / trivy` check failed only because the
+upload of its empty results to the code-scanning API failed); an
+infrastructure error with no cause in the PR's change.
+
+Find the run with `vrg-gh run list --commit <head_sha>`, then rerun it in
+one of two forms, each optionally with `--repo <owner/repo>`:
+
+- `vrg-gh run rerun <run-id> --failed` reruns every failed job of the run.
+- `vrg-gh run rerun <run-id> --job <id>` reruns one job.
+
+Tell such a failure from a real one by reading the failed job's log first,
+for example with `vrg-gh run view <run-id> --log-failed`. Rerun only when
+the failure is not in the change. A second identical failure after a rerun
+is real: reconcile it as a CI fix in [Kinds of fix](#kinds-of-fix).
+
+Those two rerun forms are the only ones the user agent may use. A rerun
+changes no code and pushes nothing, so loop from step 1 as the other rows
+do.
 
 ### Review comments — found and handled here
 
@@ -533,7 +555,7 @@ itself.
 
 | Reason | What to do |
 | --- | --- |
-| `failed: CI` | Fix the named check, as a CI fix in [Kinds of fix](#kinds-of-fix), through [Before every push](#before-every-push). |
+| `failed: CI` | Fix the named check, as a CI fix in [Kinds of fix](#kinds-of-fix), unless the failure is one GitHub caused: see [A failure GitHub caused](#a-failure-github-caused-rerun-the-job). Then push through [Before every push](#before-every-push). |
 | `failed: cancelled` | A required check was cancelled and no newer run replaced it. Re-run its cancelled checks, as the `check_cancelled` row of [Cannot merge](#cannot-merge--what-to-do-for-each-reason) says. Change no code and push nothing, then wait again through [Monitor & reconcile](#monitor--reconcile). |
 | `failed: conflict` | Rebase onto `origin/develop`: a clean rebase is routine; a resolved conflict is merge-reviewed. Then push through [Before every push](#before-every-push). |
 | `timed out` | The batch deadline passed with the PR still pending. Run [Monitor & reconcile](#monitor--reconcile): `vrg-pr-await` waits for it to merge or names why it cannot, and it may still land by itself. |

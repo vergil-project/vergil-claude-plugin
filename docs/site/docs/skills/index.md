@@ -76,6 +76,7 @@ unattended runner, `paad:paad-delegate`
 | [merge-review](#merge-review) | USER agent: the pre-PR merge review `issue-implement` (and `epic-create`, `epic-retrospective` and `hoshin` for their docs PRs) runs once validation is green, on every PR — one review by the read-only `merge-reviewer`, at most one fix and check, every stop through `vrg-ruling`, every item closed before handoff, an exemption only on the human's instruction, and a closing comment posted with `vrg-merge-review-close` as the PR's merge-review record, carrying the eligibility line for report-ready's notes; also the whole-branch review `pr-repair` runs on a fix to an open PR before it pushes | Current (2.1) |
 | [issue-deploy](#issue-deploy) | USER agent: run a `deployment` task — install/sync merged changes so they're usable, then record the outcome as a comment | Current (2.1) |
 | [issue-validate](#issue-validate) | USER agent: run a `validation` task — a live check whose acceptance is a recorded PASS/FAIL comment, not a code change | Current (2.1) |
+| [issue-coordinated-release](#issue-coordinated-release) | USER agent: run a `coordinated-release` task — take ownership of a cross-repo group's repos, submit its PRs, hand the human the releases, confirm them, then give up ownership and record the outcome; no worktree, no commits, never a release | Current (2.1) |
 | [fixture-run](#fixture-run) | USER agent: file a fixture run — the change, release and validation trio that drives a language fixture repo through the full cycle against a released Vergil change; files tasks only, and refuses a run without `--after` | Current (2.1) |
 | [pr-repair](#pr-repair) | USER agent: repair a submitted PR that did not merge, waiting on it with `vrg-pr-await` until it auto-merges (exit 0) or cannot merge (exit 1, with a reason), fixing a failing check or conflict and stopping for the human on any other reason, and handle review comments it reads itself; merge-review every fix but a clean rebase before pushing it, then rerun `vrg-finalize-pr` itself; on a batch PR, fold each fix into its issue's commit and run the batch check before every push | Current (2.1) |
 | [deprecation-triage](#deprecation-triage) | Triage deprecation warnings into tracking issues | Current (reviewed 2026-04-23, no changes) |
@@ -230,7 +231,12 @@ without a human approval is a new entry under its `## Evolution during
 execution` section, citing the human's scope change, ruling or approved new
 issue. An entry's one effect on a run is to add a stop, never to widen
 scope; any other spec or plan change is handed to the human as the
-`vrg-design-approval` command, as a stop.
+`vrg-design-approval` command, as a stop. The design-source guard,
+`vrg-design-guard`, refuses a change to an open epic's spec or plan that the
+human has not approved: the one PR path refuses it when it arms a PR or pushes
+to an open one, `vrg-submit-pr` refuses it before anything is pushed, and CI
+runs the same check; see the
+[design-source guard reference](https://github.com/vergil-project/vergil-tooling/blob/develop/docs/site/docs/reference/dev/design-guard.md).
 
 A child the audit reports `blocked` (one with open issues in its
 `open_blockers`, from native blocked-by links or trusted `Blocked-by:`
@@ -481,8 +487,20 @@ undoing the dispatch's commits and keeping its changes uncommitted. The
 writer's `Notes:` line is informational; a non-empty `Beyond the issue:`
 line is triaged by the driver into Tier A, B or C items, recorded with
 `vrg-non-review-item post` under their `N0.<i>` IDs, and only a pending Tier C
-item stops a dispatched run `waiting: non-review items`. The
-driver keeps its shell in the main clone and reaches the worktree only
+item stops a dispatched run `waiting: non-review items`. A Tier B
+item is a driver ruling: the driver settles it by citing a spec or plan
+passage, read with `vrg-design-sources fetch`, or an engineering principle,
+quoted by its leading sentence from `vrg-engineering-principles`. Tier A and
+Tier B items are posted in one comment headed `Settled in the run`, which ends
+in a machine record; Tier C items are posted under `Awaiting a ruling`, each
+with the driver's recommendation. The record format is in the
+[machine records reference](https://github.com/vergil-project/vergil-tooling/blob/develop/docs/site/docs/reference/dev/machine-records.md).
+A change to a gate or configuration path (a CI workflow, lint or test
+configuration, a hook or the validate configuration) is never Tier A; it is
+Tier C. Before `report-ready`, the driver runs
+`vrg-non-review-item tally --issue <ref> --post` and puts the tally line it
+prints in `--notes`, the only writer-derived line allowed there. The driver
+keeps its shell in the main clone and reaches the worktree only
 through subshells, `vrg-git -C` or absolute paths. See the
 [implementer agent](../agents/index.md#implementer-agent) and the
 [writer section of the skill](https://github.com/vergil-project/vergil-claude-plugin/blob/develop/skills/issue-implement/SKILL.md#the-writer).
@@ -654,7 +672,8 @@ leaves over for a deployment task, is defined in the skill's
 which `epic-create` plans deployment tasks from. A release precondition
 is confirmed from the release's own `Released:` records; where it must
 stay human-attested, the run hands the human the filled-in attestation
-command.
+command. A plugin reload a release leaves over is checked by the agent with
+`vrg-plugin-loaded`, not by pasted `/reload-plugins` output.
 
 **When to use.** When the human asks to deploy, install, roll out, or sync
 merged work, or when a later task needs a change deployed and usable rather
@@ -671,6 +690,24 @@ live-lab check, a post-deploy smoke test — and records PASS/FAIL as an
 
 **When to use.** When the human asks to validate, verify, or run the
 checklist on a validation issue.
+
+**Status.** Current (Vergil 2.1).
+
+## issue-coordinated-release
+
+**What it does.** USER-identity skill. Runs a `coordinated-release`-labelled
+task end to end, as one operational task kind. The task submits a group of PRs
+(one per repo, a batch or a single task) inside an ownership window: it takes
+ownership of every repo of the group, submits the PRs with `vrg-submit-pr`
+(`pr-repair` on a failure), hands the human the paste-ready `vrg-release`
+commands in the task's release order, then confirms each release with
+`vrg-release-record check` and gives ownership up. It records an
+`Outcome: SUCCESS` comment with the evidence and closes the task only then.
+It has no worktree of its own, makes no commits, and never runs a release.
+Every failure stops the run with ownership held and no outcome recorded.
+
+**When to use.** When the human asks to run a coordinated release for a group
+of cross-repo PRs that are each reported ready and not yet submitted.
 
 **Status.** Current (Vergil 2.1).
 
