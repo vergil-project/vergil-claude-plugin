@@ -230,7 +230,12 @@ without a human approval is a new entry under its `## Evolution during
 execution` section, citing the human's scope change, ruling or approved new
 issue. An entry's one effect on a run is to add a stop, never to widen
 scope; any other spec or plan change is handed to the human as the
-`vrg-design-approval` command, as a stop.
+`vrg-design-approval` command, as a stop. The design-source guard,
+`vrg-design-guard`, refuses a change to an open epic's spec or plan that the
+human has not approved: the one PR path refuses it when it arms a PR or pushes
+to an open one, `vrg-submit-pr` refuses it before anything is pushed, and CI
+runs the same check; see the
+[design-source guard reference](https://github.com/vergil-project/vergil-tooling/blob/develop/docs/site/docs/reference/dev/design-guard.md).
 
 A child the audit reports `blocked` (one with open issues in its
 `open_blockers`, from native blocked-by links or trusted `Blocked-by:`
@@ -481,8 +486,20 @@ undoing the dispatch's commits and keeping its changes uncommitted. The
 writer's `Notes:` line is informational; a non-empty `Beyond the issue:`
 line is triaged by the driver into Tier A, B or C items, recorded with
 `vrg-non-review-item post` under their `N0.<i>` IDs, and only a pending Tier C
-item stops a dispatched run `waiting: non-review items`. The
-driver keeps its shell in the main clone and reaches the worktree only
+item stops a dispatched run `waiting: non-review items`. A Tier B
+item is a driver ruling: the driver settles it by citing a spec or plan
+passage, read with `vrg-design-sources fetch`, or an engineering principle,
+quoted by its leading sentence from `vrg-engineering-principles`. Tier A and
+Tier B items are posted in one comment headed `Settled in the run`, which ends
+in a machine record; Tier C items are posted under `Awaiting a ruling`, each
+with the driver's recommendation. The record format is in the
+[machine records reference](https://github.com/vergil-project/vergil-tooling/blob/develop/docs/site/docs/reference/dev/machine-records.md).
+A change to a gate or configuration path (a CI workflow, lint or test
+configuration, a hook or the validate configuration) is never Tier A; it is
+Tier C. Before `report-ready`, the driver runs
+`vrg-non-review-item tally --issue <ref> --post` and puts the tally line it
+prints in `--notes`, the only writer-derived line allowed there. The driver
+keeps its shell in the main clone and reaches the worktree only
 through subshells, `vrg-git -C` or absolute paths. See the
 [implementer agent](../agents/index.md#implementer-agent) and the
 [writer section of the skill](https://github.com/vergil-project/vergil-claude-plugin/blob/develop/skills/issue-implement/SKILL.md#the-writer).
