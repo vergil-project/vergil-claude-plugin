@@ -54,11 +54,13 @@ and settles what needs action today.
    [Open security records](#check-open-security-records).
 5. Run [Outsider activity](#check-outsider-activity) and
    [Trusted-authors configuration audit](#check-trusted-authors-configuration-audit).
-6. Present the findings, then agree with the human **what needs action
+6. Run [Owned repos](#check-owned-repos).
+7. Present the findings, then agree with the human **what needs action
    today**: each failure to fix, PR to unstick, record to work, outsider
-   item to act on or drift to correct, and who or what takes it. File the
+   item to act on or drift to correct, owned repo whose stale or unreadable
+   ownership the human breaks, and who or what takes it. File the
    follow-ups decided on through `SKILL.md` step 5.
-7. Ask the kaizen prompt.
+8. Ask the kaizen prompt.
 
 ### Checks
 
@@ -445,6 +447,33 @@ and settles what needs action today.
   the human runs it and pastes its output. A failed command is a missing
   result, never `no drift`. Belongs to `vergil-project/.github#1316`
   (fleet state).
+
+#### Check: Owned repos
+
+- **Answers:** which repos in the fleet are owned by a coordinated release
+  task or epic, which of that ownership is stale or unreadable and so waits
+  for the human to break it, and which is fresh.
+- **Sources:** the ownership of each repo under `<projects-dir>`, as
+  `vrg-queue hoshin` reads it.
+- **Window:** none: the ownership now.
+- **Output:** one line per owned repo: repo, its epic and task refs, and its
+  age as a human age (`age_secs` rendered as days, hours or minutes, for
+  example `2d 5h`). A fresh repo is listed, and is not a finding. A repo
+  whose row is stale (`stale` true), unknown-stale (`stale` null) or
+  unreadable (a non-empty `error`) is a **finding**, flagged on its line,
+  and each finding names the human's command, to run in their own terminal:
+  `vrg-repo-owner break --repo <owner/repo> --reason "<why>"`. The agent
+  never runs `break`: nothing reclaims stale ownership, so the human breaks
+  it. An unreadable row shows its epic and task as `not read`, and its
+  `error` and `stale_reason` text stay in the review conversation. The
+  entry carries only the repo and the refs. With no owned repos, the entry
+  says `No repos are owned.`; with the read failing, the check is named to
+  the human as **not read**, with the stderr message, and the entry records
+  it as not read, never as no owned repos.
+- **Tool:** `vrg-queue hoshin --json --root <projects-dir>`, run with no
+  `--repo` so that it reads the whole fleet, and reading its `owned_repos`
+  array. Its output is one object; a failed discovery or ownership read
+  exits 1.
 
 ## `end`: 終礼 shūrei
 
