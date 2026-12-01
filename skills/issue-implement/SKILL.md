@@ -455,9 +455,7 @@ Check the result before anything else reads it, merge review included. Before ac
    requires every commit in `<base>..HEAD` to be accounted for by a line
    of that ledger, matched by subject, not SHA, since a fold or rebase
    rewrites SHAs (a `fixup!` commit matches by its own subject). On a batch,
-   `--issue` covers only one issue until vergil-project/vergil-tooling#5513
-   ships (it makes `--issue` repeatable): until then the driver runs the
-   check once per issue, each against that issue's ledger over the batch's
+   one check repeats `--issue` for every issue of the batch, over the batch's
    fold base. A `writer` line accounts
    for a commit the writer's `Commits:` line names. A `security-fix` or
    `rebase` line accounts for a commit the driver made under the
@@ -660,14 +658,12 @@ rebase starts, so an abort can be checked against it.
    because fixups are always folded before handoff and their content lands in
    the folded commit. Every other `writer`, `security-fix` and `rebase` subject
    in the [writer-commits ledger](#the-writer-commits-ledger) must still be
-   present exactly once in `origin/develop..HEAD`. In a batch, each issue's
-   subjects are matched against its own ledger, with that issue as `--issue`,
-   over the batch's fold base (the first issue's parent, see
+   present exactly once in `origin/develop..HEAD`. In a batch, one
+   `--after-rebase` check repeats `--issue` for every issue of the batch, over
+   the batch's fold base (the first issue's parent, see
    [A fixed base](#a-fixed-base)) as `--base`, giving `<fold base>..HEAD`,
-   not `origin/develop..HEAD`. Until vergil-project/vergil-tooling#5513 ships,
-   `--issue` covers only one issue, so the driver runs this check once per
-   issue. A missing or duplicated subject stops the run, and the stop names
-   the subject. It is never repaired silently.
+   not `origin/develop..HEAD`. A missing or duplicated subject stops the run,
+   and the stop names the subject. It is never repaired silently.
 3. **A restored commit is the human's call.** If a commit is found missing,
    the human decides whether to restore it. The driver never restores one
    itself, for example with `vrg-git cherry-pick`.
