@@ -67,11 +67,10 @@ Forward the input to every merge-review run this skill starts
   [issue-implement's ledger section](../issue-implement/SKILL.md#the-writer-commits-ledger)
   gives. It then runs check 5 with `vrg-writer-ledger check --issue
   <owner/name#N> --base origin/develop` over `origin/develop..HEAD`, before
-  the fix is merge-reviewed or pushed. On a batch PR, check 5 matches against the
-  ledgers of all the PR's issues. `vrg-writer-ledger check --issue` covers only a
-  single issue until vergil-project/vergil-tooling#5513 ships (it makes `--issue`
-  repeatable), so until then the driver checks each issue's ledger in turn, by
-  hand, as this rule says. A commit it cannot account for stops the
+  the fix is merge-reviewed or pushed. On a batch PR, check 5 is one
+  `vrg-writer-ledger check --issue <A> --issue <B> ... --base origin/develop`
+  naming every issue of the PR (repeat `--issue`; it reads the union of their
+  ledgers). A commit it cannot account for stops the
   run for the human, as issue-implement says. A commit the driver made
   under the marker (`rebase` or `security-fix`) gets its line as that
   section says, with `vrg-writer-ledger add --kind rebase` or
