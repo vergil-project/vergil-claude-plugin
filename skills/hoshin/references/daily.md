@@ -321,17 +321,31 @@ and settles what needs action today.
 #### Check: Open security records
 
 - **Answers:** which security records are open, so every signal above is
-  matched to its record and none is reported without one.
+  matched to its record and none is reported without one; and how the open
+  count moved since the last entry, as records opened and closed since then.
 - **Sources:** the draft security advisories in each fleet org's `.github`
   and their neutral issues.
-- **Window:** none: the records open now.
+- **Window:** the records open now, and the records opened and closed from
+  `<from>` to now. Both are counted by UTC calendar date: `<from>` converted
+  to UTC, and its date.
 - **Output:** the count of open records across the fleet, and the neutral
-  issue ref of each one this review's findings touch. Never an advisory ID
-  or its text.
-- **Tool:** `vrg-security-record list --state draft`, run from inside a
-  clone of a repo in each fleet org (it finds the org from that clone's
-  `origin`). It prints advisory IDs: they stay in the review conversation
-  and go into the screen terms.
+  issue ref of each one this review's findings touch. Then, per fleet total,
+  `opened <n>, closed <m> since <date>`, where `<date>` is `<from>`'s UTC
+  date. The counts are by calendar day, so a record dated `<date>` may have
+  happened just before `<from>`: say so only when that bears on the reading.
+  The open count's change since the last entry is opened minus closed. When
+  it moved by a different amount, say so plainly and never present the
+  movement as explained (for example, records created and closed with no
+  record of either). Never an advisory ID or its text: the counts only.
+- **Tool:** two runs, each from inside a clone of a repo in each fleet org
+  (the org is found from that clone's `origin`). The open records:
+  `vrg-security-record list --state draft`. The window's records:
+  `vrg-security-record list --state all --since <date> --json`, with `<date>`
+  as in **Output**. Count a record whose `opened` is on or after `<date>` as
+  opened, and one whose `closed` is on or after `<date>` as closed; a record
+  whose `closed` is null or absent is open, not closed. Both runs print
+  advisory IDs, and the JSON holds them too: they stay in the review
+  conversation and go into the screen terms.
 
 #### Check: Outsider activity
 
