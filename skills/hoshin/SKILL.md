@@ -19,7 +19,10 @@ Management section has the background page.
   did since the last daily review, possible tampering first) and the
   latest trusted-authors configuration audit of each Vergil org, compared
   with the host configuration
-  ([daily.md](references/daily.md#check-outsider-activity)).
+  ([daily.md](references/daily.md#check-outsider-activity)). It also lists
+  the fleet's owned repos and flags stale or unreadable ownership for the
+  human to break, never the agent
+  ([daily.md](references/daily.md#check-owned-repos)).
 - **`/vergil:hoshin end`** is optional and closes the day with the 終礼
   shūrei. **`end week`**, **`end month`**, **`end quarter`** and
   **`end year`** close that period now, with every smaller period still
@@ -87,7 +90,9 @@ come from the configured time zone, never the host clock.
    vrg-queue hoshin --json --repo vergil-project/docs --root <projects-dir>
    ```
 
-   Any other open task under the hoshin epic is not a candidate: name it to
+   Its output is one object: the open tasks are its `tasks` array
+   (`jq '.tasks'`), and its `owned_repos` array is not read here. Any other
+   open task under the hoshin epic is not a candidate: name it to
    the human and leave it open. Each `Logbook:` task has no open PR (step 5 found none), so it is **stale**, a
    run that stopped or died:
    - If `vrg-git worktree list` in `<docs>` shows no worktree on its
@@ -320,6 +325,10 @@ Afterwards:
   once its CI is green. It never cuts a release: that is a human gate.
 - Reviews report on durable state only (git and GitHub today), never on what
   an agent session is doing.
+- The agent never runs `vrg-repo-owner break`. A stale or unreadable owned
+  repo is a finding in the chōrei, and the review only names the human's
+  break command for it; nothing reclaims that ownership until the human runs
+  it.
 - The outsider report and the configuration audit stay in the terminal:
   the logbook records only that each was reviewed, with no count, login,
   value or detail. The report carries metadata and links only, never an
