@@ -6133,7 +6133,12 @@ without a human approval is a new entry under its <code>## Evolution during
 execution</code> section, citing the human's scope change, ruling or approved new
 issue. An entry's one effect on a run is to add a stop, never to widen
 scope; any other spec or plan change is handed to the human as the
-<code>vrg-design-approval</code> command, as a stop.</p>
+<code>vrg-design-approval</code> command, as a stop. The design-source guard,
+<code>vrg-design-guard</code>, refuses a change to an open epic's spec or plan that the
+human has not approved: the one PR path refuses it when it arms a PR or pushes
+to an open one, <code>vrg-submit-pr</code> refuses it before anything is pushed, and CI
+runs the same check; see the
+<a href="https://github.com/vergil-project/vergil-tooling/blob/develop/docs/site/docs/reference/dev/design-guard.md">design-source guard reference</a>.</p>
 <p>A child the audit reports <code>blocked</code> (one with open issues in its
 <code>open_blockers</code>, from native blocked-by links or trusted <code>Blocked-by:</code>
 body lines) stays off the frontier even when the plan names no blocker
@@ -6361,8 +6366,20 @@ undoing the dispatch's commits and keeping its changes uncommitted. The
 writer's <code>Notes:</code> line is informational; a non-empty <code>Beyond the issue:</code>
 line is triaged by the driver into Tier A, B or C items, recorded with
 <code>vrg-non-review-item post</code> under their <code>N0.&lt;i&gt;</code> IDs, and only a pending Tier C
-item stops a dispatched run <code>waiting: non-review items</code>. The
-driver keeps its shell in the main clone and reaches the worktree only
+item stops a dispatched run <code>waiting: non-review items</code>. A Tier B
+item is a driver ruling: the driver settles it by citing a spec or plan
+passage, read with <code>vrg-design-sources fetch</code>, or an engineering principle,
+quoted by its leading sentence from <code>vrg-engineering-principles</code>. Tier A and
+Tier B items are posted in one comment headed <code>Settled in the run</code>, which ends
+in a machine record; Tier C items are posted under <code>Awaiting a ruling</code>, each
+with the driver's recommendation. The record format is in the
+<a href="https://github.com/vergil-project/vergil-tooling/blob/develop/docs/site/docs/reference/dev/machine-records.md">machine records reference</a>.
+A change to a gate or configuration path (a CI workflow, lint or test
+configuration, a hook or the validate configuration) is never Tier A; it is
+Tier C. Before <code>report-ready</code>, the driver runs
+<code>vrg-non-review-item tally --issue &lt;ref&gt; --post</code> and puts the tally line it
+prints in <code>--notes</code>, the only writer-derived line allowed there. The driver
+keeps its shell in the main clone and reaches the worktree only
 through subshells, <code>vrg-git -C</code> or absolute paths. See the
 <a href="../agents/#implementer-agent">implementer agent</a> and the
 <a href="https://github.com/vergil-project/vergil-claude-plugin/blob/develop/skills/issue-implement/SKILL.md#the-writer">writer section of the skill</a>.</p>
