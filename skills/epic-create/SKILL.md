@@ -1367,6 +1367,17 @@ details, step 0's public-wording rule) goes into it.
      the file once the note is in. The round reviewers already keep
      security findings out of public text
      ([doctrine §2.7](../../docs/paad-review-doctrine.md#27-security-findings)).
+   - **Read the advisories (security run).** In a security run, before the
+     brainstorm, read the planning issue's advisories with
+     `vrg-security-record show <owner>/<repo>#<M>` (`<M>` the planning
+     issue, as elsewhere in this skill). The details stay in the terminal
+     and out of every public text, under the public-wording rule above. If
+     `show` refuses, or reports advisories `not shown:`, relay its message
+     as it is and hand that advisory to the human. Never read a refusal as
+     "unreadable" or "gone", and never call an advisory unreadable without
+     having run `show`. A "does not exist" refusal means the advisory
+     listing does not return the advisory: check its GHSA ID, then hand it
+     to the human.
 1. **`bootstrap`: create the epic's skeleton** from the planning issue
    alone, before any design work. Create nothing else here: every other
    task, the closing bookends and the operational tasks included, is filed
@@ -1876,12 +1887,16 @@ details, step 0's public-wording rule) goes into it.
         (several) `this planning issue (<GHSA-id>[, <GHSA-id>…])`: run the
         step 8 retargets for those.
       - `<k> advisory this planning issue names cannot be read`
-        (`<k> advisories` for several) `(<GHSA-id>[, …]): re-run with a
-        token that can read the repository's advisories, or have the human
-        check it`: re-run with such a token (reading the advisories needs
-        Repository security advisories access on the org's `.github`); if
-        it still cannot be read, stop and ask the human to check the
-        advisory. Never treat it as handed on.
+        (`<k> advisories` for several) `(<GHSA-id>[, …]): the advisory
+        listing does not return it; check the GHSA ID on the Security
+        advisory: line, and have the human check the advisory` (for
+        several: `the advisory listing does not return them; check the
+        GHSA IDs on the Security advisory: lines, and have the human check
+        the advisories`). Check the GHSA ID on the planning issue's
+        `Security advisory:` line, and hand the advisory to the human to
+        check it. Never re-read it with another token, never take it as
+        proof the advisory does not exist, and never treat it as handed
+        on.
       - Then `— retarget each to the task or tasks that fix it with
         vrg-security-record retarget <GHSA> --from '<owner>/<repo>#<M>' --to
         <task>`.

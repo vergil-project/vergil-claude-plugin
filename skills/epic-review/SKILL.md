@@ -187,6 +187,15 @@ state before recommending anything**:
   It returns only the results whose body and title the trust layer trusts,
   and reports the rest on stderr: only a trusted result can count as
   tracking the item. Exit 1 is a read failure: say so, never "no overlap".
+- For a `security`-labelled item, read its advisories before recommending
+  anything: `vrg-security-record show <owner>/<repo>#<N>`. The details stay
+  in the terminal, out of the item's paragraph, its sizing reason and every
+  other public text. If `show` refuses, or reports advisories `not shown:`,
+  relay its message as it is and hand that advisory to the human. Never read
+  a refusal as "unreadable" or "gone", and never call an advisory unreadable
+  without having run `show`. A "does not exist" refusal means the advisory
+  listing does not return the advisory: check its GHSA ID, then hand it to
+  the human.
 - Do the mode's own check (in its section below).
 
 Then write **one short paragraph per item**: what it is, why it matters,
@@ -432,9 +441,13 @@ cannot be read, and the `vrg-security-record retarget <GHSA> --from
 '<planning issue>' --to <task>` command that hands each on. Treat it as the
 `in-progress` item it is (above), and never close it by hand, or run that
 retarget from here: handing its advisories on to their fix tasks is
-`epic-create`'s step 8. For an advisory that cannot be read, say so in the
-item's paragraph: the next step is a re-run with a token that can read the
-repository's advisories, or the human checking the advisory.
+`epic-create`'s step 8. An advisory that cannot be read is one the advisory
+listing does not return, and the `held:` note says so: "the advisory listing
+does not return it; check the GHSA ID on the Security advisory: line, and
+have the human check the advisory". Say so in the item's paragraph, after
+running `show` per step 3 and its failure rule: the next step is to check
+its GHSA ID and have the human check the advisory. Never re-read it with
+another token, and never take it as proof that the advisory does not exist.
 
 | Outcome | Effect |
 | --- | --- |

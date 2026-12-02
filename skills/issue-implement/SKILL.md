@@ -314,20 +314,36 @@ Wherever this skill says to work in a worktree, it means through this rule.
 
 ## Implement
 
+For a `security`-labelled task, read its advisories with
+`vrg-security-record show <owner>/<repo>#<N>` before designing the fix. The
+label is the trigger, since `retarget` labels every fix task it hands an
+advisory to. The details stay in the terminal and out of commits, the PR
+and all public text, under the skill's existing security rules
+([doctrine section 1.6](../../docs/paad-review-doctrine.md#16-security-findings),
+and the security-item rules above). If `show` refuses, or reports advisories
+`not shown:`, relay its message as it is and hand that advisory to the human.
+Never read a refusal as "unreadable" or "gone", and never call an advisory
+unreadable without having run `show`. A "does not exist" refusal means the
+advisory listing does not return the advisory: check its GHSA ID, then hand
+it to the human. The fix of a `security`-labelled task is the driver's own
+([The rule](#the-rule)), so the writer dispatch below does not apply to it.
+
 **Implement the issue** by dispatching the writer, as
-[The writer](#the-writer) says. It makes the change here in small
+[The writer](#the-writer) says, unless the task is `security`-labelled (its
+fix is the driver's own, as above). It makes the change here in small
 `vrg-commit` commits (in a batch, one first commit per issue and fixups
 of it: see [Each issue, in order](#each-issue-in-order)) and validates it
 to green with `vrg-container-run -- vrg-validate`, fixing every failure
 and re-running; **never** suppress a gate. Then
 [check its result](#check-the-writers-result), your own green
-`vrg-validate` at `HEAD` included, before anything else reads it. A
-failed check is the writer's failure, handled by its
-[escalation](#escalation); you never patch it yourself.
+`vrg-validate` at `HEAD` included, before anything else reads it. For a
+task the writer makes, a failed check is the writer's failure, handled by
+its [escalation](#escalation); you never patch it yourself.
 
-The writer's dispatch is the first action on the task's tracked files. The
-driver makes no Edit, Write, `sed -i`, redirect or other write to a tracked
-file of the worktree itself, however small the change looks: a one-line,
+For every task but a `security`-labelled one, the writer's dispatch is the
+first action on the task's tracked files. The driver makes no Edit, Write,
+`sed -i`, redirect or other write to a tracked file of the worktree itself,
+however small the change looks: a one-line,
 docs-only or test-only change included. A change the driver writes runs on
 the driver's model rather than Haiku, which undoes the epic's purpose. The
 only exceptions are the two stated in [The rule](#the-rule), each under the
@@ -351,9 +367,10 @@ config alike) is made by `vergil:implementer`: the implementation, a
 by an ad-hoc helper, and never by you. There are two exceptions, both
 yours:
 
-- **A security item's fix.** You make it yourself, and you never pass the
-  item's details to the writer (not in its prompt, not in a file it
-  reads).
+- **A security item's fix, or the fix of a `security`-labelled task.** You
+  make it yourself, under the driver-work marker, and you never pass the
+  item's or the advisory's details to the writer (not in its prompt, not in
+  a file it reads).
 - **A stopped `vrg-git rebase`'s conflicts.** You resolve them yourself,
   a resolution that needs new logic included, and continue the rebase,
   since a conflict can only be resolved inside the stopped rebase. Merge
@@ -383,7 +400,8 @@ Dispatch the writer with the Agent tool:
     trusted comments, whose scope changes are binding), never a
     paraphrase;
   - the rulings the run is carrying out, if any (a security item's never:
-    that fix is yours);
+    that fix is yours; and no advisory details go in the prompt, whatever
+    the task);
   - the worktree's absolute path;
   - the commit convention: small plain `vrg-commit` commits or, in a
     batch, the issue's first commit as a plain `vrg-commit` whose subject
@@ -464,7 +482,8 @@ Check the result before anything else reads it, merge review included. Before ac
    for a commit the writer's `Commits:` line names. A `security-fix` or
    `rebase` line accounts for a commit the driver made under the
    [driver-work marker](#resume) for one of the two exceptions (a security
-   item's fix, or a stopped rebase's conflict resolution). The ledger is
+   item's fix, the fix of a `security`-labelled task, or a stopped rebase's
+   conflict resolution). The ledger is
    read afresh on every run, so a resumed run, a resumed batch and a
    re-dispatched run account for earlier commits from it. A commit absent
    from the ledger is never trusted, including one made before the resume
@@ -542,10 +561,10 @@ directory, at the path this prints:
 vrg-git -C <worktree> rev-parse --path-format=absolute --git-path vergil-driver-work
 ```
 
-Before you start a security item's fix or a rebase (a conflict resolution
-or a batch fold), write the exception's name to it (`security-fix` or
-`rebase`), and remove it once that work is committed, or the rebase has
-finished or been aborted. The marker is never tracked, sits outside every
+Before you start a security item's fix, the fix of a `security`-labelled
+task, or a rebase (a conflict resolution or a batch fold), write the
+exception's name to it (`security-fix` or `rebase`), and remove it once
+that work is committed, or the rebase has finished or been aborted. The marker is never tracked, sits outside every
 state directory (so
 [doctrine §1.5](../../docs/paad-review-doctrine.md#15-state-directories)'s
 rules never see it), and goes with the worktree; the writer never touches
@@ -559,9 +578,10 @@ The sort, in the task's worktree:
    or a batch's [fold](#each-issue-in-order)). Remove the marker once it
    has finished or been aborted.
 2. **The marker exists:** the uncommitted work is yours (a security
-   item's fix included). Finish and commit it, then remove the marker. A
-   marker with a clean tree means the work was committed before the
-   marker went: remove it and go on.
+   item's fix, and the fix of a `security`-labelled task, included).
+   Finish and commit it, then remove the marker. A marker with a clean
+   tree means the work was committed before the marker went: remove it
+   and go on.
 3. **No marker, and `vrg-git status --porcelain` prints anything:** the
    rest is the writer's interrupted work. Dispatch the writer to finish
    it, as [The dispatch](#the-dispatch) says, naming the dirty state (the
@@ -627,8 +647,10 @@ Nothing else writes the lines:
   line.
 - **`security-fix` or `rebase`:** `vrg-writer-ledger add --kind security-fix`
   or `--kind rebase` for each commit the driver makes under the
-  [driver-work marker](#resume), run when it commits. A rebase that
-  rewrites commits adds no line, since its commits keep their subjects.
+  [driver-work marker](#resume), run when it commits. The `security-fix`
+  kind covers the fix of a `security`-labelled task as well as a security
+  item's fix. A rebase that rewrites commits adds no line, since its
+  commits keep their subjects.
 
 In a batch, each issue's commits go to that issue's own ledger, with that
 issue as `--issue`, and its check 5 reads that ledger against its fold
@@ -1051,7 +1073,8 @@ green at the final commit, run the **`merge-review`** skill
 (`vergil:merge-review`) on the task, from its worktree, telling it this
 run has a writer, so its
 [fix step](../merge-review/SKILL.md#fix-and-check) hands its code edits
-to the writer and leaves security fixes to you. Follow it exactly:
+to the writer and leaves security fixes, and the fix of a
+`security`-labelled task, to you. Follow it exactly:
 its request builder refuses unless the last `vrg-validate` was a full,
 clean run at `HEAD`. Every `vrg-ruling` command it runs names the task with
 `--issue '<owner>/<repo>#<N>'`. The same skill resumes a stopped run
@@ -1085,7 +1108,7 @@ directly), settle each pending item in the terminal and post its ruling
 line; a `fix` among them is committed and validated to green (in an
 `issue-implement` run, as opposed to a docs-PR skill, which has no writer:
 there the writer makes it, as [The writer](#the-writer) says, and a security
-item's fix is yours), and the
+item's fix, or a `security`-labelled task's, is yours), and the
 skill then reviews afresh, since `HEAD` has moved. Any other run (dispatched by `epic-implement` or by any other
 driver, or unsure which it is) never decides a Tier C item itself: the gate
 posts the pending items and ends `waiting: non-review items`, and so does
@@ -1094,7 +1117,8 @@ settled by its record from the driver's [Triage](#triage), and this run
 decides none. A run re-dispatched for such
 a task, with their rulings in its prompt, carries them out first (a `fix`
 included, since the task is still being implemented: the writer
-commits it and validates to green, a security item's fix being yours, as
+commits it and validates to green, a security item's fix or a
+`security`-labelled task's fix being yours, as
 [The writer](#the-writer) says), records each ruling as §1.7 says, then runs the
 skill, which reviews afresh if `HEAD` has moved.
 
