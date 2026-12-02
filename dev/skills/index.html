@@ -6184,8 +6184,12 @@ per advisory, after the last fix task is filed and before posting
 issue). A retarget refusal stops for the human. The planning issue cannot
 close while any advisory still tracks it or one it names cannot be read
 (see
-<a href="https://vergil-project.github.io/vergil-tooling/latest/guides/security-records/#security-items-in-planning">Security items in planning</a>).
-A cross-org effort has one primary epic; a task its plan files in another
+<a href="https://vergil-project.github.io/vergil-tooling/latest/guides/security-records/#security-items-in-planning">Security items in planning</a>).</p>
+<p>The <a href="#epic-review">epic-review</a>, <a href="#epic-create">epic-create</a> and
+<a href="#issue-implement">issue-implement</a> skills read a security-labelled task's or
+planning issue's advisories with <code>vrg-security-record show &lt;owner&gt;/&lt;repo&gt;#&lt;N&gt;</code>,
+keeping the details in the terminal and out of public text.</p>
+<p>A cross-org effort has one primary epic; a task its plan files in another
 org goes under that org's <strong>proxy</strong> epic, created with
 <code>vrg-epic-create --proxy-for &lt;primary ref&gt; --repo &lt;owner&gt;/&lt;repo&gt;</code>, never in
 an ad-hoc epic, which holds only standalone, single-issue work. A retarget
@@ -6440,8 +6444,9 @@ human's ruling.</p>
 them, code, docs and config alike, is written by the <code>vergil:implementer</code>
 agent, pinned to Haiku and dispatched with no <code>model</code> on the first try; one
 retry after a failure passes <code>model: "sonnet"</code>, the only form the
-<code>guard-task-dispatch</code> hook allows. The exceptions are a security item's fix
-and the conflicts of a stopped rebase, which the driver makes itself under
+<code>guard-task-dispatch</code> hook allows. The exceptions are a security item's fix,
+or the fix of a <code>security</code>-labelled task, and the conflicts of a stopped
+rebase, which the driver makes itself under
 a driver-work marker. The driver then checks the writer's result before
 anything reads it: the result block is well formed, the tree is clean, the
 commits are on the branch, its own <code>vrg-validate</code> is green at HEAD, and
