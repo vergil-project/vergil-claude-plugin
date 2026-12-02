@@ -26,6 +26,10 @@ command is not available through the wrappers, explain why and ask the human to
 run it. Hand every step the human runs as a plain copy-paste block for their own
 terminal, kept apart from your narrative and never with the `!` prefix.
 
+Read a security item's private advisories with `vrg-security-record show
+<GHSA-id|owner/repo#N>`. Never conclude an advisory is unreadable without
+running that command first.
+
 ## Validation
 
 - Every linter, formatter and test runs through `vrg-container-run`, never directly on the host.
