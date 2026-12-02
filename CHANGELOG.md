@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.1.111] - 2026-12-02
+
+### Documentation
+
+- name vrg-security-record show in epic-review, epic-create and issue-implement (#1637)
+
 ## [2.1.110] - 2026-12-01
 
 ### Documentation
