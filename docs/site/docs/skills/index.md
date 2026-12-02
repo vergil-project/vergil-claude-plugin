@@ -235,7 +235,10 @@ concerns it is recorded in the primary's plan, since a proxy has no plan.
 Once the plan is published, the only change `epic-implement` makes to it
 without a human approval is a new entry under its `## Evolution during
 execution` section, citing the human's scope change, ruling or approved new
-issue. An entry's one effect on a run is to add a stop, never to widen
+issue. An `epic-rebase` may have rewritten the plan in place,
+under the human's design approval; its entry under `## Evolution during
+execution` records what it rewrote, why and on whose authority. An entry's
+one effect on a run is to add a stop, never to widen
 scope; any other spec or plan change is handed to the human as the
 `vrg-design-approval` command, as a stop. The design-source guard,
 `vrg-design-guard`, refuses a change to an open epic's spec or plan that the
