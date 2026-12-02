@@ -1,6 +1,6 @@
 ---
 name: merge-review
-description: Pre-PR merge review of a task branch, run by issue-implement, and by epic-create, epic-retrospective and hoshin for their docs PRs, once `vrg-container-run -- vrg-validate` is green on the committed branch and before `vrg-pr-workflow report-ready`. Asks one question, "is this change good enough to merge?" — one review by the read-only `vergil:merge-reviewer`, at most one fix and check, every stop for the human through `vrg-ruling`, every raised item closed before handoff, a merge-review exemption only on the human's instruction, and a closing comment posted with `vrg-merge-review-close` as the machine-readable record, carrying the eligibility line for report-ready's notes. Also reviews a fix to an open, submitted PR as a whole branch before pr-repair pushes it, and resumes a run stopped at merge review once the human has replied. Not a general code review and not for a branch with no task issue.
+description: Pre-PR merge review of a task branch, run by issue-implement, and by epic-create, epic-rebase, epic-retrospective and hoshin for their docs PRs, once `vrg-container-run -- vrg-validate` is green on the committed branch and before `vrg-pr-workflow report-ready`. Asks one question, "is this change good enough to merge?" — one review by the read-only `vergil:merge-reviewer`, at most one fix and check, every stop for the human through `vrg-ruling`, every raised item closed before handoff, a merge-review exemption only on the human's instruction, and a closing comment posted with `vrg-merge-review-close` as the machine-readable record, carrying the eligibility line for report-ready's notes. Also reviews a fix to an open, submitted PR as a whole branch before pr-repair pushes it, and resumes a run stopped at merge review once the human has replied. Not a general code review and not for a branch with no task issue.
 ---
 
 # Merge review
@@ -11,8 +11,8 @@ change is good enough to merge, the way a second engineer would. It runs in
 the USER agent session, inside `issue-implement`, on the task's worktree.
 The skills that hand off a docs PR of their own run it the same way, on
 that PR's task: `epic-create` (its spec-and-plan PR, on the documentation
-task), `epic-retrospective` (on the retrospective task) and `hoshin` (on
-its logbook task). Each follows `issue-implement`'s
+task), `epic-rebase` (on the rebase task), `epic-retrospective` (on the
+retrospective task) and `hoshin` (on its logbook task). Each follows `issue-implement`'s
 [Merge review](../issue-implement/SKILL.md#merge-review) section for the
 outcomes and the directory, and stands in for `issue-implement` wherever
 this skill names it as the caller. `pr-repair` also runs it on an open, submitted PR, before it pushes a fix:
@@ -125,7 +125,7 @@ whether the human's rulings left the reviewed branch as it was.
 
 **Human present** means the human started `issue-implement` (or, for a
 [fix to an open PR](#fix-to-an-open-pr), `pr-repair`; for a docs PR,
-`epic-create`, `epic-retrospective` or `hoshin`) in this very
+`epic-create`, `epic-rebase`, `epic-retrospective` or `hoshin`) in this very
 session and is answering you directly in its terminal. A run started by
 another agent is **dispatched**, whatever the driver (`epic-implement`, an
 interactive driver agent, another skill or any subagent dispatch), even
@@ -460,6 +460,20 @@ means the human wants the review: run it.
    ```bash
    vrg-design-sources fetch --issue '<ref>' --out <dir>
    ```
+
+   **A rebase task** is a task whose body, read with `vrg-issue-read`,
+   carries a line matching `^Rebase task: [0-9]{4}-[0-9]{2}-[0-9]{2}$`. Its
+   own diff replaces the epic's spec and plan, so `develop`'s copy is not
+   what the branch under review says. For such a task, fetch with `--rev
+   HEAD` instead, from the task's worktree:
+
+   ```bash
+   vrg-design-sources fetch --issue '<ref>' --rev HEAD --out <dir>
+   ```
+
+   The design sources are then the spec and plan of the branch under
+   review, and everything else in this step (the plan without its Evolution
+   log, the exits and the `D1` and `D2` stops on them) is as for any task.
 
    It writes the task's design sources into `<dir>`: the spec and the plan
    of its epic, or, for a proxy task, of its primary's, the plan without
@@ -815,8 +829,8 @@ follow the steps below.
 **writer**. Only an `issue-implement` driver has one: `issue-implement`
 itself, and `pr-repair` when that driver runs it, which forwards the input
 ([Fix to an open PR](#fix-to-an-open-pr)). Every other caller
-(`epic-create`, `epic-retrospective`, `hoshin`, or `pr-repair` run by
-one of them or by the human) has none, and a caller that does not say
+(`epic-create`, `epic-rebase`, `epic-retrospective`, `hoshin`, or
+`pr-repair` run by one of them or by the human) has none, and a caller that does not say
 has none.
 
 - **With a writer,** steps 1 and 2 are split, in this order:

@@ -48,6 +48,7 @@ existing links stay valid.
   - [2.7 Security findings](#27-security-findings)
   - [2.8 No review history](#28-no-review-history)
   - [2.9 The planning issue](#29-the-planning-issue)
+  - [2.10 The tracking issue](#210-the-tracking-issue)
 
 ## 1. Common core
 
@@ -95,8 +96,10 @@ each review round and acts on its findings: the main session of
 
 After each round, match every finding against three sources:
 
-- the earlier round comments on the record issue (in mode 1, the planning
-  issue, for every stage);
+- the earlier round comments on the record issue (in mode 1, the
+  [tracking issues of the epic](#210-the-tracking-issue), every one of
+  them, each read with `vrg-issue-read`, for every stage: a finding is known
+  when a round comment on any of them raised it);
 - the diffs of earlier round commits, found by the SHAs those comments
   record (`vrg-git show <sha>`);
 - for security findings, which public records show only as counts, the
@@ -191,7 +194,7 @@ the `build/` of a repo's main clone, never in the reviewer's worktree:
 
 | Kind | Path, in the main clone of | Used by |
 |---|---|---|
-| `design-review` | `build/.vergil-state/design-review/<M>/<round>/`, the docs repo, `<M>` the planning issue's number; created with `vrg-state-dir --kind design-review --issue <owner/name#M> --round <round> --ensure`; `--ensure` without `--round` creates and checks only `<M>/` | mode 1's scratch copy ([§2.7](#27-security-findings)) |
+| `design-review` | `build/.vergil-state/design-review/<M>/<round>/`, the docs repo, `<M>` the tracking issue's number ([§2.10](#210-the-tracking-issue)); created with `vrg-state-dir --kind design-review --issue <owner/name#M> --round <round> --ensure`; `--ensure` without `--round` creates and checks only `<M>/` | mode 1's scratch copy ([§2.7](#27-security-findings)) |
 | `issue-implement` | `build/.vergil-state/issue-implement/<N>/`, the task repo, `<N>` the task issue's number | a `record` ruling's `security-<i>.md`, written by the run that carries out the human's rulings ([§1.7](#17-creating-issues)); `merge-review/`, the working files of the task's merge review (below); `writer-commits`, the driver's ledger of the commits the writer and the two driver exceptions made, read by every resumed run and deleted once the PR merges; and `batch`, a batch member's marker, written and removed only by `vrg-pr-workflow` (`batch-start`, `batch-extract`, `report-ready`) |
 | `upstream-report` | `build/.vergil-state/upstream-report/<N>/`, `vergil-project/.github`, `<N>` the tracking issue's number | private reports to the paad author, each deleted once sent |
 | `operational` | `build/.vergil-state/operational/<N>/`, the repo the task is filed in, `<N>` the operational task's number | security items found by `issue-validate` and `issue-deploy` ([§1.7](#17-creating-issues)) |
@@ -1097,7 +1100,7 @@ within each stage.
    - **rejected:** the human gives a reason, and the artifact is not
      changed;
    - **dropped:** the human gives a reason, or you file it in intake
-     (`vrg-intake-create`), linking the planning issue and the round.
+     (`vrg-intake-create`), linking the tracking issue and the round.
 
    Write the requirement, never the weakness (paad's own rule), and leave
    anything not discussed alone. Security findings follow
@@ -1110,7 +1113,7 @@ within each stage.
    rebase the docs branch between rounds, so the SHAs that round comments
    record stay valid until `vrg-submit-pr` rebases it at hand-off. A round
    that changes nothing makes no commit.
-6. **Post the round comment** on the planning issue
+6. **Post the round comment** on the tracking issue
    ([§2.6](#26-the-round-comment)), including the checkpoint report and the
    recommendation ([§2.5](#25-the-recommendation)).
 7. **Ask the human:** another round of this stage, or move on. The human's
@@ -1159,7 +1162,7 @@ Reality check: read the recent `origin/develop` history of these repositories, a
 | `{{DOCS_WORKTREE}}` | The absolute path of the worktree holding the documents. |
 | `{{REPOS}}` | The absolute local path of each repository the documents name, each fetched before dispatch. |
 | `{{DOC_DIR}}` | The documents' directory, repo-relative (the epic's `epics/<N>-<slug>/`). |
-| `{{ISSUE_REF}}` | The planning issue, whose comments hold the earlier rounds, as `<owner>/<repo>#<M>`. |
+| `{{ISSUE_REF}}` | Every tracking issue of the epic ([§2.10](#210-the-tracking-issue)), whose comments hold the earlier rounds, as a list of `<owner>/<repo>#<M>` refs. For an `epic-create` run the list is the planning issue alone. |
 
 The prompt uses paad's terms only (spec, plan, intent and action documents,
 document, finding), and names the issue and the directories only by ref and
@@ -1180,8 +1183,8 @@ Rules the template carries, and why:
   fetches each named repo before dispatch
   ([§2.4](#24-output-checks-and-broken-rounds)), and a fetch is a write
   outside the delegate's read-only contract. It never reads the history, diffs or
-  commit messages of the epic's own directory, and never reads the
-  planning issue: anchoring on earlier rounds is what
+  commit messages of the epic's own directory, and never reads any
+  issue in the `{{ISSUE_REF}}` list: anchoring on earlier rounds is what
   [§1.1](#11-rules) rules out.
 - **Nothing about earlier rounds.** Add nothing to the template: no round
   number, no earlier findings, no decisions.
@@ -1195,7 +1198,7 @@ Rules the template carries, and why:
   clean, its branch and HEAD SHA are recorded, and its `paad/` passes the
   checks;
 - fetch each member repo the prompt names;
-- last, just before dispatch, the planning issue's state directory,
+- last, just before dispatch, the tracking issue's state directory,
   `build/.vergil-state/design-review/<M>/` in the docs repo's main clone
   ([§1.5](#15-state-directories)): check its seal (or, in the first round
   of a session, the listing the human confirmed if it held anything; an
@@ -1394,7 +1397,7 @@ The checkpoint report also carries:
 
 ### 2.6 The round comment
 
-Post one comment per round on the planning issue, with
+Post one comment per round on the tracking issue, with
 `vrg-gh issue comment <M> --repo <owner>/<repo> --body-file <tmp>`.
 
 - **First line:**
@@ -1487,11 +1490,11 @@ copy**, the orchestrator's own storage, and worked from there:
 
 `<docs main clone>/build/.vergil-state/design-review/<M>/<round-id>/`
 
-where `<M>` is the planning issue's number: a state directory
+where `<M>` is the tracking issue's number: a state directory
 ([§1.5](#15-state-directories)), its round's subdirectory created with
 `vrg-state-dir --kind design-review --issue <owner/name#M> --round <round-id> --ensure`
 after the not-exists check, and mode-checked before each write. It survives a VM rebuild and an interrupted
-session, and the path is fixed and derivable from the planning issue and
+session, and the path is fixed and derivable from the tracking issue and
 the round ID, so a resumed session finds it. A round ID used in this path
 must match `^[SPA][0-9]+$`; otherwise refuse and ask the human. The
 security cut writes the result's security section there as
@@ -1516,8 +1519,8 @@ contract (epic
 under which one issue can name several advisories:
 
 - **accepted** (the spec or plan now states the requirement): record it with
-  `vrg-security-record create --repo <affected repo> --issue <planning issue> …`.
-  A planning issue may carry several;
+  `vrg-security-record create --repo <affected repo> --issue <tracking issue> …`.
+  A tracking issue may carry several;
 - **rejected** (the human decided it is not a problem): record it with plain
   `vrg-security-record create` (no `--issue`), close the neutral intake
   issue it creates as "not planned", then close the advisory with
@@ -1530,8 +1533,15 @@ under which one issue can name several advisories:
 - **dropped to intake:** record it with plain `vrg-security-record create`,
   and leave its intake issue open.
 
-Handing each advisory on the planning issue to its fix task, or to the
-documentation task, stays as `epic-create` already does it.
+Handing each advisory on the tracking issue to its fix task, or to the
+documentation task, stays as `epic-create` already does it. A rebase task
+([§2.10](#210-the-tracking-issue)) is different: its docs PR closes it as
+completed, which would let `vrg-security-record sync` close any advisory
+still tracking it with nothing fixed. So `epic-rebase` never hands an
+advisory on itself. A security finding in a rebase round stops the run for
+the human, who hands each advisory to the task that fixes it, and the run
+neither resumes nor submits while any advisory still tracks the rebase
+task.
 
 **Cleanup.** Once every finding in the scratch copy has been recorded or
 classified known, delete the copy (the round's `<round-id>/`
@@ -1547,7 +1557,7 @@ that failed another check), which stays until the human rules on it.
 Either way, once you have
 finished writing and deleting there, take the end-of-round hash that seals
 the state directory until the next round ([§1.5](#15-state-directories)).
-Delete the planning issue's state directory, `design-review/<M>/`, once the
+Delete the tracking issue's state directory, `design-review/<M>/`, once the
 docs PR is handed off and no kept copy remains in it.
 
 **Public records.** The round comment shows the count of security findings,
@@ -1563,7 +1573,10 @@ or plan carries no review history.
 
 A spec or plan header must carry `Planning issue` (with "review history is
 in its comments") and `Status` (one of `draft, in design review`,
-`approved`, or `superseded by <ref>`). Other header fields are free, such as
+`approved`, or `superseded by <ref>`). A rebased spec or plan also carries
+one `Rebase task: <ref> (review history is in its comments)` line per
+rebase, below `Planning issue` and any earlier rebase's line, in the order
+the rebases ran. Other header fields are free, such as
 `Epic`, `Umbrella`, `Brainstorm source`, or the Goal, Architecture, Tech
 Stack and Spec lines that `superpowers:writing-plans` writes. A spec or plan
 must not carry:
@@ -1587,3 +1600,23 @@ Existing published specs and plans are not rewritten.
   issue when it merges.
 - The planning issue is never moved to the epic it produced. It closes in
   the planning epic and drains into its archive.
+- For a rebase, the record is the rebase task's, not the planning
+  issue's: see [§2.10](#210-the-tracking-issue).
+
+### 2.10 The tracking issue
+
+- The **tracking issue** is the issue that holds a design review's round
+  comments, keys its state directory (`design-review/<M>/`,
+  [§1.5](#15-state-directories)) and is named in the documents' headers. For
+  `epic-create` it is the planning issue ([§2.9](#29-the-planning-issue));
+  for `epic-rebase`, the rebase task.
+- **The tracking issues of an epic** are its planning issue and every rebase
+  task under it, open or closed. A rebase task is found by the line
+  `Rebase task: <YYYY-MM-DD>`, alone on its line, in its body.
+- Classification ([§1.2](#12-classification)) reads the round comments of
+  every tracking issue of the epic, so a rebase's rounds walk only what is
+  new. The reviewer prompt's `{{ISSUE_REF}}` lists them all
+  ([§2.3](#23-the-reviewer-prompt)), and the review never reads any of them.
+- A rebase task lives in the `.github` docs repo, where its PR lands, so
+  `vrg-state-dir --kind design-review` accepts it, and its number never
+  collides with a planning issue's, which lives there too.
