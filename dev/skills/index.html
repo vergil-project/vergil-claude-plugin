@@ -5406,6 +5406,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#epic-rebase" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        epic-rebase
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#issue-implement" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5764,6 +5775,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#epic-rebase" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        epic-rebase
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#issue-implement" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -6015,6 +6037,11 @@ unattended runner, <code>paad:paad-delegate</code>
 <td>Current (2.1)</td>
 </tr>
 <tr>
+<td><a href="#epic-rebase">epic-rebase</a></td>
+<td>USER agent: bring a stale epic's spec, plan, epic body and open tasks up to date with what has landed since they were last checked — a change list, a one-comment quick exit, or a rebase task with design review rounds, the human's design approval and a docs PR</td>
+<td>Current (2.1)</td>
+</tr>
+<tr>
 <td><a href="#epic-retrospective">epic-retrospective</a></td>
 <td>USER agent: the run-once terminal finishing gate — draft the epic's backward-looking retrospective, whose docs PR closes the epic</td>
 <td>Current (2.1)</td>
@@ -6026,7 +6053,7 @@ unattended runner, <code>paad:paad-delegate</code>
 </tr>
 <tr>
 <td><a href="#merge-review">merge-review</a></td>
-<td>USER agent: the pre-PR merge review <code>issue-implement</code> (and <code>epic-create</code>, <code>epic-retrospective</code> and <code>hoshin</code> for their docs PRs) runs once validation is green, on every PR — one review by the read-only <code>merge-reviewer</code>, at most one fix and check, every stop through <code>vrg-ruling</code>, every item closed before handoff, an exemption only on the human's instruction, and a closing comment posted with <code>vrg-merge-review-close</code> as the PR's merge-review record, carrying the eligibility line for report-ready's notes; also the whole-branch review <code>pr-repair</code> runs on a fix to an open PR before it pushes</td>
+<td>USER agent: the pre-PR merge review <code>issue-implement</code> (and <code>epic-create</code>, <code>epic-rebase</code>, <code>epic-retrospective</code> and <code>hoshin</code> for their docs PRs) runs once validation is green, on every PR — one review by the read-only <code>merge-reviewer</code>, at most one fix and check, every stop through <code>vrg-ruling</code>, every item closed before handoff, an exemption only on the human's instruction, and a closing comment posted with <code>vrg-merge-review-close</code> as the PR's merge-review record, carrying the eligibility line for report-ready's notes; also the whole-branch review <code>pr-repair</code> runs on a fix to an open PR before it pushes</td>
 <td>Current (2.1)</td>
 </tr>
 <tr>
@@ -6391,6 +6418,52 @@ nothing in the retrospective acts on them.</p>
 <p><strong>When to use.</strong> To finish an epic — "run the retrospective", "close out this
 epic", "we're done with this epic".</p>
 <p><strong>Status.</strong> Current (Vergil 2.1).</p>
+<h2 id="epic-rebase">epic-rebase<a class="headerlink" href="#epic-rebase" title="Permanent link">&para;</a></h2>
+<p><strong>What it does.</strong> USER-identity skill, <code>/vergil:epic-rebase &lt;epic-ref&gt;</code>, run
+by the human when an epic's spec and plan have gone stale: it brings the
+spec, the plan, the epic body and the open tasks up to date with what has
+landed since they were last checked. It treats the documents as a set of
+intended changes made against an old baseline, and works from the
+differences, never from a fresh design. When to rebase is the human's call:
+nothing checks an epic's age.</p>
+<p>Its preflight refuses a queue epic (intake, planning, deferred), an ad-hoc
+epic, a proxy epic (rebase its primary instead), a non-epic and an epic whose
+spec and plan lack the current header, reads the epic and every task through
+<code>vrg-issue-read</code>, stops for the human on a <code>security</code> label or an untrusted
+body, resumes an open rebase task (found by its <code>Rebase task: &lt;YYYY-MM-DD&gt;</code>
+body line) and warns the human not to rebase a task someone is building, nor
+to run <code>epic-implement</code> on the epic until the docs PR merges.</p>
+<p>The <strong>baseline</strong> is the latest of the documentation task's <code>closedAt</code>, a
+closed rebase task's <code>closedAt</code> and the <code>at</code> of the latest trusted
+<code>Rebase check</code> comment. The <strong>change list</strong> names every epic closed and PR
+merged since then in the repos the documents name (and the tool and skill
+repos they depend on), every item read through the trust layer, each with one
+verdict: <code>no effect</code>, <code>wording</code>, <code>premise</code> or <code>done elsewhere</code>.</p>
+<ul>
+<li><strong>Quick exit.</strong> When every item is <code>no effect</code> and the human confirms,
+  one <code>Rebase check</code> comment on the epic is the whole result, and the next
+  baseline. No task, worktree, round or PR.</li>
+<li><strong>Rebase task.</strong> Otherwise it files a rebase task under the epic in its
+  home <code>.github</code>, drafts the spec and plan edits and the task changes, runs
+  the three design review stages (spec pushback, plan pushback, alignment)
+  as <code>epic-create</code> does with the rebase task as the <strong>tracking issue</strong>, then
+  closes the documents, merge-reviews them and hands the human the
+  <code>vrg-design-approval</code> command. The design approval is checked only by
+  <code>vrg-design-guard --base origin/develop</code> exiting 0. Only then does it
+  rebuild the task changes against the epic's tasks as they are, have the
+  human confirm them and apply them: the epic body sync, task rewrites,
+  closures as not planned and new tasks, each recorded in a <code>Rebase apply:</code>
+  comment. The docs PR is submitted and watched to the merge, and its merge
+  closes the rebase task.</li>
+</ul>
+<p>A security finding in a rebase round stops the run for the human, and the
+run neither resumes nor submits while an advisory still tracks the rebase
+task. <code>merge-review</code> reads the rebase task's design sources from the branch
+(<code>vrg-design-sources fetch --rev HEAD</code>), and <code>pr-repair</code> runs the design guard
+before any push on its PR.</p>
+<p><strong>When to use.</strong> "Rebase epic <code>&lt;ref&gt;</code>", "refresh this epic's spec and plan",
+"bring the plan up to date", "the plan is stale".</p>
+<p><strong>Status.</strong> Current (Vergil 2.1).</p>
 <h2 id="issue-implement">issue-implement<a class="headerlink" href="#issue-implement" title="Permanent link">&para;</a></h2>
 <p><strong>What it does.</strong> USER-identity skill. Implements a GitHub issue on
 its feature branch, validates to green via <code>vrg-validate</code>, runs the
@@ -6540,7 +6613,7 @@ refused. The fingerprint is of the branch's own changed lines, so a clean
 rebase keeps the record. Under an <code>issue-implement</code> run, which has a writer,
 the fix step hands the code edits to <code>vergil:implementer</code> and leaves a
 security fix to the driver; the docs-PR skills (<code>epic-create</code>,
-<code>epic-retrospective</code> and <code>hoshin</code>) have no writer, so the caller makes the
+<code>epic-rebase</code>, <code>epic-retrospective</code> and <code>hoshin</code>) have no writer, so the caller makes the
 fix.</p>
 <p>The one skip is a <strong>merge-review exemption</strong>, requested only on the
 human's instruction, before the review step comment is posted, through a
@@ -6588,7 +6661,7 @@ its recommendation, and stops <code>waiting: non-review items</code>. Merge revi
 tiers or settles an item itself.</p>
 <p><strong>When to use.</strong> Run by <code>issue-implement</code> once validation is green and
 before <code>vrg-pr-workflow report-ready</code>, by <code>epic-create</code>,
-<code>epic-retrospective</code> and <code>hoshin</code> on their docs PRs at the same point,
+<code>epic-rebase</code>, <code>epic-retrospective</code> and <code>hoshin</code> on their docs PRs at the same point,
 and again on the same task to resume
 a run stopped for a ruling. Also run by <code>pr-repair</code> on a fix to an open,
 submitted PR (any fix but a rebase that resolves no conflict), before it

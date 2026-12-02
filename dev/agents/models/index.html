@@ -5769,7 +5769,7 @@ Interactive skills run in the human's session and keep its model.</p>
 <tr>
 <td><code>vergil:merge-reviewer</code></td>
 <td><code>sonnet</code></td>
-<td>Judges whether a change is good enough to merge. It stays a tier above the Haiku writer whose work it reviews, for every PR, the docs PRs of <code>epic-create</code>, <code>epic-retrospective</code> and <code>hoshin</code> included.</td>
+<td>Judges whether a change is good enough to merge. It stays a tier above the Haiku writer whose work it reviews, for every PR, the docs PRs of <code>epic-create</code>, <code>epic-rebase</code>, <code>epic-retrospective</code> and <code>hoshin</code> included.</td>
 </tr>
 <tr>
 <td><code>vergil:task-runner</code></td>
@@ -5841,7 +5841,7 @@ runs only on the session's model.</p>
 </tr>
 <tr>
 <td><code>merge-review</code></td>
-<td>the human's session, under <code>issue-implement</code> or a docs-PR skill (<code>epic-create</code>, <code>epic-retrospective</code>, <code>hoshin</code>)</td>
+<td>the human's session, under <code>issue-implement</code> or a docs-PR skill (<code>epic-create</code>, <code>epic-rebase</code>, <code>epic-retrospective</code>, <code>hoshin</code>)</td>
 <td>session</td>
 <td><code>sonnet</code></td>
 </tr>
@@ -5895,6 +5895,12 @@ runs only on the session's model.</p>
 </tr>
 <tr>
 <td><code>epic-create</code></td>
+<td>the human's session</td>
+<td>session</td>
+<td><code>opus</code></td>
+</tr>
+<tr>
+<td><code>epic-rebase</code></td>
 <td>the human's session</td>
 <td>session</td>
 <td><code>opus</code></td>
