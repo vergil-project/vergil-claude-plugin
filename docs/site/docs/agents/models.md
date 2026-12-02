@@ -48,7 +48,7 @@ Interactive skills run in the human's session and keep its model.
 | --- | --- | --- |
 | `vergil:bootstrap` | `haiku` | Runs fixed, read-only checks and prints a status report. |
 | `vergil:implementer` | `haiku` | Writes a task's changes, code and prose alike, from a detailed issue and plan, and validates them to green; the driver checks its result and merge review gates every change. |
-| `vergil:merge-reviewer` | `sonnet` | Judges whether a change is good enough to merge. It stays a tier above the Haiku writer whose work it reviews, for every PR, the docs PRs of `epic-create`, `epic-retrospective` and `hoshin` included. |
+| `vergil:merge-reviewer` | `sonnet` | Judges whether a change is good enough to merge. It stays a tier above the Haiku writer whose work it reviews, for every PR, the docs PRs of `epic-create`, `epic-rebase`, `epic-retrospective` and `hoshin` included. |
 | `vergil:task-runner` | `sonnet` | Drives one task run of `issue-implement`, `issue-validate` or `issue-deploy`: the long procedure, the gates and the rulings, which Sonnet follows reliably. |
 | `paad:paad-delegate` | `opus`, passed by the dispatch | Runs adversarial design-review rounds, where the big thinking is. The paad fork pins no model, so each design-review dispatch passes a per-invocation `model: opus`. |
 | `paad:paad-analyst` | `inherit` | Dispatched by `paad:paad-delegate`, so it inherits Opus from it; its analysis is part of the design review. |
@@ -86,7 +86,7 @@ runs only on the session's model.
 | `issue-implement` | a task run, as `vergil:task-runner` | `sonnet` | `sonnet` |
 | `issue-implement` | the human's session, run with `/issue-implement` | session | `sonnet` |
 | `merge-review` | inside an `issue-implement` driver | `sonnet` | `sonnet` |
-| `merge-review` | the human's session, under `issue-implement` or a docs-PR skill (`epic-create`, `epic-retrospective`, `hoshin`) | session | `sonnet` |
+| `merge-review` | the human's session, under `issue-implement` or a docs-PR skill (`epic-create`, `epic-rebase`, `epic-retrospective`, `hoshin`) | session | `sonnet` |
 | `pr-repair` | inside an `issue-implement` driver | `sonnet` | `sonnet` |
 | `pr-repair` | the human's session, standalone or under a docs-PR skill | session | `sonnet` |
 | `issue-deploy` | a task run, as `vergil:task-runner` | `sonnet` | `sonnet` |
@@ -96,6 +96,7 @@ runs only on the session's model.
 | `epic-implement` | the human's session | session | `opus` |
 | `fixture-run` | its caller's session | caller's model | `opus` |
 | `epic-create` | the human's session | session | `opus` |
+| `epic-rebase` | the human's session | session | `opus` |
 | `epic-retrospective` | the human's session | session | `opus` |
 | `epic-review` | the human's session | session | `opus` |
 | `hoshin` | the human's session | session | `opus` |
