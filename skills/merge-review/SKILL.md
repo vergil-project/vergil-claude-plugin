@@ -820,7 +820,8 @@ one of them or by the human) has none, and a caller that does not say
 has none.
 
 - **With a writer,** steps 1 and 2 are split, in this order:
-  1. The driver makes every security-item fix itself and commits it (in
+  1. The driver makes every security-item fix, and the fix of every
+     `security`-labelled task, itself and commits it (in
      a batch, as a fixup of the issue's first commit), writing the
      [driver-work marker](../issue-implement/SKILL.md#resume)
      (`security-fix`) before it starts and removing it once the fix is

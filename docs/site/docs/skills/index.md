@@ -191,6 +191,12 @@ issue). A retarget refusal stops for the human. The planning issue cannot
 close while any advisory still tracks it or one it names cannot be read
 (see
 [Security items in planning](https://vergil-project.github.io/vergil-tooling/latest/guides/security-records/#security-items-in-planning)).
+
+The [epic-review](#epic-review), [epic-create](#epic-create) and
+[issue-implement](#issue-implement) skills read a security-labelled task's or
+planning issue's advisories with `vrg-security-record show <owner>/<repo>#<N>`,
+keeping the details in the terminal and out of public text.
+
 A cross-org effort has one primary epic; a task its plan files in another
 org goes under that org's **proxy** epic, created with
 `vrg-epic-create --proxy-for <primary ref> --repo <owner>/<repo>`, never in
@@ -474,8 +480,9 @@ The driver does not edit the task's tracked files itself. Every change to
 them, code, docs and config alike, is written by the `vergil:implementer`
 agent, pinned to Haiku and dispatched with no `model` on the first try; one
 retry after a failure passes `model: "sonnet"`, the only form the
-`guard-task-dispatch` hook allows. The exceptions are a security item's fix
-and the conflicts of a stopped rebase, which the driver makes itself under
+`guard-task-dispatch` hook allows. The exceptions are a security item's fix,
+or the fix of a `security`-labelled task, and the conflicts of a stopped
+rebase, which the driver makes itself under
 a driver-work marker. The driver then checks the writer's result before
 anything reads it: the result block is well formed, the tree is clean, the
 commits are on the branch, its own `vrg-validate` is green at HEAD, and

@@ -50,7 +50,8 @@ Forward the input to every merge-review run this skill starts
   every validate, review, check and push. Two kinds of work stay yours,
   as that section's exceptions say: a stopped rebase's conflicts, which
   you resolve yourself, logic included, and merge review then gates; and
-  a security item's fix, made in merge review's fix step. Write the
+  a security item's fix, or the fix of a `security`-labelled task, made
+  in merge review's fix step. Write the
   [driver-work marker](../issue-implement/SKILL.md#resume) before you
   start either (`rebase` before any `vrg-git rebase`, a routine rebase
   and a batch fold included, `security-fix` before a security fix), and
