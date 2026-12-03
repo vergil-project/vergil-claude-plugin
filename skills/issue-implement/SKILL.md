@@ -992,7 +992,7 @@ A documentation fix you leave for the epic's documentation-review sweep
 (a stale page outside this task's scope, a comment a rebase made stale, a
 doc a later task will make wrong) is recorded on the epic's
 documentation-review bookend, as `epic-implement`'s
-[Documentation items for the sweep](../epic-implement/SKILL.md#3-work-the-runnable-frontier)
+[Documentation items for the sweep](../epic-implement/SKILL.md#2-work-the-runnable-frontier)
 says. A dispatched run names each one in its final report, under
 `Left for the documentation-review sweep`, with its file and line (or the
 branch, if not yet merged), what is wrong, and what found it (this run or
@@ -1031,7 +1031,7 @@ needs no ruling.
 1. **Finish the sweep first.** Docs in another repo that need work are a
    per-repo doc task there, which the sweep files itself as it finds them
    (`epic-implement`'s
-   [Terminal handoff](../epic-implement/SKILL.md#6-terminal-handoff-hybrid)):
+   [Terminal handoff](../epic-implement/SKILL.md#5-terminal-handoff-hybrid)):
    §1.7 exempts those tasks from the approval rule. The sweep includes
    every item recorded on the bookend
    ([Documentation left for the sweep](#documentation-left-for-the-sweep)).

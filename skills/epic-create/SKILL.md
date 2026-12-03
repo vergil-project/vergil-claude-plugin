@@ -645,6 +645,14 @@ to the human.
   `{owner, repo, number}` objects, and `epic_size`, `estimated_tasks`,
   `confidence` and `size_error`, each `null` when it does not apply.
 
+The session that plans issue `<M>` is started with `vrg-vm session <ws> --label
+epic-create-<M>[-<slug>]`, `<ws>` normally `<owner>/.github`, and is never
+renamed. For an issue in intake, in deferred or under an ad-hoc epic, the
+table's routing rows pull it into planning first (`vrg-intake-route … planning`),
+and only then is that session launched. A free-text idea filed from an `adhoc-` session
+is continued in a fresh `epic-create-<M>` session, never by renaming the
+`adhoc-` one, which ages out.
+
 #### Choosing what to plan next
 
 The no-argument summary is where the human chooses what to plan next ("what

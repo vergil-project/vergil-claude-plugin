@@ -313,7 +313,7 @@ marker with `vrg-pr-workflow batch-show`, so a batch member is only ever
 dispatched as its whole batch. A batch stop (extract, continue, hand off
 what is done, unbatch) is presented at its gate like any other non-review
 item. See its
-[Work the runnable frontier](https://github.com/vergil-project/vergil-claude-plugin/blob/develop/skills/epic-implement/SKILL.md#3-work-the-runnable-frontier)
+[Work the runnable frontier](https://github.com/vergil-project/vergil-claude-plugin/blob/develop/skills/epic-implement/SKILL.md#2-work-the-runnable-frontier)
 section.
 
 Each dispatched task run is watched by the **run watchdog**. A Monitor loop in
