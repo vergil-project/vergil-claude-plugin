@@ -6147,7 +6147,9 @@ unattended runner, <code>paad:paad-delegate</code>
 once) → <code>epic-implement</code> (run N times) → <code>epic-retrospective</code> (run once — the
 terminal gate that closes the epic). The fourth, <code>epic-review</code>, works the
 queues upstream of it: it places intake, planning and deferred items, and never
-implements one or starts <code>epic-create</code>.</p>
+implements one or starts <code>epic-create</code>. <code>epic-rebase</code> sits outside that run
+order: the human runs it on an epic whose spec and plan went stale before it
+was built, to bring them up to date (<a href="#epic-rebase">epic-rebase</a>).</p>
 <h2 id="epic-create">epic-create<a class="headerlink" href="#epic-create" title="Permanent link">&para;</a></h2>
 <p><strong>What it does.</strong> USER-identity skill and the <strong>entry point</strong> for non-trivial
 work. It creates the finite epic in its home, the org <code>.github</code>, with its
