@@ -6265,7 +6265,7 @@ the work collapses to a single PR, it is a task, not an epic.</p>
 the <code>issue-*</code> skills. Given an epic, it reconstructs state from the epic
 issue and its referenced plan (the authoritative driver), works every
 currently-runnable task to its gate — routing by kind to
-<code>issue-implement</code> / <code>issue-validate</code> / <code>issue-deploy</code>, and <strong>dispatching
+<code>issue-implement</code> / <code>issue-validate</code> / <code>issue-deploy</code> / <code>issue-coordinated-release</code>, and <strong>dispatching
 each task run as a <code>vergil:task-runner</code> agent</strong> (in parallel where
 efficient, with no per-call <code>model</code>, so the agent's Sonnet pin applies) —
 then batches everything needing
