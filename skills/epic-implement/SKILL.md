@@ -317,7 +317,7 @@ neither is a batch it belongs to; it is a stop for the human, shown at the
 gate (step 4) with its ref and that reason, and never worked around. Exit
 1 or 2: a problem (step 5).
 
-Before dispatching any `issue-validate` or `issue-deploy` run whose task
+Before dispatching any `issue-validate`, `issue-deploy` or `issue-coordinated-release` run whose task
 has an `operational/<N>/` state directory that holds anything, show the
 human its listing for confirmation and pass the answer in the prompt; an
 empty one with no `Kept:` line recorded counts as absent and needs none
