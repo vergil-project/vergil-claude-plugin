@@ -91,7 +91,9 @@ Three of the `epic-*` skills form the **epic lifecycle**: `epic-create` (run
 once) → `epic-implement` (run N times) → `epic-retrospective` (run once — the
 terminal gate that closes the epic). The fourth, `epic-review`, works the
 queues upstream of it: it places intake, planning and deferred items, and never
-implements one or starts `epic-create`.
+implements one or starts `epic-create`. `epic-rebase` sits outside that run
+order: the human runs it on an epic whose spec and plan went stale before it
+was built, to bring them up to date ([epic-rebase](#epic-rebase)).
 
 ## epic-create
 
