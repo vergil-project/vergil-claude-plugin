@@ -71,9 +71,10 @@ unattended runner, `paad:paad-delegate`
 |---|---|---|
 | [epic-create](#epic-create) | USER agent: the run-once entry point for non-trivial work — create the epic and its documentation task → brainstorm → spec pushback rounds → human spec review → plan → plan pushback rounds → alignment rounds → file the plan's tasks and the closing bookends → docs PR, in nine checkpointed stages a fresh session resumes after `/clear` | Current (2.1) |
 | [epic-implement](#epic-implement) | USER agent: drive an epic's tasks, or in its `adhoc` mode the ad-hoc tasks (org-wide or one repo), to their human gates — resume from the epic issue + plan, work the runnable frontier (each task run is a `vergil:task-runner` agent), batch what needs the human, including merge-review requests it drafts replies for; each task run submits its own PR and watches it to the merge, and after every merge it continues with the next runnable task; hands the terminal retrospective to `epic-retrospective`, which submits its PR | Current (2.1) |
+| [epic-rebase](#epic-rebase) | USER agent: bring a stale epic's spec, plan, epic body and open tasks up to date with what has landed since they were last checked — a change list, a one-comment quick exit, or a rebase task with design review rounds, the human's design approval and a docs PR | Current (2.1) |
 | [epic-retrospective](#epic-retrospective) | USER agent: the run-once terminal finishing gate — draft the epic's backward-looking retrospective, whose docs PR closes the epic | Current (2.1) |
 | [issue-implement](#issue-implement) | USER agent: implement an issue (every change is written by the `vergil:implementer` agent), validate to green, run `merge-review` (resuming a run stopped for a ruling), record the PR metadata with the eligibility line, then submit the PR itself and watch it to the merge; a list of issues becomes one batch PR | Current (2.1) |
-| [merge-review](#merge-review) | USER agent: the pre-PR merge review `issue-implement` (and `epic-create`, `epic-retrospective` and `hoshin` for their docs PRs) runs once validation is green, on every PR — one review by the read-only `merge-reviewer`, at most one fix and check, every stop through `vrg-ruling`, every item closed before handoff, an exemption only on the human's instruction, and a closing comment posted with `vrg-merge-review-close` as the PR's merge-review record, carrying the eligibility line for report-ready's notes; also the whole-branch review `pr-repair` runs on a fix to an open PR before it pushes | Current (2.1) |
+| [merge-review](#merge-review) | USER agent: the pre-PR merge review `issue-implement` (and `epic-create`, `epic-rebase`, `epic-retrospective` and `hoshin` for their docs PRs) runs once validation is green, on every PR — one review by the read-only `merge-reviewer`, at most one fix and check, every stop through `vrg-ruling`, every item closed before handoff, an exemption only on the human's instruction, and a closing comment posted with `vrg-merge-review-close` as the PR's merge-review record, carrying the eligibility line for report-ready's notes; also the whole-branch review `pr-repair` runs on a fix to an open PR before it pushes | Current (2.1) |
 | [issue-deploy](#issue-deploy) | USER agent: run a `deployment` task — install/sync merged changes so they're usable, then record the outcome as a comment | Current (2.1) |
 | [issue-validate](#issue-validate) | USER agent: run a `validation` task — a live check whose acceptance is a recorded PASS/FAIL comment, not a code change | Current (2.1) |
 | [issue-coordinated-release](#issue-coordinated-release) | USER agent: run a `coordinated-release` task — take ownership of a cross-repo group's repos, submit its PRs, hand the human the releases, confirm them, then give up ownership and record the outcome; no worktree, no commits, never a release | Current (2.1) |
@@ -191,6 +192,12 @@ issue). A retarget refusal stops for the human. The planning issue cannot
 close while any advisory still tracks it or one it names cannot be read
 (see
 [Security items in planning](https://vergil-project.github.io/vergil-tooling/latest/guides/security-records/#security-items-in-planning)).
+
+The [epic-review](#epic-review), [epic-create](#epic-create) and
+[issue-implement](#issue-implement) skills read a security-labelled task's or
+planning issue's advisories with `vrg-security-record show <owner>/<repo>#<N>`,
+keeping the details in the terminal and out of public text.
+
 A cross-org effort has one primary epic; a task its plan files in another
 org goes under that org's **proxy** epic, created with
 `vrg-epic-create --proxy-for <primary ref> --repo <owner>/<repo>`, never in
@@ -229,7 +236,10 @@ concerns it is recorded in the primary's plan, since a proxy has no plan.
 Once the plan is published, the only change `epic-implement` makes to it
 without a human approval is a new entry under its `## Evolution during
 execution` section, citing the human's scope change, ruling or approved new
-issue. An entry's one effect on a run is to add a stop, never to widen
+issue. An `epic-rebase` may have rewritten the plan in place,
+under the human's design approval; its entry under `## Evolution during
+execution` records what it rewrote, why and on whose authority. An entry's
+one effect on a run is to add a stop, never to widen
 scope; any other spec or plan change is handed to the human as the
 `vrg-design-approval` command, as a stop. The design-source guard,
 `vrg-design-guard`, refuses a change to an open epic's spec or plan that the
@@ -415,6 +425,58 @@ epic", "we're done with this epic".
 
 **Status.** Current (Vergil 2.1).
 
+## epic-rebase
+
+**What it does.** USER-identity skill, `/vergil:epic-rebase <epic-ref>`, run
+by the human when an epic's spec and plan have gone stale: it brings the
+spec, the plan, the epic body and the open tasks up to date with what has
+landed since they were last checked. It treats the documents as a set of
+intended changes made against an old baseline, and works from the
+differences, never from a fresh design. When to rebase is the human's call:
+nothing checks an epic's age.
+
+Its preflight refuses a queue epic (intake, planning, deferred), an ad-hoc
+epic, a proxy epic (rebase its primary instead), a non-epic and an epic whose
+spec and plan lack the current header, reads the epic and every task through
+`vrg-issue-read`, stops for the human on a `security` label or an untrusted
+body, resumes an open rebase task (found by its `Rebase task: <YYYY-MM-DD>`
+body line) and warns the human not to rebase a task someone is building, nor
+to run `epic-implement` on the epic until the docs PR merges.
+
+The **baseline** is the latest of the documentation task's `closedAt`, a
+closed rebase task's `closedAt` and the `at` of the latest trusted
+`Rebase check` comment. The **change list** names every epic closed and PR
+merged since then in the repos the documents name (and the tool and skill
+repos they depend on), every item read through the trust layer, each with one
+verdict: `no effect`, `wording`, `premise` or `done elsewhere`.
+
+- **Quick exit.** When every item is `no effect` and the human confirms,
+  one `Rebase check` comment on the epic is the whole result, and the next
+  baseline. No task, worktree, round or PR.
+- **Rebase task.** Otherwise it files a rebase task under the epic in its
+  home `.github`, drafts the spec and plan edits and the task changes, runs
+  the three design review stages (spec pushback, plan pushback, alignment)
+  as `epic-create` does with the rebase task as the **tracking issue**, then
+  closes the documents, merge-reviews them and hands the human the
+  `vrg-design-approval` command. The design approval is checked only by
+  `vrg-design-guard --base origin/develop` exiting 0. Only then does it
+  rebuild the task changes against the epic's tasks as they are, have the
+  human confirm them and apply them: the epic body sync, task rewrites,
+  closures as not planned and new tasks, each recorded in a `Rebase apply:`
+  comment. The docs PR is submitted and watched to the merge, and its merge
+  closes the rebase task.
+
+A security finding in a rebase round stops the run for the human, and the
+run neither resumes nor submits while an advisory still tracks the rebase
+task. `merge-review` reads the rebase task's design sources from the branch
+(`vrg-design-sources fetch --rev HEAD`), and `pr-repair` runs the design guard
+before any push on its PR.
+
+**When to use.** "Rebase epic `<ref>`", "refresh this epic's spec and plan",
+"bring the plan up to date", "the plan is stale".
+
+**Status.** Current (Vergil 2.1).
+
 ## issue-implement
 
 **What it does.** USER-identity skill. Implements a GitHub issue on
@@ -474,8 +536,9 @@ The driver does not edit the task's tracked files itself. Every change to
 them, code, docs and config alike, is written by the `vergil:implementer`
 agent, pinned to Haiku and dispatched with no `model` on the first try; one
 retry after a failure passes `model: "sonnet"`, the only form the
-`guard-task-dispatch` hook allows. The exceptions are a security item's fix
-and the conflicts of a stopped rebase, which the driver makes itself under
+`guard-task-dispatch` hook allows. The exceptions are a security item's fix,
+or the fix of a `security`-labelled task, and the conflicts of a stopped
+rebase, which the driver makes itself under
 a driver-work marker. The driver then checks the writer's result before
 anything reads it: the result block is well formed, the tree is clean, the
 commits are on the branch, its own `vrg-validate` is green at HEAD, and
@@ -571,7 +634,7 @@ refused. The fingerprint is of the branch's own changed lines, so a clean
 rebase keeps the record. Under an `issue-implement` run, which has a writer,
 the fix step hands the code edits to `vergil:implementer` and leaves a
 security fix to the driver; the docs-PR skills (`epic-create`,
-`epic-retrospective` and `hoshin`) have no writer, so the caller makes the
+`epic-rebase`, `epic-retrospective` and `hoshin`) have no writer, so the caller makes the
 fix.
 
 The one skip is a **merge-review exemption**, requested only on the
@@ -624,7 +687,7 @@ tiers or settles an item itself.
 
 **When to use.** Run by `issue-implement` once validation is green and
 before `vrg-pr-workflow report-ready`, by `epic-create`,
-`epic-retrospective` and `hoshin` on their docs PRs at the same point,
+`epic-rebase`, `epic-retrospective` and `hoshin` on their docs PRs at the same point,
 and again on the same task to resume
 a run stopped for a ruling. Also run by `pr-repair` on a fix to an open,
 submitted PR (any fix but a rebase that resolves no conflict), before it

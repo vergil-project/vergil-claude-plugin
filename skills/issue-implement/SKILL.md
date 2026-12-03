@@ -1087,8 +1087,8 @@ The driver runs the writer-result check, commit accounting included, at that
 writer's exceptions stops the run before review.
 
 Merge review runs on every PR. The skills that hand off a docs PR of their
-own (`epic-create`'s spec-and-plan PR, `epic-retrospective`'s PR and
-`hoshin`'s logbook PR) follow this section too, on that PR's task: the
+own (`epic-create`'s spec-and-plan PR, `epic-rebase`'s PR,
+`epic-retrospective`'s PR and `hoshin`'s logbook PR) follow this section too, on that PR's task: the
 non-review gate and the outcome table here, and the notes' merge-review
 lines and the directory's deletion once `report-ready` has succeeded from
 [Record the PR metadata](#record-the-pr-metadata-and-hand-off).

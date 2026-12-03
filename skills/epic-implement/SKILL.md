@@ -150,7 +150,10 @@ published (its docs PR merged). From then on, do not rewrite its task list: reco
 — a new or dropped task, a discovered dependency, a scope shift — as a dated
 entry saying what changed and why, appended to an `## Evolution during
 execution` section at the bottom of `plan.md` (create the section on the first
-entry). The `children` of `vrg-epic-audit --epic` (the items of the epic's
+entry). An `epic-rebase` may have rewritten the plan in place, under the
+human's design approval; its entry under `## Evolution during execution`
+records what it rewrote, why and on whose authority. The `children` of
+`vrg-epic-audit --epic` (the items of the epic's
 whole chain and its proxy tasks) stay the authoritative live task list; the log
 is the *why* behind any gap between them and the plan, and `epic-retrospective`
 builds its "How the plan evolved" section from it. Once the plan is

@@ -34,8 +34,8 @@ merge-review's [Fix and check](../merge-review/SKILL.md#fix-and-check).
 [Submit and watch to the merge](../issue-implement/SKILL.md#submit-and-watch-to-the-merge)
 passes "writer": it is the driver, and `vergil:implementer` is its writer.
 Every other caller passes nothing, which means no writer: this skill run
-standalone by the human, or by `epic-create`, `epic-retrospective` or
-`hoshin` for their docs PRs. `epic-implement` never runs this skill on a
+standalone by the human, or by `epic-create`, `epic-rebase`,
+`epic-retrospective` or `hoshin` for their docs PRs. `epic-implement` never runs this skill on a
 task's PR in its own session; it dispatches a task run of
 `issue-implement` for it, so every fix to a task's PR has the writer.
 Forward the input to every merge-review run this skill starts
@@ -50,7 +50,8 @@ Forward the input to every merge-review run this skill starts
   every validate, review, check and push. Two kinds of work stay yours,
   as that section's exceptions say: a stopped rebase's conflicts, which
   you resolve yourself, logic included, and merge review then gates; and
-  a security item's fix, made in merge review's fix step. Write the
+  a security item's fix, or the fix of a `security`-labelled task, made
+  in merge review's fix step. Write the
   [driver-work marker](../issue-implement/SKILL.md#resume) before you
   start either (`rebase` before any `vrg-git rebase`, a routine rebase
   and a batch fold included, `security-fix` before a security fix), and
@@ -400,6 +401,24 @@ one can merge unreviewed or unchecked code, because auto-merge stays on.
    human its message and stop. A routine rebase is checked too. On a
    single-issue PR it prints that the PR is not a batch PR and exits 0,
    so running it there is harmless but not needed.
+
+   **3a. On a rebase task's PR, run the design guard** before any push, a
+   routine rebase included. A rebase task is a task whose body, read with
+   `vrg-issue-read`, carries a line matching
+   `^Rebase task: [0-9]{4}-[0-9]{2}-[0-9]{2}$`. From the worktree, on the
+   exact head about to be pushed:
+
+   ```bash
+   (cd <worktree> && vrg-design-guard --base origin/develop --json)
+   ```
+
+   Exit 0 goes on to step 4. Exit 3 means the guard would refuse the push
+   (the human's design approval no longer matches the branch's spec and plan,
+   as after a fix that edits them or a clean rebase onto a `develop` whose
+   spec or plan changed): **do not push**. Hand the run to
+   `/vergil:epic-rebase <epic-ref>`, naming the rebase task, which runs its
+   approval, rebuild and apply steps again before the push. Exit 1, or any
+   other, is a stop for the human, never a pass.
 4. **Push through the one PR path**, from the worktree, with the new head
    checked out: after a rebase or a fold, `vrg-submit-pr --push
    --force-with-lease`; otherwise `vrg-submit-pr --push`, with

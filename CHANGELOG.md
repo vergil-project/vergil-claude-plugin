@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.1.112] - 2026-12-03
+
+### Chores
+
+- sync the managed files with the released templates (#1643)
+
+### Documentation
+
+- state the full security-fix exception scope (#1641) (#1642)
+- note that epic-rebase may rewrite the plan in place (#1644)
+
+### Features
+
+- add the epic-rebase skill and the tracking-issue doctrine (#1645)
+
 ## [2.1.111] - 2026-12-02
 
 ### Documentation
