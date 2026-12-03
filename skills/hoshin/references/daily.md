@@ -58,9 +58,13 @@ and settles what needs action today.
 7. Present the findings, then agree with the human **what needs action
    today**: each failure to fix, PR to unstick, record to work, outsider
    item to act on or drift to correct, owned repo whose stale or unreadable
-   ownership the human breaks, and who or what takes it. File the
-   follow-ups decided on through `SKILL.md` step 5.
-8. Ask the kaizen prompt.
+   ownership the human breaks, and who or what takes it. The open ops issues
+   of the Open queue are not decided here: they are handed to the operations
+   review. Everything else, the Not reported failures included, is decided
+   here. File the follow-ups decided on through `SKILL.md` step 5.
+8. Point the human to `/vergil:epic-review operations` to decide the open
+   ops issues, the chōrei's last step before the kaizen prompt.
+9. Ask the kaizen prompt.
 
 ### Checks
 
@@ -68,19 +72,20 @@ and settles what needs action today.
 
 - **Answers:** which unattended jobs in the fleet failed, were cancelled or
   recovered in the window, as their ops issues record it; which ops issues
-  are still open; and which other runs failed or were cancelled without a
+  are open now; and which other runs failed or were cancelled without a
   report, and why each failed.
 - **Sources:**
-  1. **The operations queue:** each fleet org's operations epic,
-     `Epic (operations): <org>` in `<org>/.github`, and its ops issues.
-     The reporter (`vrg-ops-report`) files a job's ops issue in the repo
-     the job ran in, titled `ops: <repo> / <job> failing` and labelled
-     `ops-report`, and links it under the epic. The issue's body is its
-     first report, and every later failure, cancel or recovery is a
+  1. **The operations queue:** `vrg-queue operations --json`, which reads
+     each configured org's operations epic, `Epic (operations): <org>` in
+     `<org>/.github`, its children, and the ops issues the org's automation
+     App filed. The reporter (`vrg-ops-report`) files a job's ops issue in
+     the repo the job ran in, titled `ops: <repo> / <job> failing` and
+     labelled `ops-report`, and links it under the epic. The issue's body is
+     its first report, and every later failure, cancel or recovery is a
      comment. Each report's first line is its marker
      (`ops-report: failure`, `ops-report: cancelled` or
-     `ops-report: recovered`), and it names its run's URL. A report
-     counts only when the org's automation App wrote it.
+     `ops-report: recovered`), and it names its run's URL. A report counts
+     only when the org's automation App wrote it.
      Nothing closes an ops issue automatically: a recovered issue stays
      open until the human, or an agent working the queue, closes it.
   2. **Run history, as a backstop:** the GitHub Actions runs of every
@@ -92,8 +97,8 @@ and settles what needs action today.
      no ops issue, since their failure means a security finding exists, so
      their runs are their only source.
 - **Window:** ops issues opened, and reports posted on them, from `<from>`
-  to `<to>`; the ops issues open now; runs created from `<from>` to
-  `<to>`.
+  to `<to>`; the ops issues open now, as the queue reads them now; runs
+  created from `<from>` to `<to>`.
 - **Output:** per org, in this order:
   1. **Opened:** one line per ops issue opened in the window: its ref, the
      job (from its title), its first report's conclusion and the failed
@@ -102,10 +107,24 @@ and settles what needs action today.
      window: its ref, the job, the count of failures and cancels reported
      in the window with a one-line cause for the latest, and `recovered`
      if a recovery was reported in the window.
-  3. **Open queue:** the count of open ops issues, then each one: its ref,
-     the job and its state from its latest report (`failing`, or
-     `recovered` and awaiting a close). An open issue under the epic that
-     the App did not file is listed by ref and title as `filed by hand`.
+  3. **Open queue:** read from the JSON of `vrg-queue operations --json`
+     (never from its text table), per org: the count of its open items (its
+     `open`), then one line per row: its ref, the job and its state
+     (`failing`, or `recovered` and awaiting a close), then one line per
+     other item: its ref. An org with no open items says so.
+     The view's `flags` come first in this output, each named plainly with
+     the issue or org it concerns. They replace the check's own flag list
+     for the open queue, and no flag is shown as clean.
+     An org whose `status` is `not read` is named as **not read** with its
+     `error`, and is never shown as empty. The exit code is read with the
+     JSON: 0 and 2 mean every org was read (2 with flags); 1 with JSON means
+     an org or item was not read, and that is listed among the flags; 1
+     with nothing on stdout means the whole open queue was not read, and is
+     named as **not read** with the stderr message.
+     Fleet coverage: the orgs of the logbook's `fleet.md`, inactive ones
+     included, are compared with the JSON's `orgs`. Each fleet org that is
+     not among them is named as **not covered** in this output, never as
+     empty.
   4. **Not reported:** one line per failed or cancelled run in the window
      that no report names: repo, workflow, event, conclusion, and the
      failed job with a one-line cause (a rerun that later passed says so).
@@ -118,35 +137,26 @@ and settles what needs action today.
   exception is a failed `agent-audit` run before the agent audit's
   go-live, a rollout state, as
   [Security and audit signals](#check-security-and-audit-signals) says.
-  Flag plainly, never as clean: an org with no operations epic, or with more
-  than one (its reports are then not read from the queue, and run history
-  is its only source); an `ops-report` issue the App filed that is not
-  linked under its org's epic; and a read that failed, naming the org as
-  **not read** with the stderr message. With nothing in any of the four
-  and nothing flagged, the entry says
+  Flag plainly, never as clean: the view's flags, the open queue's
+  **not read** and **not covered** orgs and items, and a window search that
+  failed, named as **not read** with the stderr message. With nothing in
+  any of the four outputs, nothing flagged, nothing **not read** and no
+  fleet org **not covered**, the entry says
   `No failed or cancelled runs in the window.`
-- **Tool:** none yet. Every read of an ops issue's body or comments is
-  `vrg-issue-read --roles automation`, which keeps only what the App
-  wrote; the check never reads one through `vrg-gh`. Today, for each fleet
-  org, find its operations epic and list its children (a display read,
-  metadata only):
-
-  ```bash
-  vrg-issue-read --repo <org>/.github --state open --json \
-    --search 'label:epic label:operations "Epic (operations):" in:title'
-  vrg-epic-audit --epic <org>/.github#<epic>
-  ```
-
-  Then find the App's ops issues opened in the window, those updated in
-  the window, and those open now:
+- **Tool:** `vrg-queue operations --json` for the Open queue, run with no
+  `--repo` so that it covers every configured org. `none yet` for Opened,
+  Reported and Not reported, followed by the queries that answer them today.
+  Every read of an ops issue's body or comments is
+  `vrg-issue-read --roles automation`, which keeps only what the App wrote;
+  the check never reads one through `vrg-gh`. Today, for each fleet org, find
+  the App's ops issues opened in the window, and those updated in the
+  window:
 
   ```bash
   vrg-issue-read --owner <org> --state all --roles automation --json \
     --search 'label:ops-report created:<from>..<to>'
   vrg-issue-read --owner <org> --state all --roles automation --json \
     --search 'label:ops-report updated:<from>..<to>'
-  vrg-issue-read --owner <org> --state open --roles automation --json \
-    --search 'label:ops-report'
   ```
 
   and read each one found:
@@ -162,8 +172,7 @@ and settles what needs action today.
   left out and reported on stderr, metadata only; it is never read another
   way and never acted on. A search that exits 1 (a read failure, or more
   results than GitHub's search returns) and a read that exits 1 or 3 are
-  read failures, never an empty queue. An open child of the epic that the
-  third search did not return is one filed by hand.
+  read failures, never an empty list.
 
   Then the backstop, for each fleet repo:
 
