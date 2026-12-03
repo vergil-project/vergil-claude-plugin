@@ -507,7 +507,7 @@ each one does and what to paste back:
   `waiting` again until the human's output reaches it;
 - every coordinated release task whose `issue-coordinated-release` run ended
   `waiting: releases`: show the human the paste-ready `vrg-release --epic
-  <epic ref> --task <task ref>` commands its comment names, one fenced block
+  '<epic ref>' --task '<task ref>'` commands its comment names, one fenced block
   per command, in the release order the comment states. Never run one
   yourself, under any identity. Once the human says the releases are done,
   dispatch one new `issue-coordinated-release` run of the task, never
