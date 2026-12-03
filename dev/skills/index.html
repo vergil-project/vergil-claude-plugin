@@ -6461,10 +6461,14 @@ nothing checks an epic's age.</p>
 <p>Its preflight refuses a queue epic (intake, planning, deferred), an ad-hoc
 epic, a proxy epic (rebase its primary instead), a non-epic and an epic whose
 spec and plan lack the current header, reads the epic and every task through
-<code>vrg-issue-read</code>, stops for the human on a <code>security</code> label or an untrusted
-body, resumes an open rebase task (found by its <code>Rebase task: &lt;YYYY-MM-DD&gt;</code>
-body line) and warns the human not to rebase a task someone is building, nor
-to run <code>epic-implement</code> on the epic until the docs PR merges.</p>
+<code>vrg-issue-read</code>, stops for the human on an untrusted body, resumes an open
+rebase task (found by its <code>Rebase task: &lt;YYYY-MM-DD&gt;</code> body line) and warns
+the human not to rebase a task someone is building, nor to run
+<code>epic-implement</code> on the epic until the docs PR merges. A security epic (its
+planning issue's <code>Security run: yes</code> line, or a <code>security</code> label on the epic
+or any of its tasks) is rebased too, with every public text it writes under
+<code>epic-create</code>'s public-wording rule; a failed read of those signals stops the
+run.</p>
 <p>The <strong>baseline</strong> is the latest of the documentation task's <code>closedAt</code>, a
 closed rebase task's <code>closedAt</code> and the <code>at</code> of the latest trusted
 <code>Rebase check</code> comment. The <strong>change list</strong> names every epic closed and PR
