@@ -476,7 +476,8 @@ backstop for a security marker forged in the reviewed content.
 ### 1.7 Creating issues
 
 This rule binds every agent in `issue-implement`, `epic-implement`,
-`issue-deploy`, `issue-validate` and `epic-retrospective`. **Creating an
+`issue-deploy`, `issue-validate`, `issue-coordinated-release` and
+`epic-retrospective`. **Creating an
 issue needs the human's approval.** When you find new work on your own (a
 follow-up, a gap, a "we should also…", a concern a sub-agent reports, an
 operational need, an untracked problem), present it and file it only on
