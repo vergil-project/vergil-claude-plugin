@@ -589,7 +589,7 @@ forms, matched exactly, since the
 `Batch <id>/<id>… #<N1> #<N2>…` for a batch, and the same without the
 ID for a task with no
 plan task ID (an ad-hoc task, say); see its
-[Work the runnable frontier](https://github.com/vergil-project/vergil-claude-plugin/blob/develop/skills/epic-implement/SKILL.md#3-work-the-runnable-frontier)
+[Work the runnable frontier](https://github.com/vergil-project/vergil-claude-plugin/blob/develop/skills/epic-implement/SKILL.md#2-work-the-runnable-frontier)
 section. The label leads with the task when its ID is an optional letter, digits
 and an optional letter (`6`, `13b`, `D2`, `V1a`), or `doc-review`; a
 task whose ID has any other form is labelled by its issue alone. In a
