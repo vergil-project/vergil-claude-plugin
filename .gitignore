@@ -26,6 +26,8 @@ licenses.json
 docs/site/site/
 docs/site/docs/changelog.md
 docs/site/docs/releases/
+docs/site/docs/repositories.md
+docs/site/overrides.staged/
 mkdocs.staged.yml
 node_modules/
 # <<< vergil-managed <<<
