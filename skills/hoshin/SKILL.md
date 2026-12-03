@@ -22,7 +22,12 @@ Management section has the background page.
   ([daily.md](references/daily.md#check-outsider-activity)). It also lists
   the fleet's owned repos and flags stale or unreadable ownership for the
   human to break, never the agent
-  ([daily.md](references/daily.md#check-owned-repos)).
+  ([daily.md](references/daily.md#check-owned-repos)). It also runs the
+  transcript sweep, which archives closed epics' sessions and deletes stale
+  temporary ones: the logbook records counts and sizes only, and any
+  off-convention session name is shown to the human in the session and
+  never published
+  ([daily.md](references/daily.md#check-transcript-sweep)).
 - **`/vergil:hoshin end`** is optional and closes the day with the 終礼
   shūrei. **`end week`**, **`end month`**, **`end quarter`** and
   **`end year`** close that period now, with every smaller period still
