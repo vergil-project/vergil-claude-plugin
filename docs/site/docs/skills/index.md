@@ -440,10 +440,14 @@ nothing checks an epic's age.
 Its preflight refuses a queue epic (intake, planning, deferred), an ad-hoc
 epic, a proxy epic (rebase its primary instead), a non-epic and an epic whose
 spec and plan lack the current header, reads the epic and every task through
-`vrg-issue-read`, stops for the human on a `security` label or an untrusted
-body, resumes an open rebase task (found by its `Rebase task: <YYYY-MM-DD>`
-body line) and warns the human not to rebase a task someone is building, nor
-to run `epic-implement` on the epic until the docs PR merges.
+`vrg-issue-read`, stops for the human on an untrusted body, resumes an open
+rebase task (found by its `Rebase task: <YYYY-MM-DD>` body line) and warns
+the human not to rebase a task someone is building, nor to run
+`epic-implement` on the epic until the docs PR merges. A security epic (its
+planning issue's `Security run: yes` line, or a `security` label on the epic
+or any of its tasks) is rebased too, with every public text it writes under
+`epic-create`'s public-wording rule; a failed read of those signals stops the
+run.
 
 The **baseline** is the latest of the documentation task's `closedAt`, a
 closed rebase task's `closedAt` and the `at` of the latest trusted
