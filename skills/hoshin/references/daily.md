@@ -55,16 +55,21 @@ and settles what needs action today.
 5. Run [Outsider activity](#check-outsider-activity) and
    [Trusted-authors configuration audit](#check-trusted-authors-configuration-audit).
 6. Run [Owned repos](#check-owned-repos).
-7. Present the findings, then agree with the human **what needs action
+7. Run [Transcript sweep](#check-transcript-sweep).
+8. Present the findings, then agree with the human **what needs action
    today**: each failure to fix, PR to unstick, record to work, outsider
    item to act on or drift to correct, owned repo whose stale or unreadable
-   ownership the human breaks, and who or what takes it. The open ops issues
+   ownership the human breaks, transcript sweep failure (named by its item
+   ref), and who or what takes it. The open ops issues
    of the Open queue are not decided here: they are handed to the operations
    review. Everything else, the Not reported failures included, is decided
-   here. File the follow-ups decided on through `SKILL.md` step 5.
-8. Point the human to `/vergil:epic-review operations` to decide the open
+   here. File the follow-ups decided on through `SKILL.md` step 5. An
+   off-convention session name is never a finding here and is never named in
+   a follow-up: the human renames it in the check's own output, as
+   [Transcript sweep](#check-transcript-sweep) says.
+9. Point the human to `/vergil:epic-review operations` to decide the open
    ops issues, the chōrei's last step before the kaizen prompt.
-9. Ask the kaizen prompt.
+10. Ask the kaizen prompt.
 
 ### Checks
 
@@ -483,6 +488,28 @@ and settles what needs action today.
   `--repo` so that it reads the whole fleet, and reading its `owned_repos`
   array. Its output is one object; a failed discovery or ownership read
   exits 1.
+
+#### Check: Transcript sweep
+
+- **Answers:** which epics' sessions, planning included, were archived
+  today, how many temporary and abandoned-planning sessions were deleted,
+  and which session names are off-convention.
+- **Sources:** the shared transcript store and the archive.
+- **Window:** none: the store now.
+- **Output:** each per org: per archived item its ref, session count and
+  size; the number of sessions deleted; the number of off-convention names
+  and of skipped entries; and any failure, named to the human as a finding
+  by its item ref. A run that exits 1 is reported with its failures, never
+  as a clean sweep. A run that prints nothing is **not read**, with its
+  stderr, and the entry records it as not read, never as a clean sweep.
+  The off-convention names are free text, so they can carry anything the
+  human typed. They are shown to the human only in this check's own output
+  in the session, where the human renames a session there and then, in the
+  terminal. The entry carries counts and sizes per item only, never a
+  session name, and no name goes into "what needs action today" or into any
+  follow-up filed from it.
+- **Tool:** `vrg-transcripts sweep --json`, run once from the
+  `vergil-project/.github` workspace, which sweeps every Vergil org.
 
 ## `end`: 終礼 shūrei
 
