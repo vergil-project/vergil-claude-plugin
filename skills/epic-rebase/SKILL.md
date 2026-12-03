@@ -95,9 +95,24 @@ These are used as written:
    `vrg-epic-audit --epic <ref>`, whose `children` include the tasks of every
    proxy epic; run it clean and read its exit code, and treat an exit 1 or an
    empty `children` as a stop.
-4. **Security stop.** If the epic or any of its tasks carries the `security`
-   label, stop and hand the run to the human. The first version does not
-   apply `epic-create`'s public-wording rule.
+4. **Security epic.** Decide whether the epic is a security epic, as
+   [`epic-retrospective`](../epic-retrospective/SKILL.md#a-security-epic--the-public-wording-rule)
+   does. It is one when its planning issue (the epic body's `Planning:` line)
+   carries a `Security run: yes` line, alone on its line, in a trusted comment
+   that `vrg-issue-read <planning ref>` prints, or when the epic or any of its
+   tasks carries the `security` label (each one's labels read with
+   `vrg-gh issue view <T> --repo <owner>/<repo> --json labels`). If any of
+   these reads fails, stop and report it: a failed read never means "not a
+   security epic". A security epic is rebased, and every public text the
+   rebase writes follows [`epic-create`'s public-wording rule](../epic-create/SKILL.md#workflow)
+   (step 0). That covers the `Rebase change list`, `Rebase task changes` and
+   `Rebase apply:` comments, the quick-exit comment, the round comments, the
+   spec and plan edits and their Evolution entry, the rebased task bodies and
+   titles, the rebase task's own body, commit messages, the report-ready text
+   and the PR body. Each describes mechanisms and refers to a finding by its
+   issue ref and GHSA ID alone, never by what it is. A specific the rebase
+   needs goes into its advisory with `vrg-security-record note <GHSA-id> --file
+   <tmp>`, written to a scratch file that is deleted once the note is in.
 5. **An open rebase task.** A rebase task is a child of the epic (from the
    audit) whose body, read with `vrg-issue-read --json`, has a line matching
    `^Rebase task: [0-9]{4}-[0-9]{2}-[0-9]{2}$`. Never identify one by its
@@ -320,7 +335,9 @@ it. **The run resumes only once no advisory tracks the rebase task**, checked
 with `vrg-security-record list --state draft --json`, whose entries' `tracking`
 lists name the issues they track. Until then it stops with the advisories
 named by their GHSA IDs only. The same check runs again before submit
-([Docs PR](#docs-pr)).
+([Docs PR](#docs-pr)). This holds whether or not the epic is already a
+security epic ([Preflight](#preflight) step 4): the stop names no finding
+beyond its GHSA ID, and the round's comments follow the public-wording rule.
 
 ## Close, approve, rebuild and apply
 
@@ -367,7 +384,9 @@ Once the human stops the alignment stage, in this order:
    sort. A task that already matches the plan is left alone, a task an earlier
    apply filed that the plan now drops is closed as superseded, and nothing is
    filed twice, so an apply interrupted halfway is finished by running the
-   skill again. Post the rebuilt list as a progress comment whose first line is
+   skill again. A rebuilt or rewritten task body keeps every `Security
+   advisory:` line its task carries: the rebuild and the apply never drop or
+   rewrite one. Post the rebuilt list as a progress comment whose first line is
    `Rebase task changes: rebuilt`, and have the human confirm it. On the
    human's confirmation, post `Rebase task changes: confirmed by the human`.
 4. **Apply**, in this order, posting after each edit a comment on the rebase
@@ -378,7 +397,8 @@ Once the human stops the alignment stage, in this order:
    1. run `epic-create`'s [Epic body sync](../epic-create/SKILL.md#epic-body-sync)
       against the rebased spec and plan;
    2. rewrite each open task body the task changes name, keeping its
-      `Plan task:` key and its `Blocked-by:` lines consistent with the plan;
+      `Plan task:` key, its `Blocked-by:` lines consistent with the plan, and
+      its `Security advisory:` lines as they are;
    3. close each superseded task as not planned, with a comment naming the
       rebase task and what supersedes it;
    4. file each new task with `vrg-issue-create`, carrying its `Plan task:`
