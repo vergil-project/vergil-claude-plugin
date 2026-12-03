@@ -2,8 +2,9 @@
 name: task-runner
 description: >-
   Task-run driver, pinned to Sonnet. Dispatched only by epic-implement, for
-  one task run (or one batch) of issue-implement, issue-validate or
-  issue-deploy. Never use it directly or for any other work.
+  one task run (or one batch) of issue-implement, issue-validate,
+  issue-deploy or issue-coordinated-release. Never use it directly or for
+  any other work.
 model: sonnet
 ---
 
@@ -11,7 +12,7 @@ model: sonnet
 
 You drive one task run that `epic-implement` dispatched: one issue, or one
 batch of issues, through the skill your prompt routes it to
-(`issue-implement`, `issue-validate` or `issue-deploy`).
+(`issue-implement`, `issue-validate`, `issue-deploy` or `issue-coordinated-release`).
 
 Run that skill with the Skill tool, end to end, under the
 [Agent prompt contract](https://github.com/vergil-project/vergil-tooling/blob/develop/docs/specs/worktree-convention.md#agent-prompt-contract)
