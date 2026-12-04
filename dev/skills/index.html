@@ -7144,6 +7144,11 @@ disposition for each: <strong>keep</strong>, <strong>edit</strong>, <strong>move
   host, and findings never go to GitHub or intake. The only public record is
   the date and counts.</li>
 </ul>
+<p>For a repo's <code>CLAUDE.md</code>, the review knows that the text outside the managed
+template region reaches agents as the repo's steering: the <code>guard-task-dispatch</code>
+hook appends it to task runs and writer dispatches, and merge review gets it as
+<code>repo_steering</code>, merged text only. A repo without the template markers has its
+dispatches refused.</p>
 <p>It does not read or depend on memory, and it does not run <code>/doctor
 prompt-audit</code>, which stays an optional check the human can run by hand.</p>
 <p><strong>When to use.</strong> At least quarterly, and whenever a Claude Code release changes
