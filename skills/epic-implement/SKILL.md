@@ -256,7 +256,7 @@ used, and a retry or re-dispatch takes the same form exactly, with no
 
 **Batching ready tasks.** You may batch independent ready code tasks of one
 repo into one `issue-implement` run, on your own judgment, under the rules in
-`issue-implement`'s [What to batch](../issue-implement/SKILL.md#what-to-batch):
+`issue-implement`'s [What to batch](../issue-implement/references/batch-mode.md#what-to-batch):
 the tooling enforces its hard rules itself, and its batch rules bind every
 batch. Batch only tasks on the runnable
 frontier, which are independent of each other by construction, in the plan's
@@ -270,7 +270,7 @@ sub-agent with the **batch form** of the
 [Agent prompt contract](https://github.com/vergil-project/vergil-tooling/blob/develop/docs/specs/worktree-convention.md#agent-prompt-contract),
 naming every issue in order; the run starts the batch and works it as
 `issue-implement`'s
-[Batch mode](../issue-implement/SKILL.md#batch-mode--a-list-of-issues) says.
+[Batch mode](../issue-implement/references/batch-mode.md#batch-mode--a-list-of-issues) says.
 
 **Release groups.** A group is a set of members that ships in one batch. A group is one repo's, since a PR closes only issues in its own repo, so a group never spans repos.
 Read the groups from the `groups` key of the step 1 audit JSON. A group with
@@ -302,7 +302,7 @@ merge-review lookup below does, reading only, run
 has no marker and is dispatched on its own (or in a new batch), unless it
 is the last issue of a collapsed batch: one whose work is on a batch
 branch, as `issue-implement`'s
-[Finding its worktree](../issue-implement/SKILL.md#a-batch-left-with-one-issue)
+[Finding its worktree](../issue-implement/references/batch-mode.md#a-batch-left-with-one-issue)
 finds from the same main clone. Such a task, on dispatch and on re-entry,
 is dispatched on its own, never in a new batch, and its prompt names no
 worktree to create: the run finds the batch worktree itself. Exit 0: the
@@ -596,10 +596,10 @@ each one does and what to paste back:
   next gate. A documentation review that changes nothing has no merge
   review: its run carries out the rulings, then posts the search evidence
   and closes the task, as `issue-implement`'s
-  [A documentation review that changes nothing](../issue-implement/SKILL.md#a-documentation-review-that-changes-nothing)
+  [A documentation review that changes nothing](../issue-implement/references/side-paths.md#a-documentation-review-that-changes-nothing)
   says;
 - every **batch stop**
-  (`issue-implement`'s [Batch stops](../issue-implement/SKILL.md#batch-stops)),
+  (`issue-implement`'s [Batch stops](../issue-implement/references/batch-mode.md#batch-stops)),
   presented with its run's other non-review items. A batch stop means
   something found while working the batch shows the decision to batch these
   issues would not have been made had it been known up front; revisiting it
@@ -796,7 +796,7 @@ When only the closing bookends remain, drive them **in order**:
   When the review's own repo needs no change, it has no PR to close it:
   `issue-implement` posts the search evidence on the task and closes it as
   completed, the standard path, with no ruling needed (its
-  [A documentation review that changes nothing](../issue-implement/SKILL.md#a-documentation-review-that-changes-nothing)).
+  [A documentation review that changes nothing](../issue-implement/references/side-paths.md#a-documentation-review-that-changes-nothing)).
   The run reports `closed: no change`; show it at the gate with the
   evidence comment's URL.
 - **Retrospective task (terminal — the final gate)** — hand off into
@@ -874,7 +874,7 @@ one-line paraphrase. The **runnable frontier** is every `ready` task.
 ### Step 3: Propose a strategy
 
 Propose which ready tasks to batch together per repo (under the rules in
-`issue-implement`'s [What to batch](../issue-implement/SKILL.md#what-to-batch)),
+`issue-implement`'s [What to batch](../issue-implement/references/batch-mode.md#what-to-batch)),
 which to run alone, which to leave for later, and the order: oldest first
 within a repo unless there is a reason to differ. Flag any task whose state
 suggests it is stale or larger than one PR, with a recommendation; moving

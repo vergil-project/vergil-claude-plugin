@@ -169,7 +169,7 @@ For each member:
    named for the repo whose `origin` is that repo, the one `vrg-repo-owner take`
    resolves.
 2. Find the member's worktree as
-   [Finding its worktree](../issue-implement/SKILL.md#a-batch-left-with-one-issue)
+   [Finding its worktree](../issue-implement/references/batch-mode.md#a-batch-left-with-one-issue)
    in `issue-implement` does: `vrg-git -C <main clone> worktree list`, then the
    single-issue worktree `.worktrees/issue-<N>-<slug>`, or the batch worktree on a
    `feature/<M>-batch-<slug>` branch carrying a commit whose subject ends in

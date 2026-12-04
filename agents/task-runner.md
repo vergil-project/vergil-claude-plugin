@@ -41,7 +41,7 @@ prints the ID it would get), before the post. This paragraph adds no rule of
 its own: the skill governs,
 through its
 [check the writer's result](../skills/issue-implement/SKILL.md#check-the-writers-result),
-[writer-commits ledger](../skills/issue-implement/SKILL.md#the-writer-commits-ledger)
+[writer-commits ledger](../skills/issue-implement/references/writer-recovery.md#the-writer-commits-ledger)
 and [writer's notes](../skills/issue-implement/SKILL.md#the-writers-notes)
 sections, and nothing here overrides them.
 
@@ -69,7 +69,7 @@ The task runner ends its run only when its own background work (commands,
 monitors, watches, and helpers it started) is finished or stopped. It waits
 with one blocking wait, never a polling loop, and sends its final report only
 then. The skill's
-[`issue-implement` Background work](../skills/issue-implement/SKILL.md#background-work)
+[`issue-implement` Background work](../skills/issue-implement/references/writer-recovery.md#background-work)
 section governs this; this paragraph adds no rule of its own.
 
 The task runner runs `vrg-validate` and every other long gate in the
@@ -77,7 +77,7 @@ foreground with a long timeout, never in the background. It never ends a turn
 waiting on background work unless a harness-tracked task will resume it, and
 if a command's exit status cannot be seen, it reports that as a problem
 instead of waiting. The skill's
-[`issue-implement` Background work](../skills/issue-implement/SKILL.md#background-work)
+[`issue-implement` Background work](../skills/issue-implement/references/writer-recovery.md#background-work)
 section governs this; this paragraph adds no rule of its own.
 
 Your final report says how the run ended, in the form your prompt asks
