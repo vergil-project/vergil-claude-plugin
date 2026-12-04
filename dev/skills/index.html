@@ -7220,9 +7220,25 @@ session.</p>
 <li><strong><code>SKILL.md</code></strong> — required. Frontmatter with <code>name</code> and
   <code>description</code>, followed by the skill's body (context, workflow,
   templates, etc.).</li>
-<li>Optional supporting files (templates, examples) referenced from
-  <code>SKILL.md</code>.</li>
+<li><strong><code>references/</code></strong> — optional. An oversized skill keeps its less-common
+  detail in <code>skills/&lt;skill&gt;/references/</code>, one level deep, read when needed.
+  <code>SKILL.md</code> names each moved section with one
+  <code>See [title](references/file.md#anchor).</code> line. The skills with a
+  <code>references/</code> directory today are epic-create, epic-implement,
+  epic-review, fixture-run, hoshin, issue-deploy, issue-implement,
+  issue-validate, merge-review and pr-repair. epic-implement's detail
+  (merge-review stops, the run watchdog, the reset rule, reported-ready
+  re-entry, the terminal handoff and the <code>adhoc</code> mode) lives in its
+  references.</li>
+<li><strong><code>description</code></strong> (frontmatter) — starts "Use when…" and says when to use
+  the skill. It never summarizes the workflow, and it is at most 1024
+  characters (enforced by <code>validate-custom</code>). The rules are in the
+  <a href="https://github.com/vergil-project/vergil-claude-plugin/blob/develop/docs/superpowers-policy.md#4-writing-skills-as-the-reference">Superpowers usage policy</a>.</li>
 </ul>
+<p>Two checks guard the links and the restructures. <code>tools/check_markdown_links.py</code>
+resolves every markdown link and anchor in the plugin; <code>validate-custom</code> runs
+it, so <code>vrg-validate</code> does too. <code>tools/check_skill_restructure.py</code> is run by
+hand for each restructure, to show that a move changed no prose.</p>
 <p>The plugin's <code>skills/</code> directory is loaded on session start. The
 skill <code>name</code> in the frontmatter plus the plugin's namespace
 (<code>vergil</code>) determines the invocation: a skill named
