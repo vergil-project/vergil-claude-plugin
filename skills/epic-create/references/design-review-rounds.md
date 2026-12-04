@@ -118,8 +118,13 @@ round. The human decides every round. Each round has seven steps:
    ([§2.7](../../../docs/paad-review-doctrine.md#27-security-findings)). Only
    once the comment is posted and confirmed present on the planning issue
    (re-read its trusted comments, e.g. with `vrg-issue-read`, and find the
-   comment there) do you delete the scratch copy or keep it, then take the
-   end-of-round hash that seals the state directory until the next round
+   comment there) do you remove the scratch copy or keep it. To remove it,
+   run `vrg-design-round clear --issue <owner/name#M> --round <round-id>`,
+   which removes the round's scratch copy only once its round comment is on
+   the planning issue. Exit 3 means the comment is not there: stop and show
+   the human, removing nothing. Exit 1 is a refusal or an error: stop and
+   show the human its message. A kept scratch copy is not cleared. Then take
+   the end-of-round hash that seals the state directory until the next round
    ([§1.5](../../../docs/paad-review-doctrine.md#15-state-directories)). Never
    delete the scratch copy or take the seal before that: the round comment is
    the round's only durable finding record, and until it is posted the scratch
@@ -152,12 +157,17 @@ for this stage (`spec pushback`, `plan pushback` or `alignment`)
   round is re-run from step 1.
 - **A clean docs worktree whose branch holds a round commit with no round
   comment** is a committed round whose comment was lost: the commit landed,
-  and the session ended before step 6 posted the comment. Find it by
-  comparing the docs branch's `docs(epic-<N>)` commits, in order, with the
-  stage's trusted round comments. List the commits with
-  `vrg-git -C <docs worktree> log`. A commit after the latest round
-  comment's posting that no round comment accounts for is the orphan. Stop
-  and show the human the commit and what is missing. Never reconstruct
+  and the session ended before step 6 posted the comment. Find it with
+  `vrg-design-round orphans --issue <owner/name#M> --epic <N> --worktree
+  <docs worktree>`, which lists the docs branch's `docs(epic-<N>)` commits
+  that no round comment names. Exit 3 means it found one or more orphans:
+  stop and show the human each commit and what is missing. Exit 0 means no
+  orphan; any other exit is an error: stop and show the human its message.
+  The tool reports nothing before the planning issue has its first
+  round comment, so while the stage has none, compare the docs branch's
+  `docs(epic-<N>)` commits, in order, with the stage's trusted round comments
+  by hand (`vrg-git -C <docs worktree> log`), and stop and show the human any
+  commit that no round comment accounts for. Never reconstruct
   findings, severities or decisions from memory or from the commit. If the
   round's result and scratch copy are still at hand (a kept scratch copy),
   post the full round comment (step 6), as for a committed round in a dirty

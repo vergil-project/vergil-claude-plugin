@@ -16,7 +16,7 @@ retrospective task) and `hoshin` (on its logbook task). Each follows `issue-impl
 [Merge review](../issue-implement/SKILL.md#merge-review) section for the
 outcomes and the directory, and stands in for `issue-implement` wherever
 this skill names it as the caller. `pr-repair` also runs it on an open, submitted PR, before it pushes a fix:
-see [Fix to an open PR](#fix-to-an-open-pr). A stopped run is resumed by
+see [Fix to an open PR](references/fix-to-an-open-pr.md#fix-to-an-open-pr). A stopped run is resumed by
 running this skill again on the same task.
 
 The loop has exactly one iteration before the human: **review**, then at
@@ -59,7 +59,7 @@ The run ends with exactly one of these, and tells its caller which:
 | `exempt: request <id>` | The human approved a [merge-review exemption](#the-exemption) for this change. No review ran and no closing comment was posted. | Runs `report-ready` with the exemption line in `--notes`. |
 | `stopped: request <id>` | A ruling request is open on the issue: an ordinary one, or an exemption request. | Ends the run, reporting the request ID and its kind. |
 | `waiting: non-review items` | `issue-implement`'s own items were not all settled at the [non-review gate](#non-review-items-first), so the run stopped on them before merge review posted anything. | Ends the run; see [Non-review items first](#non-review-items-first). |
-| `fatal` | `vrg-ruling` exited 4. | Ends the run. The task never reaches report-ready; see [The resume](#the-resume). |
+| `fatal` | `vrg-ruling` exited 4. | Ends the run. The task never reaches report-ready; see [The resume](references/resume.md#the-resume). |
 | `error` | A command failed, or a reviewer's reply lacks an expected protocol line, a stale agent definition ([Review](#review) step 5); nothing was changed on the issue. | Ends the run with the error shown. A rerun resumes. |
 
 The **eligibility line** is the closing comment's first line,
@@ -70,7 +70,7 @@ into report-ready's notes, but on an `exempt` outcome the
 place. A run on
 an open PR has no report-ready and
 its caller is `pr-repair`
-([Fix to an open PR](#fix-to-an-open-pr)); it also hands `pr-repair` the
+([Fix to an open PR](references/fix-to-an-open-pr.md#fix-to-an-open-pr)); it also hands `pr-repair` the
 [branch-as-reviewed line](#branch-as-reviewed-open-pr-only), which says
 whether the human's rulings left the reviewed branch as it was.
 
@@ -124,7 +124,7 @@ whether the human's rulings left the reviewed branch as it was.
 ## Terms and files
 
 **Human present** means the human started `issue-implement` (or, for a
-[fix to an open PR](#fix-to-an-open-pr), `pr-repair`; for a docs PR,
+[fix to an open PR](references/fix-to-an-open-pr.md#fix-to-an-open-pr), `pr-repair`; for a docs PR,
 `epic-create`, `epic-rebase`, `epic-retrospective` or `hoshin`) in this very
 session and is answering you directly in its terminal. A run started by
 another agent is **dispatched**, whatever the driver (`epic-implement`, an
@@ -139,7 +139,7 @@ the `--ensure-dir` command prints (below). Every file of the run lives in
 | File | Written by | Holds |
 |---|---|---|
 | `design-<n>-<basename>` | `vrg-design-sources fetch` | A design source written for the task (the spec or the plan, from the epic's home repo or a proxy task's primary's). |
-| `request-<step>.json`, `diff-<step>.patch`, `fix-<step>.patch`, `commits-<step>.patch` | `vrg-merge-review-request` | The request and its diffs; `commits-<step>.patch` on a batch PR only ([Fix to an open PR](#fix-to-an-open-pr)). |
+| `request-<step>.json`, `diff-<step>.patch`, `fix-<step>.patch`, `commits-<step>.patch` | `vrg-merge-review-request` | The request and its diffs; `commits-<step>.patch` on a batch PR only ([Fix to an open PR](references/fix-to-an-open-pr.md#fix-to-an-open-pr)). |
 | `result-<step>.md` | the plugin's `capture-merge-review-result` hook | The reviewer's reply, stored unchanged ([Review](#review)). |
 | `reply-<step>.md` | the plugin's `capture-merge-review-result` hook | The same reply as a publishable copy: unchanged, in a fenced block inside a collapsed `<details>` section that gives its SHA-256 and size. The step comment carries it ([Records](#records)). |
 | `capture-<step>.json` | the plugin's `capture-merge-review-result` hook | The capture record: the request's `request_id` and the SHA-256 of `result-<step>.md` as stored. |
@@ -153,7 +153,7 @@ the `--ensure-dir` command prints (below). Every file of the run lives in
 | `reask.json` | this skill | Request items still to be asked: a reply's unclear items, and an `M1`, `D1`, `D2` or `B1` reached while carrying out a reply. |
 | `stop-reason.txt` | this skill | The eligibility reason of the run's first stop; never overwritten. |
 | `comment-*.md`, `record-*.md` | this skill | Bodies for step comments, the closing comment (`comment-close.md`) and neutral security-record text. |
-| `open-pr.json` | this skill | `{"pr": "<PR_URL>"}`: the run is a [fix to an open PR](#fix-to-an-open-pr). |
+| `open-pr.json` | this skill | `{"pr": "<PR_URL>"}`: the run is a [fix to an open PR](references/fix-to-an-open-pr.md#fix-to-an-open-pr). |
 
 Steps are `review`, `check`, then `check-<k>` (`k` from 2 to 9) for each
 further check a ruling grants. Finding IDs are `R<n>`, `C<n>` and
@@ -189,14 +189,14 @@ denies the Write, Edit and NotebookEdit tools on them.
 
 Run the `--ensure-dir` command, then look at what `<dir>` holds. A run on
 an open PR first takes the start check of
-[Fix to an open PR](#fix-to-an-open-pr), then this table, where
+[Fix to an open PR](references/fix-to-an-open-pr.md#fix-to-an-open-pr), then this table, where
 `open-pr.json` counts for nothing:
 
 | Found | Go to |
 |---|---|
 | No `open-request.json` and no `result-<step>.md` | [Before the review](#before-the-review), writing its files afresh. |
-| `respond-<step>.json` | Retry only the `respond` of [The resume](#the-resume). |
-| `open-request.json` without `"responded"` | [The resume](#the-resume). |
+| `respond-<step>.json` | Retry only the `respond` of [The resume](references/resume.md#the-resume). |
+| `open-request.json` without `"responded"` | [The resume](references/resume.md#the-resume). |
 | `open-request.json` with `"responded": true` | [Where the run stands](#where-the-run-stands). |
 | Results, no `open-request.json` | [Where the run stands](#where-the-run-stands). |
 
@@ -205,7 +205,7 @@ Anything else in `<dir>`, or a state these rules do not cover, is an
 `approvals.json` left by an earlier release's protected-change approval,
 which this skill no longer asks. An `open-request.json` whose `"kind"` is
 `protected-change`, left open the same way, follows the table like any
-other: [The resume](#the-resume) ends `stopped: request <id>` while it
+other: [The resume](references/resume.md#the-resume) ends `stopped: request <id>` while it
 has no reply, and `error` once it has one. Never read either file as an
 exemption.
 
@@ -253,175 +253,11 @@ Items in `reask.json` join the next request the run posts. If
 
 ## In a batch
 
-A task can be one issue of a batch: same-epic issues on one branch, up to
-the tooling's ceiling (20) of them, one commit per issue, handed off as
-one PR (`issue-implement`'s batch mode). Merge review still reviews
-**one issue**: `<ref>` is that issue, and its rulings, step comments,
-closing comment and eligibility line stay on it. Only two things change:
-the base the review and its checks diff against, and how the run commits.
-
-On every start and resume, before any step is built, ask from the task
-worktree whether `<ref>` is in a batch:
-
-```bash
-vrg-pr-workflow batch-show --issue '<ref>'
-```
-
-- **Exit 1:** no batch marker. The task is a single issue: `<base>` is
-  `origin/develop` and every commit is a plain `vrg-commit`.
-- **Exit 0:** the task is in a batch. Read the ordered issue list and the
-  `base_sha` it prints, and find two commits on the branch:
-  - **The previous issue's commit.** For the first issue in the list it is
-    `base_sha` itself, until the branch has been rebased onto
-    `origin/develop` (a
-    [clean rebase before handoff](../issue-implement/references/batch-mode.md#a-clean-rebase-before-handoff)):
-    then it is the parent of the issue's own commit, the one commit in
-    `origin/develop..HEAD` whose subject ends in a space and `(#<N>)` and
-    does not start with `fixup!`, since `base_sha` is no longer on the
-    branch. For a later issue it is the one commit in `base_sha..HEAD`
-    (`origin/develop..HEAD` after such a rebase) whose subject ends in a
-    space and `(#<P>)`, `<P>` being the issue just before `<ref>` in the
-    list. That issue is already folded, so there is exactly one.
-  - **The issue's first commit:** the oldest commit in
-    `<previous issue's commit>..HEAD`. Its subject must end in a space and
-    `(#<N>)` for `<ref>`, and must not start with `fixup!`.
-
-  The run passes `--base origin/develop` on every request, the review and
-  each check, batch member or not. For a batch member the builder takes the
-  base from the branch (the parent of the issue's own commit) and ignores
-  `--base`, so a batch member never passes the previous issue's commit as
-  `--base`. The run still needs the previous issue's commit as a full SHA
-  for the first-commit and fold steps below, and it never uses a moving
-  `origin/develop` for them: a moved `develop` would put other work in the
-  diff. Read the SHAs afresh on every start and resume, since a fold or a
-  clean rebase changes them.
-  The issue's record covers its own commit alone (its first commit with
-  its fixups, whichever commits come after it), so the run **may review
-  issue `<ref>` while later issues' commits sit on the branch**, as it does
-  when a fix has been folded into `<ref>`'s commit and `issue-implement`
-  has the issue and every later one reviewed again.
-  Every commit the run makes for the issue (a fix, a revert, a fix that
-  gets back to green) is `vrg-commit --fixup <the issue's first commit>`,
-  never a plain `vrg-commit`, so the issue still folds to one commit; its
-  fixups are folded into the issue's own commit only, never into another
-  issue's. With a writer, its prompt names that commit's SHA. With no later
-  issue's commit on the branch the run never folds
-  (`vrg-git rebase -i --autosquash`): `issue-implement` folds once the run
-  has ended `eligible` or `not-eligible`, so each step's judged `HEAD`
-  stays on the branch and no fix base is rewritten. With later issues'
-  commits on the branch, a fixup would sit after them, and the tooling
-  refuses a fixup with another commit between it and its commit; so
-  `issue-implement` folds the fix at once, onto the previous issue's
-  commit (its rebase). A conflicting fold is `vrg-git rebase --abort` and a
-  [batch stop](../issue-implement/references/batch-mode.md#batch-stops), as
-  [issue-implement's Each issue, in order](../issue-implement/references/batch-mode.md#each-issue-in-order)
-  step 3 says. The fold is a driver rebase, checked as
-  [After a driver rebase](../issue-implement/references/writer-recovery.md#after-a-driver-rebase)
-  says: a `fatal:` from git aborts it and it is retried once, and every
-  ledger subject must still be on the branch exactly once, a missing or
-  duplicated subject being an `error` that names the subject, never
-  repaired silently. The fold moves `HEAD`, so the check that follows stops
-  with `B1` and the human rules a fresh review of the new `HEAD`.
-- **Any other exit,** `<ref>` missing from the printed list, no single
-  previous issue's commit, or a first commit that does not carry `<ref>`:
-  an `error`. Show the human the output and stop. Never fall back to
-  `origin/develop`.
-
-On an open PR this check is not made: see
-[Fix to an open PR](#fix-to-an-open-pr).
+See [In a batch](references/in-a-batch.md#in-a-batch).
 
 ## Fix to an open PR
 
-Once `vrg-submit-pr` has opened a PR with auto-merge on, a pushed fix that
-turns CI green merges with no further human step. So `pr-repair` runs this
-skill before it pushes any fix that is not a clean rebase: a resolved
-conflict, a CI fix or any other code change. A rebase onto
-`origin/develop` that resolves no conflict changes none of the branch's
-own code and is pushed with no review. The whole run is the one above,
-with the same reviewer, outcomes, rulings and records; only what this
-section names differs.
-
-**The caller gives** the task issue `<ref>`, the PR's URL and whether it
-has a writer, which `pr-repair` forwards from its own caller; the run's
-fix step follows it ([Fix and check](#fix-and-check)). The fix is
-committed (on a batch PR, folded as `pr-repair` folds it) and
-`vrg-container-run -- vrg-validate` is green at `HEAD`; the request
-builder refuses otherwise. The submit lifted the branch's freeze, so the
-run's own commits are allowed. On a batch PR, `<ref>` is the issue whose
-commit the fix changes, and the run's rulings, step comments and closing
-comment go on that issue.
-
-**A fresh review state.** The private directory from before report-ready
-was deleted at handoff, so the run starts its own. After the
-`--ensure-dir` command:
-
-- **`<dir>` is empty:** write `open-pr.json`, `{"pr": "<PR_URL>"}`, and
-  go on to [Starting and resuming](#starting-and-resuming), which finds
-  nothing and starts at [Before the review](#before-the-review).
-- **`open-pr.json` names this PR:** a run on this PR stopped part-way;
-  resume it through [Starting and resuming](#starting-and-resuming).
-- **Anything else** (no `open-pr.json` while other files are there, or
-  one naming another PR): an `error`. It is state from before handoff, or
-  from another run: show the human the listing, and never delete or reuse
-  it.
-
-**A whole-branch review.** First `vrg-git fetch origin`, so
-`origin/develop` is the base the PR merges onto. `<base>` is
-`origin/develop` for the review and every check, on a batch PR too. A
-rebase leaves no earlier reviewed `HEAD` to diff from, so the review is
-never scoped to the fix: the reviewer judges the whole branch, as before
-report-ready. [In a batch](#in-a-batch)'s `batch-show` check is not made:
-report-ready removed the batch markers. A PR whose body has more than one
-`Closes` line is a batch PR (its body from
-`vrg-issue-read '<owner>/<repo>#<PR number>'`, [Ground rules](#ground-rules)).
-On it, every commit the run makes (a fix, a revert, a fix that gets back
-to green) is `vrg-commit --fixup <the commit of <ref>>`, the one commit in
-`origin/develop..HEAD` whose subject ends in a space and `(#<N>)`. With a writer, its prompt
-names that commit's SHA. The run never folds: `pr-repair` folds after the run ends, and the fold changes no
-tree, so no step is re-run. A defect whose fix belongs to no single
-issue's commit is an `error`: show the human the defect and the issues it
-touches, and commit nothing; a rerun resumes at its fix. On a
-single-issue PR every commit is a plain `vrg-commit`.
-
-**Every step names the PR.** The review and every check pass
-`--pr <PR_URL>` to `vrg-merge-review-request`, on a single-issue PR too.
-The builder reads the PR itself: it refuses a PR that is not open, not in
-`<ref>`'s repository or not headed by the current branch, and a
-single-issue PR whose body does not link `<ref>`. On a batch PR it also
-refuses unless `<ref>` is one of its `Closes` refs, every commit of
-`origin/develop..HEAD` names one of its issues and each issue has a
-commit. It adds every other issue's scope (`batch_issues`), the issue each
-commit belongs to (`batch_commits`) and each commit's own patch
-(`commits-<step>.patch`), so the reviewer judges each commit against its
-own issue's scope
-([the protocol's A batch PR](https://github.com/vergil-project/vergil-tooling/blob/develop/docs/specs/merge-review-protocol.md#a-batch-pr)).
-A check refuses batch issues other than those of the step before it. Any
-such refusal is an `error`.
-
-**The closing comment** carries the eligibility line on the task issue,
-as [Records](#records) says, and is where the outcome lives: there is no
-report-ready. The pre-handoff run's closing comment is already on the
-issue, so "already posted" means a closing comment by a trusted author
-posted after this run's review step comment (the one whose `Request:`
-line is the `request_id` of this run's `request-review.json`).
-
-**No report-ready.** The run ends `eligible` or `not-eligible (<reason>)`
-and hands `pr-repair` the eligibility line and the
-[branch-as-reviewed line](#branch-as-reviewed-open-pr-only). `pr-repair`
-pushes on either, since a `not-eligible` run has every ruling answered,
-and reports the branch-as-reviewed line with the push. Once the closing comment is posted, the run deletes `<dir>`,
-and its parent `issue-implement/<N>/` if then empty, as `issue-implement`
-does after report-ready
-([Record the PR metadata](../issue-implement/SKILL.md#record-the-pr-metadata-and-hand-off));
-the handoff refusal of
-[No unfinished business](#no-unfinished-business-and-handoff) has kept
-every `security-<ID>.md` whose record is due. A rerun that finds the
-closing comment posted but `<dir>` still there ends with the same outcome,
-taking both lines from that comment, and deletes it. A later fix to the same PR starts a fresh state again.
-
-The [exemption](#the-exemption) is asked here as before handoff. An
-`exempt` run posts no closing comment and deletes `<dir>` once its last
-response has landed; `pr-repair` pushes on `exempt`.
+See [Fix to an open PR](references/fix-to-an-open-pr.md#fix-to-an-open-pr).
 
 ## Before the review
 
@@ -507,13 +343,18 @@ means the human wants the review: run it.
    `--base origin/develop` is passed for a single issue and for a batch
    member alike. For a batch member the builder takes its base from the
    branch and ignores `--base`, so the previous issue's commit is never
-   passed as `--base` ([In a batch](#in-a-batch)). `--pr` is given on a
-   [fix to an open PR](#fix-to-an-open-pr) only. It prints the request's path. It refuses unless the worktree is clean and
+   passed as `--base` ([In a batch](references/in-a-batch.md#in-a-batch)). `--pr` is given on a
+   [fix to an open PR](references/fix-to-an-open-pr.md#fix-to-an-open-pr) only. It prints the request's path. It refuses unless the worktree is clean and
    the last `vrg-validate` was a full, clean run at `HEAD` that passed every
    stage: commit, run `vrg-container-run -- vrg-validate` to green, and run
    it again. It also refuses when it cannot read the issue, its parent's
    labels or the epic's sub-issues. Any refusal other than the validation
    one is an `error`.
+
+   The request carries the engineering principles as `engineering_principles`
+   and the task repo's own steering as `repo_steering` (its CLAUDE.md rules at
+   `base_sha`, outside the managed template). The reviewer judges the change
+   against both. Where they differ, `repo_steering` governs that repo's work.
 
    **The human's comments.** The builder reads the issue's comments itself,
    from its `--issue`, for every step (review and checks alike). It keeps
@@ -828,7 +669,7 @@ follow the steps below.
 **Who fixes** depends on an input from the caller: whether it has a
 **writer**. Only an `issue-implement` driver has one: `issue-implement`
 itself, and `pr-repair` when that driver runs it, which forwards the input
-([Fix to an open PR](#fix-to-an-open-pr)). Every other caller
+([Fix to an open PR](references/fix-to-an-open-pr.md#fix-to-an-open-pr)). Every other caller
 (`epic-create`, `epic-rebase`, `epic-retrospective`, `hoshin`, or
 `pr-repair` run by one of them or by the human) has none, and a caller that does not say
 has none.
@@ -874,7 +715,7 @@ The steps, steps 1 and 2 made by whoever **Who fixes** names:
 1. Fix every defect, carry out every ruling, and do every filing
    ([Filing](#filing)). Commit with `vrg-commit`; in a batch, with
    `vrg-commit --fixup <the issue's first commit>`
-   ([In a batch](#in-a-batch)).
+   ([In a batch](references/in-a-batch.md#in-a-batch)).
 2. Run `vrg-container-run -- vrg-validate`, fixing every failure and
    committing (in a batch, again as a fixup), until it is green at the committed `HEAD`. Getting back to
    green is not capped and is not a review round.
@@ -891,9 +732,9 @@ The steps, steps 1 and 2 made by whoever **Who fixes** names:
 
    - `--base origin/develop` is given as the review gave it, for a single
      issue and for a batch member alike; a batch member's builder ignores it
-     and takes its base from the branch ([In a batch](#in-a-batch)). `--pr`
+     and takes its base from the branch ([In a batch](references/in-a-batch.md#in-a-batch)). `--pr`
      is given exactly when the review gave it
-     ([Fix to an open PR](#fix-to-an-open-pr)).
+     ([Fix to an open PR](references/fix-to-an-open-pr.md#fix-to-an-open-pr)).
    - `--fix-base` is exactly the `head_sha` recorded in
      `request-<prev>.json`, the `HEAD` the previous step judged. Never pass
      any other commit, such as the current `HEAD` or a guess at the
@@ -962,105 +803,14 @@ item), run
 `vrg-ruling draft --issue '<ref>' --request <id> --items <dir>/draft-<step>.json`
 from the task worktree, and give the human the `vrg-ruling-reply` command
 it prints, as a copy-paste block of its own with no `!` prefix. Once they
-say it is posted, go to [The resume](#the-resume).
+say it is posted, go to [The resume](references/resume.md#the-resume).
 
 **Dispatched** (by `epic-implement` or any other driver): end with
 `stopped: request <id>`. The run never drafts the reply; the driver talks
 the items through and drafts it, as `epic-implement`'s gate does, and
 re-dispatches with only "human response available".
 
-## The resume
-
-```bash
-vrg-ruling read --issue '<ref>' --request <id> --json
-```
-
-- **Exit 0:** stdout is one JSON object, `{"request", "reply", "body"}`.
-  If `open-request.json` has `"kind": "merge-review-exemption"`, add
-  `"reply": <reply>` to `open-request.json` and go to
-  [A typed reply](#a-typed-reply), which reads `reply` from this file. Any other
-  `"kind"` (a `protected-change` request left open by an earlier release)
-  is an `error`: show the human `open-request.json` and stop, recording
-  nothing. For any other request, `respond` records `reply` in
-  `open-request.json`, so do not add it by hand. Otherwise read `body`,
-  and do the
-  work it calls for, posting nothing on the issue:
-  - carry out every clear ruling: [Filing](#filing), then
-    [Fix and check](#fix-and-check) if any ruling or remaining defect
-    calls for a change, or the step again for `retry`, `proceed-without`
-    and `restart`. Work already on the branch, and a checked result at
-    `HEAD`, are reused, not redone;
-  - handle every unclear item as in [An unclear reply](#an-unclear-reply);
-  - a stop the work itself reaches (`M1`, `D1`, `D2`, `B1`) is not posted now:
-    its item goes into `reask.json`, to be asked after the response. A
-    failed check is decided after the response, by Decide again.
-
-  Then write `respond-<step>.json`, one item per request item, each with
-  its real outcome (an ordinary item's `text` says how you read the reply
-  and what you did, in your own words; a security item's `outcome` is
-  `fixed`, `filed`, `deferred` or `wont-fix`; a security item ruled `fix`
-  that the check found not fixed is `deferred`, meaning only that it is
-  asked again, in the `check-failed` request). Post it:
-
-  ```bash
-  vrg-ruling respond --issue '<ref>' --request <id> --reply <reply> --items <dir>/respond-<step>.json
-  ```
-
-  - exit 0: `respond` has marked `open-request.json` itself (`responded`,
-    `reply`, `response`), so delete `respond-<step>.json` and go to
-    [After the response](#after-the-response);
-  - exit 1: keep both files and end with `error`. Exit 1 may also mean the
-    response is posted but the marking of `open-request.json` failed. A rerun
-    of the same command retries only the marking and posts nothing; a rerun
-    that finds `respond-<step>.json` retries only the `respond`, and 889
-    makes that safe, reporting a landed response instead of posting it twice;
-  - exit 4: as for `read` below.
-- **Exit 3** (no reply yet): end with `stopped: request <id>`, nothing
-  changed.
-- **Exit 4** (a fatal check): a terminal stop with no eligibility line. End
-  with `fatal`. The task never reaches report-ready; the human recovers on
-  a new issue as epic 889's spec (§10) says, and that issue runs its own
-  merge review.
-- **Exit 1** (any other error): end with `error`, nothing changed.
-
-A run that dies before writing `respond-<step>.json` posted nothing, so its
-resume reads the same reply again.
-
-### A typed reply
-
-The reply to an exemption request carries one decision, and nothing
-else in it is read:
-
-1. **The decision.** It is `approve` only when `body` has exactly one
-   line starting `Decision:` (in any letter case, after leading
-   whitespace) and that line is exactly `Decision: approve`. Exactly one
-   `Decision: refuse` is `refuse`. Anything else is not an approval and
-   counts as `refuse`. `vrg-ruling-reply` refuses to post any other
-   reply, so that case means something is wrong: say so to the human.
-2. **The entry.** Run the `--ensure-dir` command and add
-   `{"request", "reply", "head", "decision"}` to `exemptions.json`,
-   from `open-request.json` and the decision, unless an entry for this
-   request is already there.
-3. **The response.** Write `respond-<step>.json` with one item,
-   `{"id": "A1", "security": false, "text": "<one line>"}`, the text
-   saying how you read the reply and what follows, for example
-   `Read as approve; the change is handed off exempt from merge review.` or
-   `Read as refuse; the run goes on to the merge review.`
-   Post it with `vrg-ruling respond` exactly as above (its exit codes
-   too). It closes the turn, so the issue is free for the next comment.
-
-Then go to [Where the run stands](#where-the-run-stands), which acts on
-the entry.
-
-## An unclear reply
-
-An item is unclear when it has no ruling, a word its kind does not allow
-([Rulings each item takes](#rulings-each-item-takes)), or rulings that
-contradict each other. Carry out the clear items. In the response, state for
-each unclear item how you read it and that nothing was done with it; an
-unclear security item's outcome is `deferred`, meaning only that it is asked
-again, and its `security-<ID>.md` stays. Copy each unclear item's request
-item into `reask.json`.
+See [The resume](references/resume.md#the-resume).
 
 ## After the response
 
@@ -1144,12 +894,12 @@ the human to extract or unbatch the issue first.
 3. **The reply.** Never draft it: the human posts it from their own
    shell with one of the printed commands. Human present: show them both
    commands, and once they say it is posted, go to
-   [The resume](#the-resume). Dispatched: end with
+   [The resume](references/resume.md#the-resume). Dispatched: end with
    `stopped: request <id>`, giving the caller the kind
    (`merge-review-exemption`) and both commands.
 
 Once the reply is read and the turn closed
-([A typed reply](#a-typed-reply)),
+([A typed reply](references/resume.md#a-typed-reply)),
 [Where the run stands](#where-the-run-stands) decides: an `approve` ends
 `exempt: request <id>`, handing the caller the exemption line for
 `--notes`; a `refuse` runs the review.
@@ -1237,7 +987,7 @@ Merge review: done: <eligible | not-eligible (<reason>)>; accepted-risk <w>
 - R4: tracked as owner/repo#N
 ```
 
-On a [fix to an open PR](#fix-to-an-open-pr) only, `vrg-merge-review-close`
+On a [fix to an open PR](references/fix-to-an-open-pr.md#fix-to-an-open-pr) only, `vrg-merge-review-close`
 adds the line `Branch as reviewed: <yes | no>` right below the eligibility
 line, its value computed from the run's state
 ([Branch as reviewed](#branch-as-reviewed-open-pr-only)). The agent does
@@ -1273,7 +1023,7 @@ only; build it from the run's files and the step comments and responses on
 the issue. It is the one place the eligibility line lives on the issue. A
 resumed run that finds its closing comment already posted by a trusted
 author does not post another; on an open PR, only one posted after this
-run's review step comment is its own ([Fix to an open PR](#fix-to-an-open-pr)).
+run's review step comment is its own ([Fix to an open PR](references/fix-to-an-open-pr.md#fix-to-an-open-pr)).
 
 ## Eligibility
 
@@ -1335,7 +1085,7 @@ Then:
    ([Records](#records));
 2. end with `eligible` or `not-eligible (<reason>)`, giving the caller the
    eligibility line for `--notes` (on an open PR, for `pr-repair`, after
-   deleting `<dir>`: [Fix to an open PR](#fix-to-an-open-pr)).
+   deleting `<dir>`: [Fix to an open PR](references/fix-to-an-open-pr.md#fix-to-an-open-pr)).
 
 **Documentation left for the sweep.** A stale or loose doc that the run
 leaves for the epic's documentation-review sweep (a note in the reviewer's
@@ -1353,7 +1103,7 @@ succeeded. Until then `<dir>` must survive: a failed report-ready resumes
 from it, and a `security-<ID>.md` awaiting a record must stay until it is
 recorded. The one exception is a run on an open PR, which has no
 report-ready and deletes them itself once its closing comment is posted
-([Fix to an open PR](#fix-to-an-open-pr)).
+([Fix to an open PR](references/fix-to-an-open-pr.md#fix-to-an-open-pr)).
 
 ## Prior art
 

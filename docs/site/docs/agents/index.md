@@ -167,7 +167,7 @@ the scope. Work the design assigns to another open task of the epic, or
 to another issue of the batch, is out of scope. So is a change to a gate
 or configuration path, or to a non-source file outside the directed code,
 unless the issue asks for it. The reviewer reads the engineering principles
-only from the request. With no design sources, or after the human allows
+and the repo's steering only from the request. With no design sources, or after the human allows
 the review to proceed without them, a departure that rests on a spec or
 plan is out of scope.
 

@@ -53,6 +53,12 @@ printf '#!/usr/bin/env bash\ncat >/dev/null\necho STUB-GUARD-RAN\nexit "${STUB_R
 	>"$STUB_DIR/vrg-hook-guard"
 chmod +x "$STUB_DIR/vrg-hook-guard"
 
+# A stub vrg-repo-steering that prints nothing (the steering step of
+# guard-task-dispatch.sh passes an allowed dispatch through unchanged).
+printf '#!/usr/bin/env bash\nexit 0\n' >"$STUB_DIR/vrg-repo-steering"
+chmod +x "$STUB_DIR/vrg-repo-steering"
+export CLAUDE_PROJECT_DIR="$TMP/session"
+
 BASH_GATES="block-agent-merge.sh block-associative-arrays.sh block-autoclose-linkage.sh block-raw-gh-pr-create.sh block-raw-git-commit.sh enforce-host-container-split.sh block-heredoc.sh"
 WRITE_GATES="block-worktree-bypass-write.sh guard-audit-writes.sh guard-merge-review-results.sh"
 AGENT_GATES="guard-task-dispatch.sh"
@@ -259,7 +265,7 @@ run_hook guard-audit-writes.sh "$ROOT" "$(write_payload "$ROOT/README.md" "$ROOT
 check "guard-audit-writes.sh: user write is unconstrained" allow
 
 run_hook guard-task-dispatch.sh "$ROOT" \
-	"$(agent_payload "Task 6b vergil-project/vergil-tooling#4931" vergil:task-runner "$SCRATCH")"
+	"$(agent_payload "Task 6b vergil-project/vergil-tooling#4931" vergil:task-runner "$SCRATCH")" "$STUB_DIR:$CLEAN_PATH"
 check "guard-task-dispatch.sh: task run as vergil:task-runner is allowed" allow
 run_hook guard-task-dispatch.sh "$ROOT" \
 	"$(agent_payload "Task 6b vergil-project/vergil-tooling#4931" general-purpose "$SCRATCH")"
