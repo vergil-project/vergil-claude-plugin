@@ -361,7 +361,7 @@ dispatches and gates as the development path does, without its reset
 recommendation. Its records go on the
 ad-hoc epic of the repo concerned. It reads no plan and drafts no
 retrospective: ad-hoc epics have no plan and never close. Given an intake,
-planning or deferred queue it refuses and points to `epic-review`; given
+planning, deferred or operations queue it refuses and points to `epic-review`; given
 the hoshin epic it
 refuses and points to [hoshin](#hoshin), whose tasks it is; given a
 proxy epic it refuses and names the primary epic to drive instead; given an
@@ -438,7 +438,7 @@ intended changes made against an old baseline, and works from the
 differences, never from a fresh design. When to rebase is the human's call:
 nothing checks an epic's age.
 
-Its preflight refuses a queue epic (intake, planning, deferred), an ad-hoc
+Its preflight refuses a queue epic (intake, planning, deferred, operations), an ad-hoc
 epic, a proxy epic (rebase its primary instead), a non-epic and an epic whose
 spec and plan lack the current header, reads the epic and every task through
 `vrg-issue-read`, stops for the human on an untrusted body, resumes an open

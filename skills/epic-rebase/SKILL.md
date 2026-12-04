@@ -1,6 +1,6 @@
 ---
 name: epic-rebase
-description: "Use when the human wants to refresh an epic that was planned and left unbuilt, whose spec, plan, epic body or open tasks may no longer match what has landed since they were last checked (\"rebase epic <ref>\", \"refresh this epic's spec and plan\", \"bring the plan up to date\", \"the plan is stale\"). The human decides when to run it; nothing checks an epic's age. Refuses queue (intake, planning, deferred), ad-hoc and proxy epics."
+description: "Use when the human wants to refresh an epic that was planned and left unbuilt, whose spec, plan, epic body or open tasks may no longer match what has landed since they were last checked (\"rebase epic <ref>\", \"refresh this epic's spec and plan\", \"bring the plan up to date\", \"the plan is stale\"). The human decides when to run it; nothing checks an epic's age. Refuses queue (intake, planning, deferred, operations), ad-hoc and proxy epics."
 ---
 
 # Epic rebase
@@ -76,7 +76,7 @@ These are used as written:
    of the labels below, each of which gets its own refusal saying why:
 
    - no `epic` label: not an epic.
-   - `intake`, `planning` or `deferred`: a queue epic, whose items are not
+   - `intake`, `planning`, `deferred` or `operations`: a queue epic, whose items are not
      buildable and have no spec and plan to rebase.
    - `ad-hoc`: an ad-hoc epic has no spec and plan.
    - `proxy`: rebase its primary instead; the refusal names the `Primary:`

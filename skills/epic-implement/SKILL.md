@@ -28,7 +28,7 @@ dispatch, gate and batching rules.
      ad-hoc epic in the current org's queue home (`<owner>/.github`).
      `adhoc --repo <owner>/<repo>` limits it to that one repo, as does
      its ad-hoc epic ref (mapped below).
-   - **`intake`, `planning` or `deferred`** is a queue: print
+   - **`intake`, `planning`, `deferred` or `operations`** is a queue: print
      `<keyword> is the <keyword> queue; review it with /vergil:epic-review <keyword>.`
      and stop.
    - **An epic ref** (`<owner>/<repo>#<N>`, `#<N>`, or a URL): read its
@@ -41,7 +41,7 @@ dispatch, gate and batching rules.
      | Labels | Kind | What to do |
      |---|---|---|
      | no `epic` label (a task, or an `archive`) | not an epic | Print `<ref> is not an epic.` and stop. |
-     | `epic` + `intake`, `planning` or `deferred` | a queue | Print `<ref> is the <kind> queue; review it with /vergil:epic-review <kind>.` and stop. |
+     | `epic` + `intake`, `planning`, `deferred` or `operations` | a queue | Print `<ref> is the <kind> queue; review it with /vergil:epic-review <kind>.` and stop. |
      | `epic` + `hoshin` | the hoshin epic | Print `<ref> is the hoshin epic; its tasks belong to /vergil:hoshin.` and stop. |
      | `epic` + `ad-hoc` | one repo's ad-hoc epic | Run the [`adhoc` mode](references/adhoc-mode.md#the-adhoc-mode) for that one repo (below). |
      | `epic` + `proxy` | a proxy epic | Read its primary from the `primary` key of `vrg-epic-audit --epic <ref>`, print `<ref> is a proxy for <primary ref>; drive the primary epic instead.` and stop. If the audit exits 1 with no JSON (proxy link drift or chain drift, named on stderr), show the error and stop. |
