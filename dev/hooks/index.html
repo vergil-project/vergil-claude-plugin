@@ -6726,8 +6726,8 @@ table (see <a href="#agent-row-labels">Agent row labels</a>), anchored at both
 ends, <code>&lt;id&gt;</code> being any token without spaces:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>^Task [^ ]+ [A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+#[0-9]+$
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>^Task [A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+#[0-9]+$
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>^Batch [^ #][^ ]*( #[0-9]+)+$
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>^Batch( #[0-9]+)+$
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>^Batch [^ #][^ #]* [A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+#[0-9]+( #[0-9]+)*$
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>^Batch [A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+#[0-9]+( #[0-9]+)*$
 </code></pre></div>
 <p>The hook denies the call when:</p>
 <ul>
@@ -6922,8 +6922,9 @@ Code draws them.</p>
 forms, matched exactly, since the
 <a href="#guard-task-dispatch"><code>guard-task-dispatch</code></a> hook keys on them:
 <code>Task &lt;id&gt; &lt;owner&gt;/&lt;repo&gt;#&lt;N&gt;</code> for one task,
-<code>Batch &lt;id&gt;/&lt;id&gt;… #&lt;N1&gt; #&lt;N2&gt;…</code> for a batch, and the same without the
-ID for a task with no
+<code>Batch &lt;id&gt;/&lt;id&gt;… &lt;owner&gt;/&lt;repo&gt;#&lt;N1&gt; #&lt;N2&gt;…</code> for a batch (its repo
+named once, on the first member's full reference), and the same
+without the ID for a task with no
 plan task ID (an ad-hoc task, say); see its
 <a href="https://github.com/vergil-project/vergil-claude-plugin/blob/develop/skills/epic-implement/SKILL.md#2-work-the-runnable-frontier">Work the runnable frontier</a>
 section. The label leads with the task when its ID is an optional letter, digits

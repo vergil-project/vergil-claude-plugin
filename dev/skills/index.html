@@ -6404,7 +6404,7 @@ ruling.</p>
 and dispatches the batch to one sub-agent with the batch form of the
 prompt contract. Each dispatch's Agent <code>description</code> names its task and
 issue(s) (<code>Task &lt;id&gt; &lt;owner&gt;/&lt;repo&gt;#&lt;N&gt;</code>, or
-<code>Batch &lt;id&gt;/&lt;id&gt;… #&lt;N1&gt; #&lt;N2&gt;…</code>, with no ID for a task that has none),
+<code>Batch &lt;id&gt;/&lt;id&gt;… &lt;owner&gt;/&lt;repo&gt;#&lt;N1&gt; #&lt;N2&gt;…</code>, with no ID for a task that has none),
 so the
 <a href="../hooks/#agent-row-labels">agent row labels</a> tell the
 parallel runs apart. Before every code-task dispatch it checks the task's batch
