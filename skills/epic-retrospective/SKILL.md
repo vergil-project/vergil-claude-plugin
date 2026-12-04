@@ -1,6 +1,6 @@
 ---
 name: epic-retrospective
-description: "Close out an epic by authoring its terminal retrospective — the backward-looking record that partners the spec and plan. Use when the human wants to finish an epic (\"run the retrospective\", \"close out epic <ref>\", \"we're done with this epic\", \"wrap up the epic\"). The run-once finishing gate of the three-skill lifecycle (epic-create → epic-implement → epic-retrospective); its preflight refuses to run until every other task in the epic is closed, and its docs PR closes the epic."
+description: "Use when the human wants to finish an epic by authoring its terminal retrospective (\"run the retrospective\", \"close out epic <ref>\", \"we're done with this epic\", \"wrap up the epic\"). The run-once finishing gate of the three-skill lifecycle (epic-create → epic-implement → epic-retrospective); it refuses to run until every other task in the epic is closed, and its docs PR closes the epic."
 ---
 
 # Epic retrospective

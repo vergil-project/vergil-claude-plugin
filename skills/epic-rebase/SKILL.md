@@ -1,6 +1,6 @@
 ---
 name: epic-rebase
-description: "Bring a stale epic's spec, plan, epic body and open tasks up to date with what has landed since they were last checked. Use when the human wants to refresh an epic that was planned and left unbuilt (\"rebase epic <ref>\", \"refresh this epic's spec and plan\", \"bring the plan up to date\", \"the plan is stale\"). It lists what changed since the epic's baseline, then either posts one comment when nothing matters (the quick exit) or files a rebase task, edits the spec and plan in place, runs the human-gated design review rounds, gets the human's design approval and applies the task changes through a docs PR. It refuses queue (intake, planning, deferred), ad-hoc and proxy epics. The human decides when to run it; nothing checks an epic's age."
+description: "Use when the human wants to refresh an epic that was planned and left unbuilt, whose spec, plan, epic body or open tasks may no longer match what has landed since they were last checked (\"rebase epic <ref>\", \"refresh this epic's spec and plan\", \"bring the plan up to date\", \"the plan is stale\"). The human decides when to run it; nothing checks an epic's age. Refuses queue (intake, planning, deferred), ad-hoc and proxy epics."
 ---
 
 # Epic rebase

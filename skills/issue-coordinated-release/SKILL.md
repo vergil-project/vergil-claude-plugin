@@ -1,6 +1,6 @@
 ---
 name: issue-coordinated-release
-description: "Run a `coordinated-release`-labelled task end-to-end as the USER agent — take ownership of a cross-repo group's repos, submit the group's PRs, hand the human the releases, confirm them, give up ownership and record the outcome. Use when the human asks to run a coordinated release (\"run the coordinated release #1452\", \"release the group\"), or when issue-implement redirects a coordinated-release-labelled task here. The run has no worktree, makes no commits, and never cuts a release. Run as the vergil-user agent."
+description: "Use when the human asks to run a coordinated release (\"run the coordinated release #1452\", \"release the group\"), or when issue-implement redirects a coordinated-release-labelled task here. For a `coordinated-release`-labelled task: no worktree, no commits, and it never cuts a release. Run as the vergil-user agent."
 ---
 
 # Issue Coordinated Release
