@@ -1179,8 +1179,25 @@ Each skill is a directory under `skills/` containing:
 - **`SKILL.md`** — required. Frontmatter with `name` and
   `description`, followed by the skill's body (context, workflow,
   templates, etc.).
-- Optional supporting files (templates, examples) referenced from
-  `SKILL.md`.
+- **`references/`** — optional. An oversized skill keeps its less-common
+  detail in `skills/<skill>/references/`, one level deep, read when needed.
+  `SKILL.md` names each moved section with one
+  `See [title](references/file.md#anchor).` line. The skills with a
+  `references/` directory today are epic-create, epic-implement,
+  epic-review, fixture-run, hoshin, issue-deploy, issue-implement,
+  issue-validate, merge-review and pr-repair. epic-implement's detail
+  (merge-review stops, the run watchdog, the reset rule, reported-ready
+  re-entry, the terminal handoff and the `adhoc` mode) lives in its
+  references.
+- **`description`** (frontmatter) — starts "Use when…" and says when to use
+  the skill. It never summarizes the workflow, and it is at most 1024
+  characters (enforced by `validate-custom`). The rules are in the
+  [Superpowers usage policy](https://github.com/vergil-project/vergil-claude-plugin/blob/develop/docs/superpowers-policy.md#4-writing-skills-as-the-reference).
+
+Two checks guard the links and the restructures. `tools/check_markdown_links.py`
+resolves every markdown link and anchor in the plugin; `validate-custom` runs
+it, so `vrg-validate` does too. `tools/check_skill_restructure.py` is run by
+hand for each restructure, to show that a move changed no prose.
 
 The plugin's `skills/` directory is loaded on session start. The
 skill `name` in the frontmatter plus the plugin's namespace

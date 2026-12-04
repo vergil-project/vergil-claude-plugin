@@ -68,7 +68,7 @@ order, each written from what you found and what the human approved:
 - `## Intro`: what the task deploys or checks, and why this change needs it.
 - `## Preconditions`: the self-check the run makes first, a machine probe
   or a human-attested statement (for a release, the release-record check
-  that `epic-create`'s "Operational tasks" section gives).
+  that `epic-create`'s [Operational tasks](../../epic-create/references/operational-tasks.md#operational-tasks--gating-on-more-than-merge) section gives).
 - `## Procedure`: the steps the agent runs, with their commands.
 - `## Acceptance`: the criteria a `SUCCESS` outcome must meet.
 - `## Human-run steps` (deployment only, optional): each step that refuses
@@ -85,7 +85,7 @@ rather than file a placeholder.
 
 Where an existing epoch operational task (one over several tasks) fits,
 recommend attaching the need to it rather than minting a redundant one. See `epic-create`'s
-"Operational tasks" section for the full doctrine, the scaffolds it stamps
+[Operational tasks](../../epic-create/references/operational-tasks.md#operational-tasks--gating-on-more-than-merge) section for the full doctrine, the scaffolds it stamps
 and which steps are human-run.
 
 **Never declare the task or its epic done while a paired or epoch operational
