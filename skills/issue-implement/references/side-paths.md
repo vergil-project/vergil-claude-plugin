@@ -137,7 +137,7 @@ needs no ruling.
 1. **Finish the sweep first.** Docs in another repo that need work are a
    per-repo doc task there, which the sweep files itself as it finds them
    (`epic-implement`'s
-   [Terminal handoff](../../epic-implement/SKILL.md#5-terminal-handoff-hybrid)):
+   [Terminal handoff](../../epic-implement/references/terminal-handoff.md#5-terminal-handoff-hybrid)):
    §1.7 exempts those tasks from the approval rule. The sweep includes
    every item recorded on the bookend
    ([Documentation left for the sweep](#documentation-left-for-the-sweep)).

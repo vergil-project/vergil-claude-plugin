@@ -14,7 +14,7 @@ is lost or compacted, re-invoking `/vergil:epic-implement <epic-ref>`
 re-derives position and continues.
 
 It has two paths: the **development path** (steps 1–5 below) works one
-development epic from its plan, and the [`adhoc` mode](#the-adhoc-mode)
+development epic from its plan, and the [`adhoc` mode](references/adhoc-mode.md#the-adhoc-mode)
 works the ad-hoc tasks, org-wide or for one repo, through the same
 dispatch, gate and batching rules.
 
@@ -24,7 +24,7 @@ dispatch, gate and batching rules.
    must print `ok`. If not, stop.
 2. **Read the argument.** It is a keyword or an epic ref.
 
-   - **`adhoc`** runs the [`adhoc` mode](#the-adhoc-mode) over every
+   - **`adhoc`** runs the [`adhoc` mode](references/adhoc-mode.md#the-adhoc-mode) over every
      ad-hoc epic in the current org's queue home (`<owner>/.github`).
      `adhoc --repo <owner>/<repo>` limits it to that one repo, as does
      its ad-hoc epic ref (mapped below).
@@ -43,7 +43,7 @@ dispatch, gate and batching rules.
      | no `epic` label (a task, or an `archive`) | not an epic | Print `<ref> is not an epic.` and stop. |
      | `epic` + `intake`, `planning` or `deferred` | a queue | Print `<ref> is the <kind> queue; review it with /vergil:epic-review <kind>.` and stop. |
      | `epic` + `hoshin` | the hoshin epic | Print `<ref> is the hoshin epic; its tasks belong to /vergil:hoshin.` and stop. |
-     | `epic` + `ad-hoc` | one repo's ad-hoc epic | Run the [`adhoc` mode](#the-adhoc-mode) for that one repo (below). |
+     | `epic` + `ad-hoc` | one repo's ad-hoc epic | Run the [`adhoc` mode](references/adhoc-mode.md#the-adhoc-mode) for that one repo (below). |
      | `epic` + `proxy` | a proxy epic | Read its primary from the `primary` key of `vrg-epic-audit --epic <ref>`, print `<ref> is a proxy for <primary ref>; drive the primary epic instead.` and stop. If the audit exits 1 with no JSON (proxy link drift or chain drift, named on stderr), show the error and stop. |
      | `epic`, none of the above | development epic | Go on to step 1, which reads the epic issue. |
 
@@ -264,7 +264,7 @@ batch. Batch only tasks on the runnable
 frontier, which are independent of each other by construction, in the plan's
 order; a group's members are the exception, batched by the group rules below.
 In the `adhoc` mode there is no plan to make them independent: the
-confirmed [strategy](#step-3-propose-a-strategy) supplies that independence and
+confirmed [strategy](references/adhoc-mode.md#step-3-propose-a-strategy) supplies that independence and
 the order instead, and only the tasks it batches are batched. Substantial tasks keep one run and one PR each. Name each batch, with
 its issues in order, in the plan of work you show the human after rebuilding
 the epic's state; there is no separate approval step. Dispatch a batch to one
@@ -286,7 +286,7 @@ with its `blocked_by` refs. Other runnable tasks or groups may join a batch on
 your throughput judgment, still under the batch hard rules above. A group of
 one member goes to the single-issue path, not a batch. A member is never
 dispatched alone, as the batch marker rule below extends. A group the audit
-cannot read is a stop for the human, as step 1 says. When you dispatch a batch, record in one line why its issues were batched together, in a comment on the epic issue (in the `adhoc` mode, on the epic its records go to, under [Where an adhoc run writes its records](#where-an-adhoc-run-writes-its-records)): the comment that already carries the run's items, or a new comment if there is none. Screen the line against [§1.6](../../docs/paad-review-doctrine.md#16-security-findings) first, as a sweep item is: a security-class reason is posted only as "security-related", and its details are kept as a non-review security item's are (step 4).
+cannot read is a stop for the human, as step 1 says. When you dispatch a batch, record in one line why its issues were batched together, in a comment on the epic issue (in the `adhoc` mode, on the epic its records go to, under [Where an adhoc run writes its records](references/adhoc-mode.md#where-an-adhoc-run-writes-its-records)): the comment that already carries the run's items, or a new comment if there is none. Screen the line against [§1.6](../../docs/paad-review-doctrine.md#16-security-findings) first, as a sweep item is: a security-class reason is posted only as "security-related", and its details are kept as a non-review security item's are (step 4).
 
 **Re-batching a grouped task.** A group's batches may change only before the
 group is taken. A re-batch that adds, moves or removes a grouped task's
@@ -329,22 +329,7 @@ human its listing for confirmation and pass the answer in the prompt; an
 empty one with no `Kept:` line recorded counts as absent and needs none
 ([§1.5](../../docs/paad-review-doctrine.md#15-state-directories)).
 
-**Code tasks at merge review.** `issue-implement` runs the `merge-review`
-skill before `report-ready`, and a run can end there instead: `stopped:
-request <id>` (a ruling request open on the task issue), `waiting:
-non-review items`, `fatal` or `error`. Keep each such outcome for the gate.
-On re-entry, find them from the task's merge-review directory,
-`build/.vergil-state/issue-implement/<N>/merge-review/` in the task repo's
-main clone, reading only: an `open-request.json` without `"responded"`
-names the open request (`"request"`) and its step. Check for a reply with
-`vrg-ruling read --issue <ref> --request <id> >/dev/null`, discarding its
-output (the run reads the reply itself): exit 3, no reply yet, so the task
-waits at the gate and is **not** dispatched; exit 0, dispatch it as below;
-exit 4, the task is `fatal`; exit 1, a problem (step 4). A task whose
-merge-review directory holds no such request (no `open-request.json`, or
-one marked `"responded"`) stopped on non-review items or on an error, and
-is dispatched again only as the gate below says. Never
-dispatch a task alongside another run of the same task.
+See [Code tasks at merge review](references/code-tasks-at-merge-review.md#code-tasks-at-merge-review).
 
 **Continue after each merge.** When a run reports its PR merged (or an
 operational task records `Outcome: SUCCESS`), re-read the epic and its
@@ -397,79 +382,7 @@ there is a follow-up, as step 4 says.
 
 ### The run watchdog
 
-The **run watchdog** flags a dispatched run that has gone quiet, so the main
-session can message it and the human can decide what happens next. The main
-session starts it once it has dispatched a run: every task-run dispatch gets
-one, a batch included and a re-dispatch included. It is never started for any
-other helper.
-
-**Activity.** A run is **active** while the newest modification time across
-all of its transcripts is recent. Those transcripts are the task runner's own
-transcript and the transcript of every sub-agent that runner dispatched, such
-as its writer and its merge reviewer. Never judge the runner's transcript
-alone: the runner is quiet while its writer works, and a writer can run for
-about an hour.
-
-The layout is fixed. The runner's transcript is
-`subagents/agent-<runner-id>.jsonl` under the main session's
-`~/.claude/projects/<project-dir>/<session-id>/` directory, where
-`<session-id>` is the main session's ID.
-The run's other transcripts are the `agent-*.jsonl` files in that same
-`subagents/` directory whose sibling `agent-<id>.meta.json` has a
-`parentAgentId` that chains, directly or through other sub-agents, to the
-runner's ID. The runner's own meta has no `parentAgentId`. Re-list the
-directory at each check, since the runner adds sub-agents as it goes.
-
-`<runner-id>` is the agent ID that the Agent tool returns when the task run is
-dispatched. The main session keeps it for the life of the watch.
-
-`<project-dir>` is the main session's working directory with each `/` and `.`
-replaced by `-`, for example `/home/<user>/dev/<org>/.github` becomes
-`-home-<user>-dev-<org>--github`. This was checked read-only against this
-machine's project directories, by name only. Only `/` and `.` are confirmed.
-Other characters, such as `_` or a space, are not, so the watch does not rely
-on the encoding alone (see Unknown layout).
-
-**Unknown layout.** If the runner's transcript cannot be found at that path,
-the watch first looks for the session directory by its `<session-id>` alone,
-as `~/.claude/projects/*/<session-id>/`, and uses the runner's transcript found
-there. If that also fails, the watch reports it to the human at once as a
-watchdog failure, naming the run's ref and the paths it looked in. It never
-treats the run as idle and never as active, and it sends no **SendMessage** on
-that basis.
-
-**Detection.** The main session runs the watch as a **Monitor** loop that
-checks once a minute. It is an until-loop that ends when the run ends, and a
-run that ends clears its watch. It is not open polling.
-
-**Threshold.** N is **30 minutes** by default. The dispatching session can set
-a different N for any one run, in its own record of that dispatch. A run is
-**idle** when the newest modification time across its transcripts is older
-than N.
-
-**What the watch does.**
-
-- At **N idle**, the main session sends the run one **SendMessage** to its
-  agent ID. The message asks the run to report its status and continue. It
-  asks for nothing more, and no agent message authorises anything.
-- If the run is **still idle after a further N**, the main session reports it
-  to the human as a stuck run, with its ref and its idle time. It does so at
-  once, in its own output for that turn, without waiting for the gate. The
-  report says that stopping or re-dispatching the run is the human's call.
-- While the run is still stuck when the gate in step 3 is reached, the gate
-  report repeats it, with its ref and idle time, as its stuck-run item.
-
-The watch never stops the run (no **TaskStop**) and never re-dispatches it.
-Stopping and re-dispatching are the human's call, never the watch's or the
-main session's.
-
-**The 172-minute stall.** On vergil-project/vergil-tooling#5414 (epic
-vergil-project/.github#1672) the run showed no transcript activity from
-2026-11-28T16:51:51Z to 19:44:28Z. At N = 30 the watch would have sent its
-SendMessage at 17:21:51Z, and a run still idle at 60 minutes (17:51:51Z)
-would have been reported to the human as a stuck run at once, in the main
-session's own output, with its ref and its 60 minutes idle. The stall would
-not have waited for the gate, which a run still in flight keeps closed.
+See [The run watchdog](references/run-watchdog.md#the-run-watchdog).
 
 ## 3. Batch at the gate, then stop
 
@@ -624,77 +537,7 @@ each one does and what to paste back:
   that ended `error`: once the cause is fixed, dispatching the task again
   resumes it.
 
-**Recommend a reset once the gate is recorded.** This applies on the
-development path only, not in the `adhoc` mode. At a gate where the human
-must act, the rule covers the **whole gate**: every item the run is blocked on
-there, not one action alone. Recommend a reset, instead of continuing in the
-same session, once all three of these hold:
-
-- every item the gate asks the human for is completed, and everything that
-  came from it is recorded (pasted output, a deployment outcome, a relayed
-  ruling);
-- no run the session dispatched is still in flight, and every finished run's
-  final report is taken in and recorded (its sweep items posted on the
-  bookend, its non-review items relayed or listed);
-- nothing at the gate is held only in the session (the session-only list
-  below).
-
-The recommendation is the two commands the human pastes, in this order, each
-in its own copy-paste block:
-
-```text
-/clear
-```
-
-```text
-/vergil:epic-implement <epic-ref>
-```
-
-`/clear` empties the session's context, and the re-invocation rebuilds state
-from GitHub, the plan and the local state directories.
-
-**A declined or deferred item blocks the reset.** An item the human declines or
-defers (a deployment step not run, a ruling put off) is not completed. It
-blocks the reset at this gate and at every later gate until it is ruled or
-run. A named reset point (step 1) is then skipped, and the agent says at the
-gate that the reset is skipped and names the item that holds it.
-
-**A run in flight blocks the reset.** A dispatched run's final report comes
-back only to the session that dispatched it. That holds at a gate a per-repo
-handoff opens (the "PRs left for the human, per repository" paragraph below)
-while another repo's tasks are still in flight: no reset until that run reports and its report is recorded.
-
-**The up-front form.** Where every item at the gate leaves its own durable
-record and needs nothing pasted back (a release recorded by `vrg-release`, say),
-nothing at the gate is held only in the session, and no run the session
-dispatched is in flight, the gate can say so up front: complete these items,
-then clear and re-invoke rather than saying continue. If any item fails one of
-those conditions, the reset is recommended only after the human reports back
-and everything is recorded.
-
-**The reset verifies nothing itself.** The fresh run rebuilds task state as
-step 1 does. A release that was missed or failed surfaces when the task that
-depends on it checks its own precondition.
-
-**Named reset points and judgment.** At a reset point the plan names (its
-`## Reset points` section, or an Evolution entry, step 1), the agent always
-recommends the reset once these conditions hold. At any other human stop it may
-recommend one, on its own judgment, under the same conditions. Either way the
-human decides, and may continue in the session instead.
-
-**The session-only list.** The reset is blocked while the session holds
-something not recorded elsewhere: evidence the human pasted that the agent has
-not yet recorded, or the details of a non-review or follow-up security item,
-which exist only in the conversation. If an item may only live in the session,
-the agent does not recommend the reset at that stop. A merge-review security
-item's details are kept in the task's `merge-review/security-<ID>.md`, so they
-count as recorded. The details of a batching rationale posted only as
-"security-related" (step 2) do not block a reset either: a fresh run needs only
-the kind of reason, so losing those details is accepted.
-
-**`/clear`, never `/compact`.** The reset is always `/clear`. A clear gives a
-clean rebuild from the durable record, while a compacted summary can carry
-stale or wrong state into the run, so the agent never recommends `/compact`.
+See [Recommend a reset once the gate is recorded](references/recommend-a-reset.md#recommend-a-reset-once-the-gate-is-recorded).
 
 **PRs left for the human, per repository.** `vrg-submit-pr` takes a branch
 list *within a single repo*, so present the PRs a run left for the human's
@@ -705,7 +548,7 @@ non-interdependent by construction (an unmerged dependency keeps its
 dependent off the runnable frontier), and interdependent tasks are never in
 the same batch, except the members of one release group, which ship together
 as one batch and one PR. In the `adhoc` mode the confirmed
-[strategy](#step-3-propose-a-strategy) supplies this instead: it runs at
+[strategy](references/adhoc-mode.md#step-3-propose-a-strategy) supplies this instead: it runs at
 the same time only tasks it judged not to overlap, and a task it put after
 an overlapping one waits until that one has merged.
 
@@ -725,31 +568,7 @@ leaves two paths open: they continue in this session, or, after a reset the
 agent recommended, they clear and re-invoke this skill. Either way, re-run
 steps 1–3: re-derive state and advance to the next frontier.
 
-**Every reported-ready branch is frozen — do not reopen it on re-entry.** Once a
-sub-agent records `report-ready`, that branch is done: `vrg-commit` and the
-`vrg-git` push path refuse further commits until it is submitted. When you
-re-derive state, treat a reported-ready (or already-merged) task as finished —
-advance the frontier, do not re-run its issue (a run given rulings only, above,
-is the one exception) or add commits to its branch. A reported-ready task carrying a `Coordinated
-release:` line is the exception: it is handed off to that coordinated release
-task, never submitted and never dispatched to submit, and it is shown in the
-plan of work under that task's state. The line is read from the
-`coordinated_release` field of the step 1 audit, not from a refusal by
-`vrg-submit-pr` (epic-repo-ownership spec 5.4). A reported-ready task without
-that line
-whose run ended before its PR merged (a lost session) is picked up where it
-stopped, never re-implemented, and never by the main session itself: with
-an open PR and no run owning it, or with no PR yet in a repo that lets
-agents submit, dispatch a task run of its `issue-implement`, as step 2
-says (a task-run `description`, as `vergil:task-runner`). Its Preflight
-finds the task reported ready and resumes at
-[Submit and watch to the merge](../issue-implement/SKILL.md#submit-and-watch-to-the-merge),
-submitting it when no PR is open yet and running `pr-repair` on the PR
-when one is. Both re-entries take this one path. Its merge review is
-over and its merge-review directory was deleted at `report-ready`: expect
-none, and look for none. More
-work on a landed task is a **new follow-up issue**, never a mutation of that
-branch.
+See [Reported-ready branches on re-entry](references/reported-ready-on-re-entry.md#reported-ready-branches-on-re-entry).
 
 ## 4. Escalate on problems — don't thrash
 
@@ -763,7 +582,7 @@ When a follow-up surfaces in this session — a gap you hit, a "we should
 also…" — screen it against
 [§1.6](../../docs/paad-review-doctrine.md#16-security-findings), list it at
 once under `Awaiting a ruling` in a comment on the epic issue (in the
-`adhoc` mode, on the epic [its records go to](#where-an-adhoc-run-writes-its-records)),
+`adhoc` mode, on the epic [its records go to](references/adhoc-mode.md#where-an-adhoc-run-writes-its-records)),
 and present
 it at the gate with the runs' items; file it only as the human approves,
 then record the ruling in that comment as §1.7 says. A
@@ -773,168 +592,9 @@ as §1.7's counts line (`Human ruling: security: <k> findings: …`). The
 per-repo doc tasks the
 documentation-review sweep spawns (step 5) are exempt.
 
-## 5. Terminal handoff (hybrid)
+See [5. Terminal handoff (hybrid)](references/terminal-handoff.md#5-terminal-handoff-hybrid).
 
-When only the closing bookends remain, drive them **in order**:
-
-- **Documentation-review task (first)** — drive the sweep: verify the epic's
-  changes are reflected in the docs across every repo it touched, especially
-  `docs/site`. The sweep starts from the items recorded on its bookend issue
-  ([Documentation items for the sweep](#2-work-the-runnable-frontier)):
-  its run reads those comments first, through `vrg-issue-read` (step 1),
-  and treats every item not recorded as fixed as part of its list,
-  alongside its own search. Its own same-repo doc edits are mechanical; where **other** repos'
-  docs need work it **spawns a per-repo doc task** (linked under the epic, closed
-  by a same-repo PR) rather than reaching across a repo boundary. A doc task
-  for a repo in **another org** is filed under that org's proxy, never under
-  the primary and never in an ad-hoc epic: get the proxy's ref with
-  `vrg-epic-create --proxy-for <primary ref> --repo <owner>/<repo>`, which
-  prints the existing open proxy or creates it (and its `Proxy:` comment on
-  the primary), then file the task with
-  `vrg-issue-create --epic <proxy ref> --repo <owner>/<repo>`. When the
-  org's proxy is closed, `--proxy-for` refuses, naming it: stop and ask the
-  human, who may reopen the proxy by hand, and never reopen it yourself. See
-  `epic-create`'s bookend convention. This runs **before** the retrospective.
-  When the review's own repo needs no change, it has no PR to close it:
-  `issue-implement` posts the search evidence on the task and closes it as
-  completed, the standard path, with no ruling needed (its
-  [A documentation review that changes nothing](../issue-implement/references/side-paths.md#a-documentation-review-that-changes-nothing)).
-  The run reports `closed: no change`; show it at the gate with the
-  evidence comment's URL.
-- **Retrospective task (terminal — the final gate)** — hand off into
-  **`epic-retrospective`**, the run-once finishing skill. Its preflight refuses
-  to run until every other child of the epic is closed, so you reach it only once
-  the documentation-review sweep (and any siblings it spawned) have landed. The
-  skill drafts `retrospective.md` from the execution record, runs a
-  draft → review loop with the human, and its closing docs PR **closes the
-  epic**. The human reviews the draft in the session; after its merge
-  review, `epic-retrospective` submits the retrospective PR itself.
-- **Follow-on brainstorm — semi-optional, never the end.** A forward-looking
-  brainstorm, when warranted, is a separate forward-axis concern (usually accrued
-  as its own task during implementation); its outcomes are *recorded* in the
-  retrospective's §5. It **no longer defines the terminal gate** — the
-  retrospective does.
-
-## The `adhoc` mode
-
-Works the open tasks of the ad-hoc epics (`Epic (ad hoc): <repo>`, one per
-repo): org-wide with `/vergil:epic-implement adhoc`, or for one repo with
-`adhoc --repo <owner>/<repo>` or that repo's ad-hoc epic ref (see
-[Preflight](#preflight)). Ad-hoc tasks were placed by a review already,
-are small and standalone, and have no plan. The mode replaces the
-development path's step 1 with the collect, summarize and strategy steps
-below, and otherwise runs the development path's own text: step 2's dispatch rules, step 3's gate and step 4's escalation. That
-text is not restated here. It is stateless the same way: re-running it
-re-derives everything from GitHub and the main clones.
-
-### Step 1: Collect
-
-```bash
-vrg-queue adhoc --json [--repo <owner>/<repo>] [--root <dir> …]
-```
-
-It lists every open task under the home's live ad-hoc epics (or the one
-repo's), each with its `ref`, `title`, `created_at`, `kind` (`task`,
-`validation` or `deployment`), its open `blocked_by` refs, its `state`
-(`ready`, `blocked` or `in-flight`), and, for an in-flight task, its
-`marks` and `disposition`. The local marks are read from each repo's main
-clone under the repo roots: on a cloud or Lima VM the platform default
-finds them, and on a physical host pass `--root` naming the directory the
-main clones live under (ask the human if you do not know it; never guess).
-Any exit other than 0 is a problem (step 4): a read failure, or a repo with
-open ad-hoc tasks and no main clone, stops the mode with the tool's message.
-Never work from a partial list.
-
-### Step 2: Summarize
-
-Show the human the tasks grouped by repo: each one's ref, age, kind and a
-one-line paraphrase. The **runnable frontier** is every `ready` task.
-`blocked` tasks are listed with their open blockers and are not run.
-`vrg-queue adhoc` already applies the blockers here, so this mode reads no
-`vrg-epic-audit` of its own.
-**In-flight** tasks are listed apart, with their marks, and follow their
-`disposition`:
-
-- **`handed-off`** (an open PR or a ready report-ready record, whatever
-  local marks remain; or only a remote branch) is never re-implemented,
-  as the development path treats a reported-ready task (step 3, "Every
-  reported-ready branch is frozen"): one whose run ended before its PR
-  merged is picked up where it stopped, as that paragraph says.
-- **`resume`** (a worktree, a merge-review directory or a batch marker, and
-  nothing that hands it off) stopped or was interrupted on this machine. It
-  goes through the development path's existing re-entry steps in step 2:
-  the batch-marker check with `batch-show` (a batch member is dispatched
-  only as its whole batch) and, with a merge-review directory, the
-  open-request lookup and `vrg-ruling read`. It joins the strategy when
-  those steps say to dispatch it, with any ruling the gate relays; one
-  waiting for a reply, or stopped on non-review items, waits at the gate.
-  A task with only a `worktree` mark was interrupted before its merge
-  review: its dispatch prompt names its existing worktree and branch (from
-  `vrg-git worktree list` in the main clone) to continue in, never one to
-  create.
-
-### Step 3: Propose a strategy
-
-Propose which ready tasks to batch together per repo (under the rules in
-`issue-implement`'s [What to batch](../issue-implement/references/batch-mode.md#what-to-batch)),
-which to run alone, which to leave for later, and the order: oldest first
-within a repo unless there is a reason to differ. Flag any task whose state
-suggests it is stale or larger than one PR, with a recommendation; moving
-it is the human's call.
-
-**Judge overlap explicitly.** A development epic's frontier is independent
-by construction; ad-hoc tasks are filed one at a time and rarely carry
-`Blocked-by:` links, so that argument does not carry over. For each repo,
-check which tasks touch the same files or area (from the issue bodies, as
-`vrg-issue-read` prints them with step 1's exit codes, and the code), and either batch them or run them one after another, the later
-one in a later pass once the earlier has merged. The strategy **names
-which tasks run at the same time**; that confirmed judgement is what the
-development path's batching and parallel dispatch
-rely on in this mode.
-
-### Step 4: One confirmation
-
-Present the whole strategy, resumed tasks included, and take one
-confirmation from the human. Change it only as the human says; do not
-dispatch before they confirm.
-
-### Step 5: Dispatch
-
-Dispatch by kind label exactly as the development path's step 2 does
-(`issue-implement`, `issue-validate`, `issue-deploy`), as sub-agents under
-the Agent prompt contract, each dispatched as `vergil:task-runner` with no
-`model`, each Agent `description` in the forms with no
-plan task ID, with the batch-marker check before every
-code-task dispatch, in the order and grouping the strategy set.
-
-Each `issue-implement` dispatch prompt in this mode says to wait for a
-release: the run submits with `vrg-submit-pr --wait-for-release` and passes
-"wait" to `pr-repair`. Ad-hoc tasks are small, independent, background work,
-for which holding until a release finishes is the right behaviour.
-
-### Step 6: Gate and stop
-
-Gate and stop as the development path's step 3 does, without that step's reset rule ("Recommend a reset once the gate is recorded"): present
-everything needing the human once, relay rulings to stopped runs, give
-the human any PRs a run left for their submit, one command per repo, and
-stop. A task's PR that did not merge, and a reported-ready task with no
-run owning it, are re-entered as step 3 says: by a task run of its
-`issue-implement`, dispatched as `vergil:task-runner`, never by running
-`pr-repair` or submitting in the main session. When the human says
-continue, re-run the mode from step 1.
-
-### Where an adhoc run writes its records
-
-The development path writes each session follow-up, and its ruling, in a
-comment on the epic issue. An ad-hoc run writes each one on the ad-hoc epic
-of the repo it concerns. One that concerns several repos goes on the queue
-home's own ad-hoc epic (`Epic (ad hoc): .github` in `<owner>/.github`).
-
-### What the mode does not do
-
-The development path's plan reading (step 1), plan evolution log, terminal
-handoff (step 5), retrospective drafting and its reset rule (step 3, "Recommend a reset once the gate is recorded"). Ad-hoc epics have no plan and
-never close.
+See [The `adhoc` mode](references/adhoc-mode.md#the-adhoc-mode).
 
 ## Notes
 
