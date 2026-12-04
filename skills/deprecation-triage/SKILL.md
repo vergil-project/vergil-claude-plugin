@@ -1,6 +1,6 @@
 ---
 name: deprecation-triage
-description: Triage a deprecation warning into a tracked decision. Use whenever a deprecation warning surfaces — the detect-deprecation-warnings PostToolUse hook fires, or the human points at a warning in test/CI/build output and asks how to handle it ("triage this deprecation", "what do we do about this warning"). Searches for an existing issue, decides defer-or-fix, and applies issue-tracking and suppression rules consistently.
+description: "Use whenever a deprecation warning surfaces: the detect-deprecation-warnings PostToolUse hook fires, or the human points at a warning in test/CI/build output and asks how to handle it (\"triage this deprecation\", \"what do we do about this warning\"). Turns the warning into a tracked decision, defer or fix, with issue-tracking and suppression rules applied consistently."
 ---
 
 # Deprecation triage

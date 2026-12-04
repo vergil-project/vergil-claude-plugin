@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.1.114] - 2026-12-04
+
+### Bug fixes
+
+- rebuild the frontmatter check on yq and quote every skill description (#1696)
+
+### Documentation
+
+- add the Superpowers usage policy and point the skills-architecture description guidance at it (#1694)
+- rewrite the epic and issue skill descriptions to say when to use them (#1680) (#1699)
+- rewrite the remaining skill descriptions to say when to use them (#1700)
+
+### Refactoring
+
+- move conditional issue-implement detail into reference files (#1697)
+- move the agent tools and model checks onto the parsed frontmatter (#1701)
+- move the design review rounds and operational tasks into reference files (#1704)
+
 ## [2.1.113] - 2026-12-04
 
 ### Bug fixes

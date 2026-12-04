@@ -1,6 +1,6 @@
 ---
 name: pr-repair
-description: Repair a submitted PR that did not merge: the skill the agent runs, at once and without handing the command back, on an open PR that `vrg-submit-pr` opened with auto-merge on, once `vrg-submit-pr` or `vrg-finalize-pr` reports it not merged for a conflict, a failed or cancelled check, or a timeout. Also the standalone entry for re-entering an open PR. Use whenever a submitted PR needs repairing, watching or fixing — the human reports a red check or a conflict, or the human asks to watch, monitor, babysit or fix the PR through CI and review. An issue-implement driver (a task run included) runs it on such a report, a standalone run is the agent's, and it does not start while submit or finalize is still watching the PR. Runs in the USER agent session: block on vrg-pr-await until the PR merges (exit 0) or cannot merge (exit 1, with a reason), reconcile failing CI, conflicts and human review comments (found by pr-repair itself, since the wait never returns on a review), merge-review every fix but a clean rebase before pushing it, run the batch check before any push to a batch PR, and rerun `vrg-finalize-pr` itself once a fix is pushed. Never runs anything with `--release`.
+description: "Use whenever a submitted PR needs repairing, watching or fixing: `vrg-submit-pr` or `vrg-finalize-pr` reports the PR it opened with auto-merge on not merged for a conflict, a failed or cancelled check, or a timeout; the human reports a red check or a conflict; or the human asks to watch, monitor, babysit or fix the PR through CI and review. The agent runs it at once, without handing the command back, and it is also the standalone entry for re-entering an open PR. An issue-implement driver runs it on such a report, a standalone run is the agent's, and it does not start while submit or finalize is still watching the PR. Runs in the USER agent session, merge-reviews every fix but a clean rebase before pushing it, and never runs anything with `--release`."
 ---
 
 # PR repair
@@ -52,7 +52,7 @@ Forward the input to every merge-review run this skill starts
   you resolve yourself, logic included, and merge review then gates; and
   a security item's fix, or the fix of a `security`-labelled task, made
   in merge review's fix step. Write the
-  [driver-work marker](../issue-implement/SKILL.md#resume) before you
+  [driver-work marker](../issue-implement/references/writer-recovery.md#resume) before you
   start either (`rebase` before any `vrg-git rebase`, a routine rebase
   and a batch fold included, `security-fix` before a security fix), and
   remove it once the rebase has finished or been aborted, or the fix is
@@ -61,11 +61,11 @@ Forward the input to every merge-review run this skill starts
   [checks 1 to 4](../issue-implement/SKILL.md#check-the-writers-result),
   the driver runs `vrg-writer-ledger add --issue <owner/name#N> --kind writer`
   with each commit it names as `--commit <SHA>`, against the
-  [writer-commits ledger](../issue-implement/SKILL.md#the-writer-commits-ledger)
+  [writer-commits ledger](../issue-implement/references/writer-recovery.md#the-writer-commits-ledger)
   of the issue the fix is for (on a single-issue PR, its one `Closes`
   issue; on a batch PR, the issue whose commit the fix changes). The tool
   does the mode-700 directory checks that
-  [issue-implement's ledger section](../issue-implement/SKILL.md#the-writer-commits-ledger)
+  [issue-implement's ledger section](../issue-implement/references/writer-recovery.md#the-writer-commits-ledger)
   gives. It then runs check 5 with `vrg-writer-ledger check --issue
   <owner/name#N> --base origin/develop` over `origin/develop..HEAD`, before
   the fix is merge-reviewed or pushed. On a batch PR, check 5 is one
@@ -320,7 +320,7 @@ Propose it to the human and file it only as they approve.
   changes. Rebase onto it: `vrg-git fetch origin`, then
   `vrg-git rebase origin/develop` (with a writer, under the marker, as
   [Who fixes](#who-fixes--the-writer-input) says). The rebase is checked as
-  [After a driver rebase](../issue-implement/SKILL.md#after-a-driver-rebase)
+  [After a driver rebase](../issue-implement/references/writer-recovery.md#after-a-driver-rebase)
   says. A rebase that applies with **no conflict** changes none of the
   branch's own code: it is routine, needs no merge review and no human
   sign-off, and goes straight to the
@@ -334,7 +334,7 @@ Propose it to the human and file it only as they approve.
   stopped rebase; with a writer, under the marker
   ([Who fixes](#who-fixes--the-writer-input)). It is a fix, merge-reviewed
   before it is pushed. The rebase is checked as
-  [After a driver rebase](../issue-implement/SKILL.md#after-a-driver-rebase)
+  [After a driver rebase](../issue-implement/references/writer-recovery.md#after-a-driver-rebase)
   says. If the rebase goes wrong while still in progress,
   `vrg-git rebase --abort` returns the branch to where it was; once it has
   completed, do not undo it yourself: stop and ask the human.
@@ -355,7 +355,7 @@ one can merge unreviewed or unchecked code, because auto-merge stays on.
 1. **Validate** on the committed branch until green:
    `vrg-container-run -- vrg-validate`. Never suppress a gate. A push that
    follows a rebase or a fold is checked first, as
-   [After a driver rebase](../issue-implement/SKILL.md#after-a-driver-rebase)
+   [After a driver rebase](../issue-implement/references/writer-recovery.md#after-a-driver-rebase)
    says. With a writer, a failure to fix is the writer's, as
    [Who fixes](#who-fixes--the-writer-input) says (after a writer's fix,
    your own green run in the check of its result is this step); without
@@ -517,7 +517,7 @@ like this:
    ```
 
    The fold is checked as
-   [After a driver rebase](../issue-implement/SKILL.md#after-a-driver-rebase)
+   [After a driver rebase](../issue-implement/references/writer-recovery.md#after-a-driver-rebase)
    says, its ledger check included.
 
    A fold onto `origin/develop` itself would also rebase the branch
@@ -559,7 +559,7 @@ the batch as a chain (a record counts only if posted at or after the review
 of the commit before it), so a later issue's record, though it still matches
 its own commit, is out of date after an earlier rewrite. So on a batch PR, before the push, merge-review each
 later issue again, in the list's order, with that issue as `<ref>`, as
-[issue-implement's fix to a finished issue](../issue-implement/SKILL.md#a-fix-to-a-finished-issue)
+[issue-implement's fix to a finished issue](../issue-implement/references/batch-mode.md#a-fix-to-a-finished-issue)
 says. The batch check and the push then go on the head those reviews
 judged. A push that finds a later record out of date is refused.
 

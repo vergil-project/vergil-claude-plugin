@@ -1,6 +1,6 @@
 ---
 name: issue-deploy
-description: Run a deployment task end-to-end as the USER agent — a `deployment`-labelled issue that installs/syncs merged changes so they are usable, then records the result as a comment. Use when the human asks to deploy, install, roll out, or sync merged work ("deploy #129", "run the deployment", "sync the labels"), or when issue-implement redirects a deployment-labelled issue here. You run the agent-safe deploy steps, hand each human-run step (one that needs a human identity) to the human and verify it, record SUCCESS/FAILURE, and close only on SUCCESS — no worktree, no commits, no PR, and never a release. Run as the vergil-user agent.
+description: "Use when the human asks to deploy, install, roll out, or sync merged work (\"deploy #129\", \"run the deployment\", \"sync the labels\"), or when issue-implement redirects a deployment-labelled issue here. For a `deployment`-labelled issue that installs or syncs merged changes so they are usable: no worktree, no commits, no PR, and never a release. Run as the vergil-user agent."
 ---
 
 # Issue Deploy

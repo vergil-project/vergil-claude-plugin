@@ -1,6 +1,6 @@
 ---
 name: issue-coordinated-release
-description: Run a `coordinated-release`-labelled task end-to-end as the USER agent — take ownership of a cross-repo group's repos, submit the group's PRs, hand the human the releases, confirm them, give up ownership and record the outcome. Use when the human asks to run a coordinated release ("run the coordinated release #1452", "release the group"), or when issue-implement redirects a coordinated-release-labelled task here. The run has no worktree, makes no commits, and never cuts a release. Run as the vergil-user agent.
+description: "Use when the human asks to run a coordinated release (\"run the coordinated release #1452\", \"release the group\"), or when issue-implement redirects a coordinated-release-labelled task here. For a `coordinated-release`-labelled task: no worktree, no commits, and it never cuts a release. Run as the vergil-user agent."
 ---
 
 # Issue Coordinated Release
@@ -169,7 +169,7 @@ For each member:
    named for the repo whose `origin` is that repo, the one `vrg-repo-owner take`
    resolves.
 2. Find the member's worktree as
-   [Finding its worktree](../issue-implement/SKILL.md#a-batch-left-with-one-issue)
+   [Finding its worktree](../issue-implement/references/batch-mode.md#a-batch-left-with-one-issue)
    in `issue-implement` does: `vrg-git -C <main clone> worktree list`, then the
    single-issue worktree `.worktrees/issue-<N>-<slug>`, or the batch worktree on a
    `feature/<M>-batch-<slug>` branch carrying a commit whose subject ends in

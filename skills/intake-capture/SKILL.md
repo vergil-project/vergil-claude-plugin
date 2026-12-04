@@ -1,6 +1,6 @@
 ---
 name: intake-capture
-description: Capture an uncurated idea, bug, or to-do into the intake queue so it is never lost. Use whenever the human says "don't forget X", "capture this", "note a todo", "file an issue for…", "remind me to…", or riffs an idea they want to come back to later — especially mid-task or via voice. Creates one intake issue with `vrg-intake-create`, linked under its home's intake epic, with no kind or category decision; paraphrases voice-to-text into clean written prose.
+description: "Use whenever the human says \"don't forget X\", \"capture this\", \"note a todo\", \"file an issue for…\", \"remind me to…\", or riffs an idea they want to come back to later, especially mid-task or via voice, so an uncurated idea, bug, or to-do is captured into the intake queue and never lost. Creates one intake issue with `vrg-intake-create`, linked under its home's intake epic, with no kind or category decision; paraphrases voice-to-text into clean written prose."
 ---
 
 # Intake capture

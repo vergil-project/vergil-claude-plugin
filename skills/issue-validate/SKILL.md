@@ -1,6 +1,6 @@
 ---
 name: issue-validate
-description: Run a validation task end-to-end as the USER agent — a `validation`-labelled issue whose acceptance is a live check, not a code change. Use when the human asks to validate, verify, or run the checklist on a validation issue ("validate #120", "run the validation", "verify the deployed lab"), or when issue-implement redirects a validation-labelled issue here. You execute the issue's recorded checklist, record SUCCESS/FAILURE as a comment, and close only on SUCCESS — no worktree, no commits, no PR. Run as the vergil-user agent.
+description: "Use when the human asks to validate, verify, or run the checklist on a validation issue (\"validate #120\", \"run the validation\", \"verify the deployed lab\"), or when issue-implement redirects a validation-labelled issue here. For a `validation`-labelled issue whose acceptance is a live check, not a code change: no worktree, no commits, no PR. Run as the vergil-user agent."
 ---
 
 # Issue Validate
