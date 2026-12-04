@@ -118,7 +118,7 @@ issue's fold base and its merge-review base.
    cumulative, so this validates the batch up to this issue.
 3. **Merge-review it** as [Merge review](../SKILL.md#merge-review) says, on this
    issue alone (`--issue` this issue's ref). The `merge-review` skill's
-   [In a batch](../../merge-review/SKILL.md#in-a-batch) section reads the
+   [In a batch](../../merge-review/references/in-a-batch.md#in-a-batch) section reads the
    marker with `batch-show`, diffs against the previous issue's commit,
    and commits only as fixups of the issue's first commit; it never folds.
    Its outcome table applies per issue: `stopped: request <id>`,
