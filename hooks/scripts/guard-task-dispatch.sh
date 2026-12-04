@@ -83,15 +83,20 @@ deny() {
   exit 0
 }
 
+# An issue reference in full, <owner>/<repo>#<N> (POSIX ERE). Every task
+# run names its repo through one, and a full issue reference anywhere in a
+# description is one.
+REPO_REF='[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+#[0-9]+'
 # The four task-run forms of epic-implement's task-description table,
-# matched against the whole description (POSIX ERE).
-FORM_TASK='^Task [^ ]+ [A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+#[0-9]+$'
-FORM_TASK_NO_ID='^Task [A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+#[0-9]+$'
-FORM_BATCH='^Batch [^ #][^ ]*( #[0-9]+)+$'
-FORM_BATCH_NO_ID='^Batch( #[0-9]+)+$'
+# matched against the whole description (POSIX ERE). A batch names its
+# repo once, on its first member's full reference; the rest are bare.
+FORM_TASK='^Task [^ ]+ '"$REPO_REF"'$'
+FORM_TASK_NO_ID='^Task '"$REPO_REF"'$'
+FORM_BATCH='^Batch [^ #][^ #]* '"$REPO_REF"'( #[0-9]+)*$'
+FORM_BATCH_NO_ID='^Batch '"$REPO_REF"'( #[0-9]+)*$'
 TASK_LIKE='^(Task|Batch)[ ]'
-# A full issue reference, <owner>/<repo>#<N>, matched anywhere.
-FULL_REF='[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+#[0-9]+'
+# The task-run forms as the deny messages list them.
+FORM_LIST='Task <id> <owner>/<repo>#<N>, Task <owner>/<repo>#<N>, Batch <id>/<id>… <owner>/<repo>#<N1> #<N2>…, Batch <owner>/<repo>#<N1> #<N2>…'
 GENERAL="general-purpose"
 
 is_task_run=false
@@ -109,24 +114,24 @@ if [ "$is_task_run" = true ] && [ "$subagent_type" != "$RUNNER" ]; then
 fi
 
 if [ "$is_task_run" = false ] && [[ "$description" =~ $TASK_LIKE ]]; then
-  deny "description '$description' starts like a task run but matches none of the task-run forms; use one of: Task <id> <owner>/<repo>#<N>, Task <owner>/<repo>#<N>, Batch <ids> #<N>…, Batch #<N>…"
+  deny "description '$description' starts like a task run but matches none of the task-run forms; use one of: $FORM_LIST"
 fi
 
 # Any off-form description sent to the runner is refused, whatever it
 # names: the runner exists only for task runs.
 if [ "$is_task_run" = false ] && [ "$subagent_type" = "$RUNNER" ]; then
-  deny "$RUNNER's description '$description' matches none of the task-run forms; a $RUNNER dispatch's description must be one of: Task <id> <owner>/<repo>#<N>, Task <owner>/<repo>#<N>, Batch <ids> #<N>…, Batch #<N>…"
+  deny "$RUNNER's description '$description' matches none of the task-run forms; a $RUNNER dispatch's description must be one of: $FORM_LIST"
 fi
 
 # A full issue reference in an off-form description is refused for an
 # agent that could run a task (general-purpose, or unset).
 if [ "$is_task_run" = false ] && { [ -z "$subagent_type" ] || [ "$subagent_type" = "$GENERAL" ]; } &&
-  [[ "$description" =~ $FULL_REF ]]; then
+  [[ "$description" =~ $REPO_REF ]]; then
   shown="$subagent_type"
   if [ -z "$shown" ]; then
     shown="an unset subagent_type"
   fi
-  deny "description '$description' carries a full issue reference (<owner>/<repo>#<N>) and is dispatched as $shown, which could run a task on the session's model; a task run must be one of the task-run forms dispatched as $RUNNER: Task <id> <owner>/<repo>#<N>, Task <owner>/<repo>#<N>, Batch <ids> #<N>…, Batch #<N>…; a helper must not name an issue by its full reference"
+  deny "description '$description' carries a full issue reference (<owner>/<repo>#<N>) and is dispatched as $shown, which could run a task on the session's model; a task run must be one of the task-run forms dispatched as $RUNNER: $FORM_LIST; a helper must not name an issue by its full reference"
 fi
 
 if [ "$subagent_type" = "$RUNNER" ] && [ -n "$model" ]; then

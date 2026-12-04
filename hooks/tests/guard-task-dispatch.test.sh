@@ -100,9 +100,10 @@ expect() {
 
 FORMS=(
 	"Task 6b vergil-project/vergil-tooling#4931"
-	"Batch 6b/6c/9 #4917 #4918 #4926"
+	"Batch 6b/6c/9 vergil-project/vergil-tooling#4917 #4918 #4926"
 	"Task vergil-project/vergil-tooling#5012"
-	"Batch #5012 #5013"
+	"Batch vergil-project/vergil-tooling#5012 #5013"
+	"Batch 6b vergil-project/vergil-tooling#4917"
 )
 
 test_each_form_refused_as_general_purpose() {
@@ -127,8 +128,32 @@ test_non_digit_id_is_a_task_run() {
 	expect "a D2 task ID as general-purpose is refused" deny "must be dispatched as vergil:task-runner"
 	run "$MANAGED" "Task D2 vergil-project/vergil-tooling#5012" "$RUNNER"
 	expect "a D2 task ID as vergil:task-runner is allowed" allow
-	run "$MANAGED" "Batch 6/D2 #4917 #5012" "$RUNNER"
+	run "$MANAGED" "Batch 6/D2 vergil-project/vergil-tooling#4917 #5012" "$RUNNER"
 	expect "a batch with a D2 ID as vergil:task-runner is allowed" allow
+}
+
+test_id_with_hash_is_not_an_id() {
+	# An ID token may not hold '#': a '#' ends the ID, so the form is off.
+	run "$MANAGED" "Batch 6#4917 vergil-project/vergil-tooling#4918" "$RUNNER"
+	expect "a batch whose ID holds '#' is refused as malformed" deny "matches none of the task-run forms"
+	run "$MANAGED" "Batch 6#4917 vergil-project/vergil-tooling#4918" general-purpose
+	expect "a batch whose ID holds '#' as general-purpose is refused as malformed" deny \
+		"starts like a task run but matches none of the task-run forms"
+}
+
+test_bare_batch_forms_refused_as_malformed() {
+	# The old bare-ref batch forms name no repo, so they are malformed task runs.
+	local d
+	for d in "Batch #5012 #5013" "Batch 6b #4917"; do
+		run "$MANAGED" "$d" general-purpose
+		expect "'$d' as general-purpose is refused as malformed" deny \
+			"description '$d' starts like a task run but matches none of the task-run forms"
+		run "$MANAGED" "$d" "$RUNNER"
+		expect "'$d' as vergil:task-runner is refused as malformed" deny "matches none of the task-run forms"
+	done
+	run "$MANAGED" "Batch #5012 #5013" "$RUNNER"
+	expect "the malformed batch message lists the new forms" deny \
+		"Batch <id>/<id>… <owner>/<repo>#<N1> #<N2>…, Batch <owner>/<repo>#<N1> #<N2>…"
 }
 
 test_missing_subagent_type_refused_for_task_run() {
@@ -159,7 +184,7 @@ test_short_ref_refused_as_malformed() {
 test_trailing_word_refused_as_malformed() {
 	local d
 	for d in "Task 6b vergil-project/vergil-tooling#4931 retry" \
-		"Batch 6b/6c #4917 #4918 again" \
+		"Batch 6b/6c vergil-project/vergil-tooling#4917 #4918 again" \
 		"Task vergil-project/vergil-tooling#5012 (resume)"; do
 		run "$MANAGED" "$d" "$RUNNER"
 		expect "'$d' is refused as malformed" deny "matches none of the task-run forms"
@@ -184,7 +209,7 @@ test_task_runner_with_model_refused() {
 	run "$MANAGED" "Task 6b vergil-project/vergil-tooling#4931" "$RUNNER" opus
 	expect "a task run as vergil:task-runner with a model is refused" deny \
 		"vergil:task-runner must not be dispatched with a model; its pin is in the agent definition"
-	run "$MANAGED" "Batch #5012 #5013" "$RUNNER" haiku
+	run "$MANAGED" "Batch vergil-project/vergil-tooling#5012 #5013" "$RUNNER" haiku
 	expect "any vergil:task-runner dispatch with a model is refused" deny "must not be dispatched with a model"
 }
 
@@ -444,6 +469,8 @@ test_non_digit_id_is_a_task_run
 test_missing_subagent_type_refused_for_task_run
 test_writer_dispatch_naming_task_allowed
 test_short_ref_refused_as_malformed
+test_bare_batch_forms_refused_as_malformed
+test_id_with_hash_is_not_an_id
 test_trailing_word_refused_as_malformed
 test_task_word_mid_description_allowed
 test_tasks_word_allowed

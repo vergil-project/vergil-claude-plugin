@@ -227,13 +227,15 @@ of them is refused, whatever its agent type.
 | Run | `description` | Example |
 |---|---|---|
 | One task | `Task <id> <owner>/<repo>#<N>` | `Task 6b vergil-project/vergil-tooling#4931` |
-| A batch | `Batch <id>/<id>… #<N1> #<N2>…` | `Batch 6b/6c/9 #4917 #4918 #4926` |
+| A batch | `Batch <id>/<id>… <owner>/<repo>#<N1> #<N2>…` | `Batch 6b/6c/9 vergil-project/vergil-tooling#4917 #4918 #4926` |
 | One task with no plan task ID | `Task <owner>/<repo>#<N>` | `Task vergil-project/vergil-tooling#5012` |
-| A batch with no plan task IDs | `Batch #<N1> #<N2>…` | `Batch #5012 #5013` |
+| A batch with no plan task IDs | `Batch <owner>/<repo>#<N1> #<N2>…` | `Batch vergil-project/vergil-tooling#5012 #5013` |
 
 `<id>` is the ID in the task's `Plan task:` key, its first word only (a
 fixture run's `Plan task: 7 python-lib` gives `7`). A batch names one ID
-and one issue reference per member, in batch order. An ad-hoc task (the
+and one issue reference per member, in batch order. A batch names its
+repo once, on its first member's full `<owner>/<repo>#<N>` reference; the
+rest of its members carry bare `#<N>` references. An ad-hoc task (the
 `adhoc` mode below) and any other task with no `Plan task:` key take the
 forms with no ID, which still carry the issue reference, so the row is
 labelled by its issue. Put nothing else in the description: the mod
