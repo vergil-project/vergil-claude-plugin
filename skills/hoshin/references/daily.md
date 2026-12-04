@@ -438,29 +438,33 @@ and settles what needs action today.
   The entry records only the fixed line
   `Trusted-authors configuration audit reviewed.`, with no value or
   detail.
-- **Tool:** none yet. Today, for each listed org:
+- **Tool:** `vrg-trusted-authors drift --org <org>`, once for each listed
+  org (the listed orgs are the keys of `vrg-trusted-authors --json`'s
+  `orgs`), with the metadata of the latest Ops run on `develop` read first:
 
   ```bash
-  vrg-gh run list --repo <org>/.github --workflow ops.yml --status completed \
-    --limit 1 --json databaseId,event,conclusion,createdAt,url
+  vrg-gh run list --repo <org>/.github --workflow ops.yml --branch develop \
+    --status completed --limit 1 --json databaseId,event,conclusion,createdAt,url
   vrg-gh run view <databaseId> --repo <org>/.github --json jobs \
     --jq '.jobs[] | select(.name | endswith("trusted-authors-check")) | {name, conclusion}'
-  vrg-gh run download <databaseId> --repo <org>/.github \
-    --name trusted-authors-values --dir <scratch>/<org>
-  vrg-trusted-authors render --org <org> > <scratch>/<org>/render.json
-  jq -S . <scratch>/<org>/trusted-authors-values.json > <scratch>/<org>/a.json
-  jq -S . <scratch>/<org>/render.json > <scratch>/<org>/b.json
-  diff <scratch>/<org>/a.json <scratch>/<org>/b.json
+  vrg-trusted-authors drift --org <org>
   ```
 
-  `<scratch>` is a fresh scratch directory outside any worktree, deleted
-  after the review. The run reads and the download are display reads: run
-  metadata and the check's own values file, never an issue or PR body.
-  `render` reads the host configuration (`vrg-trusted-authors render` with
-  no GitHub call), so it needs the human's host, not an agent VM: in a VM,
-  the human runs it and pastes its output. A failed command is a missing
-  result, never `no drift`. Belongs to `vergil-project/.github#1316`
-  (fleet state).
+  `drift` reads the org's `trusted-authors-values` artifact from its latest
+  Ops run on `develop` (the artifact only, never an issue or PR body),
+  compares it with `render` of the host configuration, and prints that run
+  (`<org>: Ops run <id> (<created_at>) <url>`), then `<org>: no drift`, or
+  `DRIFT:` with a unified diff per differing variable. Its exit code decides
+  the line: 0 no drift, 1 drift (name each differing variable from the
+  `DRIFT:` lines), 2 could not run (stderr says why; the result is missing,
+  not `no drift`). Without `--org` it stops at the first org that cannot
+  run and prints nothing for the rest, so run it per org. Compare the run's
+  `created_at` with the time now for the 26-hour rule; the tool does not
+  check it. The run reads are display reads: run metadata and the check's
+  own values file. `drift` reads the host configuration as `render` does,
+  so it needs the human's host, not an agent VM: in a VM, the human runs it
+  and pastes its output. A failed command is a missing result, never
+  `no drift`. Belongs to `vergil-project/.github#1316` (fleet state).
 
 #### Check: Owned repos
 
