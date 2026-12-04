@@ -240,7 +240,9 @@ it:
   the `vrg-gh` / `vrg-git` queries that answer it today and the planning
   issue it belongs to (`vergil-project/.github#1316` fleet state,
   `vergil-project/.github#1140` org state, `vergil-project/.github#1317`
-  history, or `new planning issue`).
+  history, or `new planning issue`). A check may name a tool for the outputs
+  it covers and stay `none yet`, with the queries that answer them today, for
+  the rest: its `Tool:` field then says which output each applies to.
 ```
 
 Where `Tool:` names a tool, the agent runs that tool and never gathers the
@@ -248,15 +250,19 @@ same data ad hoc. Three rules keep the briefs and the tools in step:
 
 - **A new `Tool: none yet` check is posted as a brief.** The plugin PR that
   adds one posts the check's brief, as merged, as a comment on the planning
-  issue it names, linking the reference file at the release tag (for the
-  first checklists, the epic's deployment task does this; a check naming
+  issue it names, linking the reference file at the PR's merge commit when no
+  release exists yet, and otherwise at the release tag (for the first
+  checklists, the epic's deployment task does this; a check naming
   `new planning issue` gets one filed, with the human's approval, first).
 - **A check is switched to its tool once the tool ships.** Its `Tool:`
-  field then names the tool, and the ad hoc queries are removed.
+  field then names the tool for the outputs the tool covers, and the ad hoc
+  queries for those outputs are removed. The queries for the outputs the tool
+  does not cover stay, with `none yet` for them.
 - **A changed `Tool: none yet` check is posted again as a brief.** The plugin
   PR that changes one posts its refreshed brief, as merged, as a comment on
   the planning issue the check names, linking the reference file at the
-  release tag and naming the brief it replaces.
+  PR's merge commit when no release exists yet, and otherwise at the release
+  tag, and naming the brief it replaces.
 
 ## A stopped run: edit or abandon
 

@@ -1,4 +1,4 @@
-# Standard Tooling Plugin
+# Vergil Claude plugin
 
 Claude Code plugin for the vergil-tooling ecosystem. Delivers shared hooks,
 skills, and agents to all managed repositories.

@@ -83,15 +83,18 @@ unattended runner, `paad:paad-delegate`
 | [deprecation-triage](#deprecation-triage) | Triage deprecation warnings into tracking issues | Current (reviewed 2026-04-23, no changes) |
 | [summarize](#summarize) | Decision / operation / stream-of-consciousness summaries; SOC mode is the canonical capture for the fleet | Current |
 | [intake-capture](#intake-capture) | Capture an uncurated idea/bug/to-do into the intake queue with `vrg-intake-create` — no kind or category step — paraphrasing voice-to-text into clean prose | Current (2.1) |
-| [epic-review](#epic-review) | USER agent: review the intake, planning or deferred queue in batches of 4 and route each item with `vrg-intake-route`; planning mode prunes the queue and never picks what to plan next, deferred mode re-checks each item's revival conditions. Refuses an ad-hoc or development epic | Current (2.1) |
+| [epic-review](#epic-review) | USER agent: review the intake, planning or deferred queue in batches of 4 and route each item with `vrg-intake-route`; planning mode prunes the queue and never picks what to plan next, deferred mode re-checks each item's revival conditions; operations mode triages the fleet's open ops issues in one table with one confirmation and routes nothing. Refuses an ad-hoc or development epic | Current (2.1) |
 | [steering-audit](#steering-audit) | Review the Claude Code steering and settings files against the ownership model: re-verify its platform facts, run mechanical checks and a findings-only `/paad:pushback`, then walk each finding with the human. `steering-audit user` reviews the user-level files read-only | Current (2.1) |
 | [hoshin](#hoshin) | USER agent: run the hōshin kanri review cadence — `start` each working day, optional `end` or `end <level>` — closing any period left open, running the reviews due with the human, and handing off one docs PR of dated logbook entries after a security screen, the human's approval and a merge review, then submitting it with `vrg-submit-pr` (never `--release`); the human's approval of the full text is the review's sign-off | Current (2.1) |
 
 Three of the `epic-*` skills form the **epic lifecycle**: `epic-create` (run
 once) → `epic-implement` (run N times) → `epic-retrospective` (run once — the
 terminal gate that closes the epic). The fourth, `epic-review`, works the
-queues upstream of it: it places intake, planning and deferred items, and never
-implements one or starts `epic-create`.
+queues upstream of it: it places intake, planning and deferred items, triages
+the open ops issues in its operations mode, and never implements one or starts
+`epic-create`. `epic-rebase` sits outside that run order: the human runs it on
+an epic whose spec and plan went stale before it was built, to bring them up to
+date ([epic-rebase](#epic-rebase)).
 
 ## epic-create
 
@@ -219,7 +222,7 @@ the work collapses to a single PR, it is a task, not an epic.
 the `issue-*` skills. Given an epic, it reconstructs state from the epic
 issue and its referenced plan (the authoritative driver), works every
 currently-runnable task to its gate — routing by kind to
-`issue-implement` / `issue-validate` / `issue-deploy`, and **dispatching
+`issue-implement` / `issue-validate` / `issue-deploy` / `issue-coordinated-release`, and **dispatching
 each task run as a `vergil:task-runner` agent** (in parallel where
 efficient, with no per-call `model`, so the agent's Sonnet pin applies) —
 then batches everything needing
@@ -310,7 +313,7 @@ marker with `vrg-pr-workflow batch-show`, so a batch member is only ever
 dispatched as its whole batch. A batch stop (extract, continue, hand off
 what is done, unbatch) is presented at its gate like any other non-review
 item. See its
-[Work the runnable frontier](https://github.com/vergil-project/vergil-claude-plugin/blob/develop/skills/epic-implement/SKILL.md#3-work-the-runnable-frontier)
+[Work the runnable frontier](https://github.com/vergil-project/vergil-claude-plugin/blob/develop/skills/epic-implement/SKILL.md#2-work-the-runnable-frontier)
 section.
 
 Each dispatched task run is watched by the **run watchdog**. A Monitor loop in
@@ -438,10 +441,14 @@ nothing checks an epic's age.
 Its preflight refuses a queue epic (intake, planning, deferred), an ad-hoc
 epic, a proxy epic (rebase its primary instead), a non-epic and an epic whose
 spec and plan lack the current header, reads the epic and every task through
-`vrg-issue-read`, stops for the human on a `security` label or an untrusted
-body, resumes an open rebase task (found by its `Rebase task: <YYYY-MM-DD>`
-body line) and warns the human not to rebase a task someone is building, nor
-to run `epic-implement` on the epic until the docs PR merges.
+`vrg-issue-read`, stops for the human on an untrusted body, resumes an open
+rebase task (found by its `Rebase task: <YYYY-MM-DD>` body line) and warns
+the human not to rebase a task someone is building, nor to run
+`epic-implement` on the epic until the docs PR merges. A security epic (its
+planning issue's `Security run: yes` line, or a `security` label on the epic
+or any of its tasks) is rebased too, with every public text it writes under
+`epic-create`'s public-wording rule; a failed read of those signals stops the
+run.
 
 The **baseline** is the latest of the documentation task's `closedAt`, a
 closed rebase task's `closedAt` and the `at` of the latest trusted
@@ -962,21 +969,23 @@ or via voice.
 
 ## epic-review
 
-**What it does.** Reviews one of the three queues of the epic/task model,
-intake, planning or deferred, putting each item in the right state and
-place with the human. It replaces the three per-queue review skills
-with one shared procedure: the USER-agent check, collect
+**What it does.** Reviews one of the four queues of the epic/task model with
+the human, putting each item in the right state and place: the three
+queues, intake, planning and deferred, and the operations queue of the
+fleet's open ops issues. It replaces the three per-queue review skills
+with one shared procedure for the three queues: the USER-agent check, collect
 the queue with `vrg-queue <mode>` (a missing queue epic is an empty queue),
 check each item's current state and present batches of 4 with one paragraph
 and one recommended outcome per item, take one confirmation per batch, and
-apply it with `vrg-intake-route`. The agent closes dropped and split items
-itself. A refusal from the tool is reported and the human asked for another
+apply it with `vrg-intake-route`. Operations mode does not follow that
+procedure: it is the operations bullet below. The agent closes dropped and
+split items itself. A refusal from the tool is reported and the human asked for another
 outcome, never worked around. When a ruling narrows or widens a routed
 one-off's scope, the agent drafts the change with `vrg-ruling draft-scope`
 and the human posts it as themselves with `vrg-scope-change`. Each mode ends
 with its tallies.
 
-The modes differ only in order, check and outcomes:
+The three queue modes differ only in order, check and outcomes:
 
 - **intake** (oldest first; for a bug, is it already fixed?): **drop**,
   **defer** (to the deferred queue, with a required reason and revival
@@ -1005,6 +1014,19 @@ The modes differ only in order, check and outcomes:
   **refresh** (re-defer in place), **revive** (to intake, planning or a
   one-off, guided by the `Deferred from:` line), or **drop**. A condition it
   cannot verify is reported as such, with a keep recommendation.
+- **operations** (the open ops issues that unattended jobs file when they
+  fail, with `vrg-queue operations --json`, read fleet-wide, or for one org
+  with `--repo`) shows one table of flags, failing items and other items,
+  gives each failing item a quick triage with a one-line cause, and takes
+  **one confirmation for the whole table**, not batches of 4. Its outcomes
+  per item are **close**, **watch**, **work it** (a paste-ready opener for a
+  session of its own) or **fix task** (a task filed in the job's repo's
+  ad-hoc epic once the human approves it). Its flags are closed as duplicates,
+  unlinked issues are placed with `vrg-epic-move`, and the rest go to the
+  human. It routes nothing with `vrg-intake-route`, and an ops issue is never
+  PR-workable. The method is in
+  [operations-review.md](https://github.com/vergil-project/docs/blob/develop/docs/site/docs/management/operations-review.md)
+  in `vergil-project/docs`.
 
 A one-off, and a revival of an item deferred from an ad-hoc epic, never
 sends work of another org's epic to an ad-hoc epic: it goes under that
@@ -1024,20 +1046,22 @@ shows as `!`
 and gets a recommended `size` re-run; `vrg-queue`'s exit 2 for such items is
 a complete listing, not a failure.
 
-Drop is an outcome in every mode. A planning item's drop or defer is refused
-only while one of its development epics is open. A review only places items:
-it never implements one or starts `epic-create`. Given an ad-hoc epic or a
-development epic, it prints a one-line refusal pointing to the right command
-and stops; with no argument, it shows the three queue counts and asks which
-to review. Added in epic
+Drop is an outcome in every queue mode. A planning item's drop or defer is
+refused only while one of its development epics is open. A queue review only
+places items: it never implements one or starts `epic-create`. Given an
+ad-hoc epic or a development epic, it prints a one-line refusal pointing to
+the right command and stops; with no argument, it shows the four queue counts
+(the three queues, then the operations queue) and asks which to review. Added
+in epic
 [vergil-project/.github#1077](https://github.com/vergil-project/.github/issues/1077).
 
 **When to use.** For the periodic pass of any queue: "review intake", "groom
 the backlog", "process the intake queue", "what's in intake" and the older
 "review triage" phrasings (intake mode); "review planning", "clean up the
 planning queue" (planning mode); "review deferred", "what's deferred",
-"revisit the backlog" (deferred mode). To choose what to plan next, use
-`epic-create` with no argument.
+"revisit the backlog" (deferred mode); "review operations", "ops review",
+"review the operations queue" (operations mode). To choose what to plan next,
+use `epic-create` with no argument.
 
 **Status.** Current (Vergil 2.1). The planning mode's one-off route needs
 the `vrg-intake-route` release that allows one-off from planning.
@@ -1101,8 +1125,10 @@ backstop, for runs that never reported, shown under a separate
 "Not reported" heading; the security-signal jobs of the `ops.yml` audit
 file no ops issue, so their runs are their only source. An org with no
 operations epic, or with more than one, is flagged rather than shown as
-clean. The daily review also
-shows two trust checks, in the terminal only: the outsider report
+clean. The daily review hands the open ops issues to
+`/vergil:epic-review operations`, its last step before the kaizen prompt,
+where the human decides them. It also shows two trust checks, in the terminal
+only: the outsider report
 (`vrg-epic-audit --untrusted`), which lists what accounts outside the
 trusted roles did in each Vergil org since the last daily review, by
 metadata and links only and with possible tampering first; and the

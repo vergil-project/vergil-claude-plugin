@@ -5,6 +5,32 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.1.113] - 2026-12-04
+
+### Bug fixes
+
+- rebase a security epic under the public-wording rule instead of refusing it (#1664)
+
+### Chores
+
+- sync the managed files with the released templates (#1665)
+
+### Documentation
+
+- name epic-rebase beside the epic lifecycle (#1656)
+- list issue-coordinated-release among the task-run skills and quote its hand-off refs (#1658)
+- bind issue-coordinated-release to the create-issues rule (#1659)
+- name issue-coordinated-release in the operational state-directory row (#1661)
+- rename the plugin site to Vergil Claude plugin (#1662)
+- describe the operations mode and the hoshin hand-off (#1670)
+
+### Features
+
+- add the operations review mode (#1666)
+- read the chorei open ops queue from vrg-queue operations (#1667)
+- state the session labels in epic-create, epic-implement and epic-retrospective (#1671)
+- run the transcript sweep in hoshin start (#1672)
+
 ## [2.1.112] - 2026-12-03
 
 ### Chores

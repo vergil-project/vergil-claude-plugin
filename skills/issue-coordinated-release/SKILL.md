@@ -313,7 +313,7 @@ The agent never releases. Hand the human the paste-ready command for each repo o
 repo's main clone:
 
 ```bash
-cd <repo main clone> && vrg-release --epic <epic ref> --task <task ref>
+cd <repo main clone> && vrg-release --epic '<epic ref>' --task '<task ref>'
 ```
 
 Fill in the real paths and refs, one block per repo.

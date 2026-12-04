@@ -31,6 +31,10 @@ The three-skill lifecycle and their invocation cardinality:
 Canonical convention: `vergil-project/.github#40`; this skill's own epic:
 `vergil-project/.github#201`.
 
+The retrospective runs in the epic's `epic-implement-<N>[-<slug>]` session,
+usually after a `/clear`, and is archived with it. It does not start a session
+label of its own.
+
 ## Preflight
 
 1. Confirm you are the **USER** agent: `[ "$(vrg-whoami --mode)" = user ] && echo ok || echo "not user"`

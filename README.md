@@ -288,7 +288,7 @@ Shared workflow skills, invoked as `/vergil:<name>`.
 | `deprecation-triage` | Triage deprecation warnings into tracking issues |
 | `summarize` | Decision / operation / stream-of-consciousness summaries |
 | `intake-capture` | Capture an uncurated idea/bug/to-do into the intake queue with `vrg-intake-create` |
-| `epic-review` | USER agent: review the intake, planning or deferred queue with the human in batches of 4 and route each item with `vrg-intake-route`; planning mode prunes the queue and never picks what to plan next, deferred mode re-checks each item's revival conditions |
+| `epic-review` | USER agent: review the intake, planning or deferred queue with the human in batches of 4 and route each item with `vrg-intake-route`; planning mode prunes the queue and never picks what to plan next, deferred mode re-checks each item's revival conditions; operations mode triages the fleet's open ops issues in one table with one confirmation and routes nothing |
 | `steering-audit` | Review the steering and settings files against the Claude config ownership model, one finding at a time; `steering-audit user` reviews the user-level files read-only |
 | `hoshin` | USER agent: run the hōshin kanri review cadence (`start` each working day, optional `end` or `end <level>`) and hand off one docs PR of dated logbook entries after a security screen, the human's approval and a merge review |
 
@@ -301,7 +301,7 @@ Full reference:
 |---|---|
 | `bootstrap` | Session-start preflight: repository profile, branch state, standards reference, hook guard availability |
 | `merge-reviewer` | Read-only pre-PR reviewer (Read, Glob, Grep only), dispatched by `merge-review` for one review or check step; replies with a `merge-review-result` block and prose |
-| `task-runner` | The driver `epic-implement` dispatches for one task run or batch of `issue-implement`, `issue-validate` or `issue-deploy`; inherits the full tool set |
+| `task-runner` | The driver `epic-implement` dispatches for one task run or batch of `issue-implement`, `issue-validate`, `issue-deploy` or `issue-coordinated-release`; inherits the full tool set |
 | `implementer` | The writer an `issue-implement` driver dispatches for every change to a task's tracked files (Read, Edit, Write, Glob, Grep, Bash); commits, validates to green and returns a `green` or `stuck` result block |
 
 Each agent pins its model; the

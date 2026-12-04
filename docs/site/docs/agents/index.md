@@ -49,7 +49,8 @@ block.
 
 The task runner (`vergil:task-runner`) drives one task run that
 `epic-implement` dispatches: one issue, or one batch, through
-`issue-implement`, `issue-validate` or `issue-deploy`. It runs the routed
+`issue-implement`, `issue-validate`, `issue-deploy` or
+`issue-coordinated-release`. It runs the routed
 skill end to end under the
 [Agent prompt contract](https://github.com/vergil-project/vergil-tooling/blob/develop/docs/specs/worktree-convention.md#agent-prompt-contract)
 its prompt names. Its definition adds no procedure of its own: the skills

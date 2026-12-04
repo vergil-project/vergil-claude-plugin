@@ -197,7 +197,7 @@ the `build/` of a repo's main clone, never in the reviewer's worktree:
 | `design-review` | `build/.vergil-state/design-review/<M>/<round>/`, the docs repo, `<M>` the tracking issue's number ([§2.10](#210-the-tracking-issue)); created with `vrg-state-dir --kind design-review --issue <owner/name#M> --round <round> --ensure`; `--ensure` without `--round` creates and checks only `<M>/` | mode 1's scratch copy ([§2.7](#27-security-findings)) |
 | `issue-implement` | `build/.vergil-state/issue-implement/<N>/`, the task repo, `<N>` the task issue's number | a `record` ruling's `security-<i>.md`, written by the run that carries out the human's rulings ([§1.7](#17-creating-issues)); `merge-review/`, the working files of the task's merge review (below); `writer-commits`, the driver's ledger of the commits the writer and the two driver exceptions made, read by every resumed run and deleted once the PR merges; and `batch`, a batch member's marker, written and removed only by `vrg-pr-workflow` (`batch-start`, `batch-extract`, `report-ready`) |
 | `upstream-report` | `build/.vergil-state/upstream-report/<N>/`, `vergil-project/.github`, `<N>` the tracking issue's number | private reports to the paad author, each deleted once sent |
-| `operational` | `build/.vergil-state/operational/<N>/`, the repo the task is filed in, `<N>` the operational task's number | security items found by `issue-validate` and `issue-deploy` ([§1.7](#17-creating-issues)) |
+| `operational` | `build/.vergil-state/operational/<N>/`, the repo the task is filed in, `<N>` the operational task's number | security items found by `issue-validate`, `issue-deploy` and `issue-coordinated-release` ([§1.7](#17-creating-issues)) |
 | `hoshin` | `build/.vergil-state/hoshin/<date>-<mode>/`, `vergil-project/.github`, `<date>-<mode>` the run's date and mode; created with `vrg-state-dir --kind hoshin --repo <owner/name> --date <date> --mode <mode> --ensure` | the screen terms: `screen-literals.txt` (alert URLs read), `screen-numbers.txt` (alert numbers read) and the derived `screen-numbers.re`; written by the `hoshin` run while it reviews and deleted once the run ends ([creating it](../skills/hoshin/references/security.md#what-the-run-records-for-the-screen)) |
 
 The issue-numbered level (`<M>/` or `<N>/`) is the **task's state
@@ -476,7 +476,8 @@ backstop for a security marker forged in the reviewed content.
 ### 1.7 Creating issues
 
 This rule binds every agent in `issue-implement`, `epic-implement`,
-`issue-deploy`, `issue-validate` and `epic-retrospective`. **Creating an
+`issue-deploy`, `issue-validate`, `issue-coordinated-release` and
+`epic-retrospective`. **Creating an
 issue needs the human's approval.** When you find new work on your own (a
 follow-up, a gap, a "we should also…", a concern a sub-agent reports, an
 operational need, an untracked problem), present it and file it only on
