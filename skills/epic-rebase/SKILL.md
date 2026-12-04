@@ -27,7 +27,7 @@ and puts those changes through the same human-gated review rounds that
 - **The rounds follow the doctrine, which this skill links and never
   restates.** See the
   [paad review doctrine](../../docs/paad-review-doctrine.md) and
-  `epic-create`'s [Design review rounds](../epic-create/SKILL.md#design-review-rounds).
+  `epic-create`'s [Design review rounds](../epic-create/references/design-review-rounds.md#design-review-rounds).
   The rebase task is the doctrine's
   [tracking issue](../../docs/paad-review-doctrine.md#210-the-tracking-issue).
 
@@ -298,7 +298,7 @@ ordinary commit.
 ## Review rounds
 
 Three stages, as `epic-create` runs them in its
-[Design review rounds](../epic-create/SKILL.md#design-review-rounds): spec
+[Design review rounds](../epic-create/references/design-review-rounds.md#design-review-rounds): spec
 pushback, plan pushback, then alignment, each made of rounds, the human
 deciding every round and every stage stop. The rebase task is the tracking
 issue, and the reviewer prompt's `{{ISSUE_REF}}` is the list of the epic's
