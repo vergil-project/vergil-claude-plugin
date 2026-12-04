@@ -59,13 +59,22 @@ test('the doc-review bookend makes the label', () => {
   ).toBe('Task doc-review (vergil-tooling#4933)')
 })
 
+test('a batch names its repo once, on the first member, and lists every member', () => {
+  expect(taskLabel('Batch 6b/6c vergil-project/vergil-tooling#4917 #4918')).toBe(
+    'Batch 6b/6c (vergil-tooling#4917, #4918)',
+  )
+  expect(taskLabel('Batch vergil-project/vergil-tooling#5012 #5013')).toBe(
+    'vergil-tooling#5012, #5013',
+  )
+})
+
 test('a batch of prefixed and bookend IDs names every member', () => {
-  expect(taskLabel('Batch 6/D2 #4917 #4918')).toBe(
-    'Batch 6/D2 (#4917, #4918)',
+  expect(taskLabel('Batch 6/D2 vergil-project/vergil-tooling#4917 #4918')).toBe(
+    'Batch 6/D2 (vergil-tooling#4917, #4918)',
   )
-  expect(taskLabel('Batch 6/V1a/doc-review: #4919 #4920 #4921')).toBe(
-    'Batch 6/V1a/doc-review (#4919, #4920, #4921)',
-  )
+  expect(
+    taskLabel('Batch 6/V1a/doc-review vergil-project/vergil-tooling#4919 #4920 #4921'),
+  ).toBe('Batch 6/V1a/doc-review (vergil-tooling#4919, #4920, #4921)')
 })
 
 test('an owner is dropped and a bare issue stands alone', () => {
