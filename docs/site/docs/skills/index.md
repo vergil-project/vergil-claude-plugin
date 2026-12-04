@@ -1093,6 +1093,12 @@ It has two scopes:
   host, and findings never go to GitHub or intake. The only public record is
   the date and counts.
 
+For a repo's `CLAUDE.md`, the review knows that the text outside the managed
+template region reaches agents as the repo's steering: the `guard-task-dispatch`
+hook appends it to task runs and writer dispatches, and merge review gets it as
+`repo_steering`, merged text only. A repo without the template markers has its
+dispatches refused.
+
 It does not read or depend on memory, and it does not run `/doctor
 prompt-audit`, which stays an optional check the human can run by hand.
 
