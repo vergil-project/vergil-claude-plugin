@@ -347,7 +347,8 @@ request and dispatch the reviewer again, as the
 ### guard-task-dispatch
 
 **What.** Checks each Agent call's `description`, `subagent_type` and
-`model`. A dispatch is a **task run** when its whole `description`
+`model`, and appends the task repo's own steering to a task run's or a
+writer's prompt (see [The steering step](#the-steering-step)). A dispatch is a **task run** when its whole `description`
 matches one of the four forms in `epic-implement`'s task-description
 table (see [Agent row labels](#agent-row-labels)), anchored at both
 ends, `<id>` being any token without spaces:
@@ -387,9 +388,10 @@ its bare `#<digits>` whatever its agent type (`Investigate #1234` to an
 `Explore` helper, or `Check the #333 colour` to `general-purpose`), and
 by its full reference to any agent type except `general-purpose` or an
 unset one (`Plan vergil-project/vergil-claude-plugin#1472` to a
-`paad:paad-delegate` or `paad:paad-analyst` helper). A writer
-(`vergil:implementer`) or merge-review (`vergil:merge-reviewer`)
-dispatch passes on the same terms.
+`paad:paad-delegate` or `paad:paad-analyst` helper). A merge-review
+(`vergil:merge-reviewer`) dispatch passes on the same terms. A writer
+(`vergil:implementer`) must also be described as
+`Write <owner>/<repo>#<N>`, as [The steering step](#the-steering-step) says.
 
 For a helper, a description with no `#<digits>` at all is not refused on
 this account, so `Search the hooks for guards` to a helper is allowed. To
@@ -400,6 +402,49 @@ A description that only names a task among other words, such as
 `Write vergil-project/vergil-tooling#4931 (Task 6b)` for a writer
 dispatch, is not a task run and is allowed, as is a first word like
 `Tasks`.
+
+#### The steering step
+
+Once every refusal above has passed, the hook appends the task repo's own
+steering (its `CLAUDE.md` outside the template region, as committed on
+`origin/develop` in that repo's main clone, never a working tree's copy) to
+the `prompt` of every task run and every writer (`vergil:implementer`)
+dispatch, so a sub-agent sees the rules of the repo it works in, not only
+those of the session's repo (epic
+[vergil-project/.github#1985](https://github.com/vergil-project/.github/issues/1985)).
+
+- **The repo** is a task form's full reference, a batch form's first full
+  reference, or, for a writer, the repo in a description of the form
+  `Write <owner>/<repo>#<N>`, optionally followed by a space and more
+  words (the regex is `^Write ([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)#[0-9]+( .*)?$`).
+  Any other writer description is denied, naming that form. An owner or
+  repo of `.` or `..` is denied. Every other dispatch passes untouched.
+- **The text** is the output of `vrg-repo-steering --task-repo
+  <owner>/<repo> --project-dir "$CLAUDE_PROJECT_DIR"`. The hook reads only
+  its exit code and passes its stdout through as text. It runs in the
+  foreground with no watchdog: the command bounds itself with a 20-second
+  deadline, below the `"timeout": 30` the `Agent` entry in
+  `hooks/hooks.json` sets.
+- **The output** is `updatedInput`: the call's `tool_input` with only
+  `prompt` changed, to the original prompt, a blank line and the block.
+  Every other field (`description`, `subagent_type`, `model`,
+  `run_in_background`, unknown fields) is unchanged. Empty steering (the
+  session's own repo, which already has its `CLAUDE.md`) gives no output.
+- **No `permissionDecision`.** The output sets none, so the dispatch keeps
+  the permission handling it would have had. Claude Code's hooks reference
+  (<https://code.claude.com/docs/en/hooks>, "PreToolUse decision control")
+  says `updatedInput` is combined with `"allow"` to auto-approve or
+  `"ask"` to show the change, and does not say it needs a decision; its
+  "`updatedInput` in auto mode" subsection says that with no decision,
+  auto mode can deny the changed call. The live check in the epic's
+  validation task confirms which form the shipped hook needs.
+- **The hook denies** (`cannot deliver the steering for <repo>: <reason>`)
+  when the command exits non-zero, with the first line of its stderr as the
+  reason (exit 127: `vrg-repo-steering` is not installed or not on
+  `PATH`), and when `CLAUDE_PROJECT_DIR` is unset or empty. A `prompt` that
+  is not a string fails closed (exit 2).
+
+A refused dispatch never runs the command.
 
 **Why.** A task run drives an issue end to end on the model its agent
 definition pins (epic
@@ -426,7 +471,9 @@ so that a helper's description naming an issue is not refused.
 
 **Alternative.** Dispatch the task run with
 `subagent_type: "vergil:task-runner"`, no `model`, and a `description`
-in one of the four forms exactly. Tests:
+in one of the four forms exactly.
+A writer is dispatched with a `description` of `Write <owner>/<repo>#<N>`.
+Tests:
 `hooks/tests/guard-task-dispatch.test.sh`.
 
 ## PreToolUse Hooks — Skill

@@ -7,7 +7,9 @@
 # with its cwd in a scratch managed repo (or an unmanaged directory),
 # and asserts the verdict: deny (a permissionDecision "deny" JSON
 # response, exit 0) or allow (exit 0, no output). Malformed input is
-# covered by hook-input.test.sh. bash 3.2-compatible.
+# covered by hook-input.test.sh. A stub vrg-repo-steering first on PATH
+# stands in for the tooling command the steering step runs. bash
+# 3.2-compatible.
 #
 # Usage: bash hooks/tests/guard-task-dispatch.test.sh
 set -u
@@ -25,6 +27,25 @@ printf '[project]\n' >"$MANAGED/vergil.toml"
 
 UNMANAGED="$TMP/unmanaged"
 mkdir -p "$UNMANAGED"
+
+# The stub vrg-repo-steering: records its arguments to $STUB_LOG, then
+# prints $STUB_OUT on stdout and $STUB_ERR on stderr and exits $STUB_RC.
+# Unless a case sets them, it prints nothing and exits 0.
+STUBDIR="$TMP/stub"
+mkdir -p "$STUBDIR"
+cat >"$STUBDIR/vrg-repo-steering" <<'STUB'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >>"$STUB_LOG"
+printf '%s' "${STUB_OUT:-}"
+[ -z "${STUB_ERR:-}" ] || printf '%s\n' "$STUB_ERR" >&2
+exit "${STUB_RC:-0}"
+STUB
+chmod +x "$STUBDIR/vrg-repo-steering"
+export PATH="$STUBDIR:$PATH"
+export STUB_LOG="$TMP/stub.log"
+export CLAUDE_PROJECT_DIR="$TMP/session"
+mkdir -p "$CLAUDE_PROJECT_DIR"
+: >"$STUB_LOG"
 
 RUNNER=vergil:task-runner
 
@@ -46,6 +67,7 @@ agent_payload() {
 
 # run <cwd> <description> [<subagent_type>] [<model>] — sets OUT, ERR, RC.
 run() {
+	: >"$STUB_LOG"
 	OUT=$( (cd "$1" && agent_payload "$@" | bash "$HOOK" 2>"$TMP/stderr"))
 	RC=$?
 	ERR=$(cat "$TMP/stderr")
@@ -69,6 +91,8 @@ verdict() {
 		echo error
 	elif [ -z "$OUT" ]; then
 		echo allow
+	elif printf '%s' "$OUT" | jq -e '.hookSpecificOutput.updatedInput | type == "object"' >/dev/null 2>&1; then
+		echo rewrite
 	elif printf '%s' "$OUT" | jq -e '.hookSpecificOutput.hookEventName == "PreToolUse"
 		and .hookSpecificOutput.permissionDecision == "deny"' >/dev/null 2>&1; then
 		echo deny
@@ -335,7 +359,8 @@ test_off_form_without_issue_ref_still_allowed_for_helpers() {
 		run "$MANAGED" "$d" general-purpose
 		expect "'$d' as general-purpose is allowed" allow
 		run "$MANAGED" "$d" vergil:implementer
-		expect "'$d' as vergil:implementer is allowed" allow
+		expect "'$d' as vergil:implementer is refused as an off-form writer" deny \
+			"Write <owner>/<repo>#<N>"
 		for t in Explore paad:paad-delegate vergil:merge-reviewer; do
 			run "$MANAGED" "$d" "$t"
 			expect "'$d' as $t is allowed" allow
@@ -375,10 +400,13 @@ test_full_ref_helpers_of_other_types_allowed() {
 	# Only general-purpose and an unset subagent_type are refused for a full
 	# ref; every other agent type passes.
 	local t d="Investigate vergil-project/vergil-claude-plugin#1234"
-	for t in Explore paad:paad-delegate paad:paad-analyst vergil:implementer vergil:merge-reviewer; do
+	for t in Explore paad:paad-delegate paad:paad-analyst vergil:merge-reviewer; do
 		run "$MANAGED" "$d" "$t"
 		expect "'$d' as $t is allowed" allow
 	done
+	run "$MANAGED" "$d" vergil:implementer
+	expect "'$d' as vergil:implementer is refused as an off-form writer" deny \
+		"Write <owner>/<repo>#<N>"
 }
 
 test_bare_issue_ref_helpers_allowed() {
@@ -433,7 +461,8 @@ test_issue_ref_writer_and_reviewer_allowed() {
 	run "$MANAGED" "Merge review vergil-project/vergil-claude-plugin#1467 review" vergil:merge-reviewer
 	expect "a merge-review description with a ref is allowed" allow
 	run "$MANAGED" "Implement vergil-claude-plugin#1409" vergil:implementer
-	expect "an off-form description with a ref to the writer is allowed" allow
+	expect "an off-form description with a ref to the writer is refused" deny \
+		"Write <owner>/<repo>#<N>"
 }
 
 test_no_issue_ref_not_widened() {
@@ -450,6 +479,251 @@ test_no_issue_ref_not_widened() {
 	run "$MANAGED" "Explore the epic" "$RUNNER"
 	expect "a non-form description with no #N as vergil:task-runner is refused" deny \
 		"matches none of the task-run forms"
+}
+
+# --- The steering step (vergil-project/.github#1985, spec 6.3) ---
+
+BLOCK=$'Repo steering for the task repo.\n\n- Rule one.'
+
+# run_input <cwd> <json tool_input> — as run, with the tool_input given whole.
+run_input() {
+	: >"$STUB_LOG"
+	OUT=$( (cd "$1" && jq -cn --arg cwd "$1" --argjson ti "$2" '{
+		session_id: "s", transcript_path: "/dev/null", cwd: $cwd,
+		permission_mode: "default", hook_event_name: "PreToolUse",
+		tool_name: "Agent", tool_input: $ti}' | bash "$HOOK" 2>"$TMP/stderr"))
+	RC=$?
+	ERR=$(cat "$TMP/stderr")
+}
+
+stub_calls() { grep -c . "$STUB_LOG" || true; }
+
+# check <name> <condition exit status> — counts one PASS or FAIL.
+check() {
+	if [ "$2" -eq 0 ]; then
+		echo "PASS $1"
+		pass=$((pass + 1))
+	else
+		echo "FAIL $1 — rc=$RC out=$OUT err=$ERR"
+		fail=$((fail + 1))
+	fi
+}
+
+# check_no_calls <name> — the stub was never run since the last run.
+check_no_calls() {
+	[ "$(stub_calls)" = 0 ]
+	check "$1" $?
+}
+
+# expect_rewrite <name> <repo> — the output is a rewrite whose prompt is
+# the original, a blank line and $BLOCK, with no permissionDecision, and the
+# stub got <repo>.
+expect_rewrite() {
+	local name="$1" repo="$2" want_args ok=1
+	want_args="--task-repo $repo --project-dir $CLAUDE_PROJECT_DIR"
+	if [ "$(verdict)" = rewrite ] &&
+		[ "$(printf '%s' "$OUT" | jq -r '.hookSpecificOutput.updatedInput.prompt')" = "Run the skill."$'\n\n'"$BLOCK" ] &&
+		printf '%s' "$OUT" | jq -e '.hookSpecificOutput | has("permissionDecision") | not' >/dev/null &&
+		[ "$(cat "$STUB_LOG")" = "$want_args" ]; then
+		ok=0
+	fi
+	check "$name" "$ok"
+}
+
+test_task_run_gets_block() {
+	export STUB_OUT="$BLOCK"
+	run "$MANAGED" "Task 6b vergil-project/vergil-tooling#4931" "$RUNNER"
+	expect_rewrite "a task run gets the block appended" vergil-project/vergil-tooling
+	run "$MANAGED" "Task vergil-project/vergil-tooling#5012" "$RUNNER"
+	expect_rewrite "a task run with no ID gets the block appended" vergil-project/vergil-tooling
+	run "$MANAGED" "Task x/y#1 vergil-project/vergil-tooling#5012" "$RUNNER"
+	expect_rewrite "an ID that looks like a ref does not name the repo" vergil-project/vergil-tooling
+	unset STUB_OUT
+}
+
+test_batch_run_uses_first_ref() {
+	export STUB_OUT="$BLOCK"
+	run "$MANAGED" "Batch 6b/6c/9 vergil-project/vergil-tooling#4917 #4918 #4926" "$RUNNER"
+	expect_rewrite "a batch run uses the first ref's repo" vergil-project/vergil-tooling
+	run "$MANAGED" "Batch vergil-project/vergil-tooling#5012 #5013" "$RUNNER"
+	expect_rewrite "a batch run with no ID uses the first ref's repo" vergil-project/vergil-tooling
+	unset STUB_OUT
+}
+
+test_writer_gets_block() {
+	export STUB_OUT="$BLOCK"
+	run "$MANAGED" "Write vergil-project/vergil-claude-plugin#1467" vergil:implementer
+	expect_rewrite "a writer gets the block appended" vergil-project/vergil-claude-plugin
+	run "$MANAGED" "Write vergil-project/vergil-claude-plugin#1467 (Task 6b)" vergil:implementer
+	expect_rewrite "a writer whose description names its task gets it" vergil-project/vergil-claude-plugin
+	run "$MANAGED" "Write vergil-project/vergil-claude-plugin#1467" vergil:implementer sonnet
+	expect_rewrite "an escalated writer (model sonnet) gets it too" vergil-project/vergil-claude-plugin
+	unset STUB_OUT
+}
+
+test_rewrite_keeps_other_fields() {
+	export STUB_OUT="$BLOCK"
+	local ti ok
+	ti='{"description":"Task 6b vergil-project/vergil-tooling#4931","prompt":"P","subagent_type":"vergil:task-runner","run_in_background":true,"extra":{"a":[1,2.50,null]}}'
+	run_input "$MANAGED" "$ti"
+	ok=1
+	if [ "$(printf '%s' "$OUT" | jq -c '.hookSpecificOutput.updatedInput | del(.prompt)')" = "$(printf '%s' "$ti" | jq -c 'del(.prompt)')" ] &&
+		[ "$(printf '%s' "$OUT" | jq -c '.hookSpecificOutput | keys')" = '["hookEventName","updatedInput"]' ] &&
+		[ "$(printf '%s' "$OUT" | jq -r '.hookSpecificOutput.hookEventName')" = PreToolUse ]; then
+		ok=0
+	fi
+	check "the rewrite keeps every other field of a task run" "$ok"
+	ti='{"description":"Write vergil-project/vergil-tooling#4931","prompt":"P","subagent_type":"vergil:implementer","model":"sonnet"}'
+	run_input "$MANAGED" "$ti"
+	ok=1
+	if [ "$(printf '%s' "$OUT" | jq -c '.hookSpecificOutput.updatedInput | del(.prompt)')" = "$(printf '%s' "$ti" | jq -c 'del(.prompt)')" ]; then
+		ok=0
+	fi
+	check "an escalated writer's model survives the rewrite" "$ok"
+	unset STUB_OUT
+}
+
+test_empty_steering_passes_unchanged() {
+	run "$MANAGED" "Task 6b vergil-project/vergil-tooling#4931" "$RUNNER"
+	expect "a session repo (empty steering) passes with no output" allow
+	[ "$(stub_calls)" = 1 ]
+	check "the command ran once" $?
+}
+
+test_other_dispatches_never_call_the_command() {
+	export STUB_OUT="$BLOCK"
+	local t
+	for t in Explore paad:paad-analyst vergil:merge-reviewer; do
+		run "$MANAGED" "Investigate vergil-project/vergil-tooling#4931" "$t"
+		expect "a $t dispatch is untouched" allow
+		check_no_calls "$t: the command never ran"
+	done
+	run "$MANAGED" "Investigate vergil-project/vergil-tooling#4931" general-purpose
+	expect "a full-ref general-purpose helper is refused" deny
+	check_no_calls "general-purpose: the command never ran"
+	unset STUB_OUT
+}
+
+test_off_form_writer_denied() {
+	export STUB_OUT="$BLOCK"
+	run "$MANAGED" "Fixture change" vergil:implementer
+	expect "an off-form writer description is denied, naming the form" deny "Write <owner>/<repo>#<N>"
+	check_no_calls "off-form: the command never ran"
+	run "$MANAGED" "Write vergil-project/vergil-tooling#abc" vergil:implementer
+	expect "a writer with a non-numeric issue is denied" deny "Write <owner>/<repo>#<N>"
+	run "$MANAGED" "Write ../x#1" vergil:implementer
+	expect "a writer with a traversal repo is denied" deny "must each be a plain name"
+	run "$MANAGED" "Task 1 a/.#1" "$RUNNER"
+	expect "a task run with a dot repo is denied" deny "must each be a plain name"
+	check_no_calls "traversal: the command never ran"
+	unset STUB_OUT
+}
+
+# fail_case <name> <rc> <stderr> <needle> — a stub failure denies a task run
+# and a writer alike.
+fail_case() {
+	export STUB_RC="$2" STUB_ERR="$3"
+	run "$MANAGED" "Task 6b vergil-project/vergil-tooling#4931" "$RUNNER"
+	expect "$1" deny "$4"
+	run "$MANAGED" "Write vergil-project/vergil-tooling#4931" vergil:implementer
+	expect "$1 (writer)" deny "$4"
+	unset STUB_RC STUB_ERR
+}
+
+test_command_failures_deny() {
+	fail_case "stub exit 4 denies with its message" 4 "vrg-repo-steering: vergil-project/vergil-tooling: broken markers" \
+		"cannot deliver the steering for vergil-project/vergil-tooling: vrg-repo-steering: vergil-project/vergil-tooling: broken markers"
+	fail_case "stub exit 5 denies with its message" 5 "vrg-repo-steering: vergil-project/vergil-tooling: timed out after 20s" \
+		"timed out after 20s"
+	fail_case "stub exit 127 denies, saying the command is missing" 127 "" "vrg-repo-steering is not installed"
+	fail_case "a failure with no message still denies" 1 "" "cannot deliver the steering for vergil-project/vergil-tooling"
+	export STUB_RC=1 STUB_ERR=$'first line\nsecond line' STUB_OUT="$BLOCK"
+	run "$MANAGED" "Task 6b vergil-project/vergil-tooling#4931" "$RUNNER"
+	expect "only stderr's first line is quoted" deny "for vergil-project/vergil-tooling: first line"
+	case "$OUT" in
+	*"second line"* | *"Rule one"*)
+		check "the reason carries only the first line" 1
+		;;
+	*) check "the reason carries only the first line" 0 ;;
+	esac
+	unset STUB_RC STUB_ERR STUB_OUT
+}
+
+test_missing_command_denies() {
+	local saved="$PATH" jqdir
+	jqdir=$(dirname "$(command -v jq)")
+	PATH="$jqdir:/usr/bin:/bin"
+	if command -v vrg-repo-steering >/dev/null 2>&1; then
+		PATH="$saved"
+		echo "SKIP the command is on the host PATH outside the stub dir"
+		return
+	fi
+	run "$MANAGED" "Task 6b vergil-project/vergil-tooling#4931" "$RUNNER"
+	PATH="$saved"
+	expect "a command not on PATH denies" deny "vrg-repo-steering is not installed"
+}
+
+test_project_dir_unset_denies() {
+	export STUB_OUT="$BLOCK"
+	local saved="$CLAUDE_PROJECT_DIR"
+	unset CLAUDE_PROJECT_DIR
+	run "$MANAGED" "Task 6b vergil-project/vergil-tooling#4931" "$RUNNER"
+	expect "CLAUDE_PROJECT_DIR unset denies" deny "CLAUDE_PROJECT_DIR"
+	export CLAUDE_PROJECT_DIR=""
+	run "$MANAGED" "Write vergil-project/vergil-tooling#4931" vergil:implementer
+	expect "CLAUDE_PROJECT_DIR empty denies" deny "CLAUDE_PROJECT_DIR"
+	check_no_calls "the command never ran with no project dir"
+	export CLAUDE_PROJECT_DIR="$saved"
+	unset STUB_OUT
+}
+
+test_non_string_prompt_fails_closed() {
+	export STUB_OUT="$BLOCK"
+	local p ok
+	for p in 5 null '["x"]' '{"a":1}'; do
+		run_input "$MANAGED" '{"description":"Task 6b vergil-project/vergil-tooling#4931","subagent_type":"vergil:task-runner","prompt":'"$p"'}'
+		ok=1
+		if [ "$RC" -eq 2 ] && [ -z "$OUT" ] && printf '%s' "$ERR" | grep -q "prompt"; then
+			ok=0
+		fi
+		check "a prompt of $p fails closed" "$ok"
+	done
+	run_input "$MANAGED" '{"description":"Write vergil-project/vergil-tooling#4931","subagent_type":"vergil:implementer"}'
+	[ "$RC" -eq 2 ]
+	check "an absent prompt fails closed (writer)" $?
+	check_no_calls "the command never ran"
+	unset STUB_OUT
+}
+
+test_existing_refusal_wins() {
+	export STUB_OUT="$BLOCK"
+	run "$MANAGED" "Task 6b vergil-project/vergil-tooling#4931" general-purpose
+	expect "a task run sent to general-purpose is still denied" deny "must be dispatched as vergil:task-runner"
+	run "$MANAGED" "Task 6b vergil-project/vergil-tooling#4931" "$RUNNER" opus
+	expect "a task runner with a model is still denied" deny "must not be dispatched with a model"
+	run "$MANAGED" "Write vergil-project/vergil-tooling#4931" vergil:implementer opus
+	expect "a writer with another model is still denied" deny "may be dispatched only with no model"
+	check_no_calls "no refused dispatch called the command"
+	unset STUB_OUT
+}
+
+test_unmanaged_steering_noop() {
+	export STUB_OUT="$BLOCK"
+	run "$UNMANAGED" "Task 6b vergil-project/vergil-tooling#4931" "$RUNNER"
+	expect "an unmanaged cwd is a no-op" allow
+	check_no_calls "the command never ran outside a managed repo"
+	unset STUB_OUT
+}
+
+test_prompt_text_survives() {
+	export STUB_OUT="$BLOCK"
+	local ok=1
+	run_input "$MANAGED" '{"description":"Task 6b vergil-project/vergil-tooling#4931","subagent_type":"vergil:task-runner","prompt":"line\n\"quoted\" $HOME `x`"}'
+	if [ "$(printf '%s' "$OUT" | jq -r '.hookSpecificOutput.updatedInput.prompt')" = $'line\n"quoted" $HOME `x`\n\n'"$BLOCK" ]; then
+		ok=0
+	fi
+	check "a prompt with quotes and shell characters survives" "$ok"
+	unset STUB_OUT
 }
 
 test_each_form_refused_as_general_purpose
@@ -484,6 +758,20 @@ test_writer_other_model_refused
 test_writer_non_string_model_refused
 test_writer_model_rule_unmanaged_noop
 test_other_dispatches_unchanged
+test_task_run_gets_block
+test_batch_run_uses_first_ref
+test_writer_gets_block
+test_rewrite_keeps_other_fields
+test_empty_steering_passes_unchanged
+test_other_dispatches_never_call_the_command
+test_off_form_writer_denied
+test_command_failures_deny
+test_missing_command_denies
+test_project_dir_unset_denies
+test_non_string_prompt_fails_closed
+test_existing_refusal_wins
+test_unmanaged_steering_noop
+test_prompt_text_survives
 
 echo "----------------------------------------"
 echo "guard-task-dispatch: $pass passed, $fail failed, $((pass + fail)) total"
