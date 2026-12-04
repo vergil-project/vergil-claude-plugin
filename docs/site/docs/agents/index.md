@@ -181,6 +181,12 @@ run and the PR CI workflows) does not already check it: nothing in
 formatting, linting, type checking, tests and coverage, security scanners or
 dependency audits.
 
+The reviewer also judges the change against the task repo's steering,
+`repo_steering`: the repo's own `CLAUDE.md` outside the template region, as it
+stands at the request's base revision. A departure from that steering is a
+finding, as a departure from the engineering principles is. Where the two
+differ, `repo_steering` governs that repo's work.
+
 Each finding is one of four kinds:
 
 - **defect**: the fix stays within the existing design;
