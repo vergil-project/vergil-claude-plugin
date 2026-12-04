@@ -5,6 +5,28 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.1.115] - 2026-12-04
+
+### Bug fixes
+
+- refuse an operations epic in epic-implement and epic-rebase (#1669)
+- run vrg-trusted-authors drift in the hoshin daily review (#1628)
+
+### Features
+
+- name the repo in the batch task-run description forms (#1705)
+- judge changes against repo_steering (#1648) (#1716)
+- append the task repo's steering to task-run and writer prompts (#1718)
+- use vrg-design-round for the round scratch copy and the orphan check in epic-create (#1627)
+
+### Refactoring
+
+- move the batch, open-PR fix and resume sections into reference files (#1710)
+- move the resume, watchdog, handoff and adhoc sections into reference files (#1714)
+- move the per-mode sections into reference files (#1686) (#1715)
+- move fixture-run's learned conditions and templates into reference files (#1719)
+- move pr-repair's resume and repair detail into reference files (#1720)
+
 ## [2.1.114] - 2026-12-04
 
 ### Bug fixes
