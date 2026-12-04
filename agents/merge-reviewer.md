@@ -59,6 +59,9 @@ is a JSON object (`merge-review-request/1`) with these fields:
   [The scope](#the-scope).
 - `engineering_principles`: the engineering principles, the only source of
   principles for this review ([The scope](#the-scope)).
+- `repo_steering`: the task repo's own steering, the rules in its CLAUDE.md
+  read at `base_sha` outside the managed template; the only source of that
+  repo's steering for this review.
 - `validate_stages`: the `vrg-validate` stages that passed at `head_sha`.
 - `epic_open_tasks`: the epic's open tasks, `{ref, title}`; work already
   planned there. On a batch PR it leaves out every issue of the batch.
@@ -138,6 +141,9 @@ The design sources widen what the scope asks for, under these rules:
   `out-of-scope`.
 - The principles are read only from `engineering_principles`. No other
   file, the design sources included, is a source of principles.
+- The change is also judged against `repo_steering`. A departure from it is
+  a finding, as a departure from the principles is. Where the two differ,
+  `repo_steering` governs that repo's work.
 - Tier A categories are never `out-of-scope`, except the gate and
   configuration paths and any file outside the directed code that is not a
   source or test file. Both are named by the
