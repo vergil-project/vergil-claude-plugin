@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
 # validate-custom — repo-local validation hook discovered by
-# vrg-validate. Checks every skill's SKILL.md frontmatter, the tool sets
+# vrg-validate. Checks every skill's and agent's frontmatter, the tool sets
 # of the merge reviewer and the implementer, every agent's model pin
 # against the model map and the git mode of every hook script, then runs
 # the hook test suites under hooks/tests/.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+
+# shellcheck source=/dev/null
+source "$ROOT/scripts/lib/frontmatter.sh"
 
 status=0
 
@@ -41,46 +44,39 @@ frontmatter_value() {
 	' "$1"
 }
 
-# Every skills/<dir>/ must hold a SKILL.md whose YAML frontmatter has a
-# non-empty `name` equal to <dir> and a non-empty `description`.
+# Every skills/<dir>/ must hold a SKILL.md, and every agents/<name>.md
+# is checked too. Each file's YAML frontmatter must parse (see
+# scripts/lib/frontmatter.sh) with a `name` equal to the skill's
+# directory or the agent's file basename, a non-empty `description` of at
+# most 1024 characters that is quoted or a block scalar (the truncation
+# check), and no duplicated top-level key. Takes an optional root,
+# defaulting to the repo.
 check_skill_frontmatter() {
-	local dir skill file name description rc=0 count=0
-	for dir in "$ROOT"/skills/*/; do
+	local root="${1:-$ROOT}" dir skill agent file rc=0 count=0 agents=0
+	for dir in "$root"/skills/*/; do
 		[[ -d "$dir" ]] || continue # unmatched glob: no skill directories
 		skill="$(basename "$dir")"
 		file="skills/$skill/SKILL.md"
 		count=$((count + 1))
-		if [[ ! -f "$ROOT/$file" ]]; then
+		if [[ ! -f "$root/$file" ]]; then
 			echo "ERROR: $file: missing" >&2
 			rc=1
 			continue
 		fi
-		if [[ "$(head -n 1 "$ROOT/$file")" != "---" ]] ||
-			[[ "$(tail -n +2 "$ROOT/$file" | grep -c '^---[[:space:]]*$' || true)" -lt 1 ]]; then
-			echo "ERROR: $file: no YAML frontmatter (must open and close with ---)" >&2
-			rc=1
-			continue
-		fi
-		name="$(frontmatter_value "$ROOT/$file" name)"
-		description="$(frontmatter_value "$ROOT/$file" description)"
-		if [[ -z "$name" ]]; then
-			echo "ERROR: $file: frontmatter 'name' is missing or empty" >&2
-			rc=1
-		elif [[ "$name" != "$skill" ]]; then
-			echo "ERROR: $file: frontmatter name '$name' does not match directory '$skill'" >&2
-			rc=1
-		fi
-		if [[ -z "$description" ]]; then
-			echo "ERROR: $file: frontmatter 'description' is missing or empty" >&2
-			rc=1
-		fi
+		frontmatter_check_file "$root/$file" "$file" "$skill" || rc=1
 	done
 	if [[ "$count" -eq 0 ]]; then
 		echo "ERROR: no skill directories found under skills/" >&2
 		rc=1
 	fi
+	for file in "$root"/agents/*.md; do
+		[[ -f "$file" ]] || continue # unmatched glob: no agents
+		agent="$(basename "$file" .md)"
+		agents=$((agents + 1))
+		frontmatter_check_file "$file" "agents/$agent.md" "$agent" || rc=1
+	done
 	if [[ "$rc" -eq 0 ]]; then
-		echo "Skill frontmatter: $count skills OK"
+		echo "Skill frontmatter: $count skills and $agents agents OK"
 	fi
 	return "$rc"
 }
