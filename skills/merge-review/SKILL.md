@@ -351,6 +351,11 @@ means the human wants the review: run it.
    labels or the epic's sub-issues. Any refusal other than the validation
    one is an `error`.
 
+   The request carries the engineering principles as `engineering_principles`
+   and the task repo's own steering as `repo_steering` (its CLAUDE.md rules at
+   `base_sha`, outside the managed template). The reviewer judges the change
+   against both. Where they differ, `repo_steering` governs that repo's work.
+
    **The human's comments.** The builder reads the issue's comments itself,
    from its `--issue`, for every step (review and checks alike). It keeps
    only the unedited comments of the one human login of the trusted-authors
