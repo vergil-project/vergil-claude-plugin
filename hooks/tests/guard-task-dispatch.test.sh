@@ -718,6 +718,7 @@ test_unmanaged_steering_noop() {
 test_prompt_text_survives() {
 	export STUB_OUT="$BLOCK"
 	local ok=1
+	# shellcheck disable=SC2016 # the JSON text holds a literal $HOME and backtick
 	run_input "$MANAGED" '{"description":"Task 6b vergil-project/vergil-tooling#4931","subagent_type":"vergil:task-runner","prompt":"line\n\"quoted\" $HOME `x`"}'
 	if [ "$(printf '%s' "$OUT" | jq -r '.hookSpecificOutput.updatedInput.prompt')" = $'line\n"quoted" $HOME `x`\n\n'"$BLOCK" ]; then
 		ok=0
