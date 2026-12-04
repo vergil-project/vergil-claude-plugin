@@ -55,6 +55,22 @@ frontmatter_field() {
 	printf '%s\n' "$FM_BLOCK" | FM_KEY="$1" yq ".[strenv(FM_KEY)] | $2"
 }
 
+# frontmatter_list_field <key>
+#
+# Print the top-level key <key> of FM_BLOCK as a normalised list,
+# `A, B, C`, whether it is written as a comma-separated string or as a
+# YAML list (flow or block). Returns 1, printing nothing, when the key is
+# absent or holds anything else.
+frontmatter_list_field() {
+	local tag
+	tag="$(frontmatter_field "$1" tag)"
+	case "$tag" in
+	'!!str' | '!!seq') ;;
+	*) return 1 ;;
+	esac
+	frontmatter_field "$1" '((select(tag == "!!seq") | join(",")) // .) | split(",") | map(trim) | join(", ")'
+}
+
 # frontmatter_check_file <file> <display path> <expected name>
 #
 # The rules for one skill or agent file: it parses (frontmatter_parse),

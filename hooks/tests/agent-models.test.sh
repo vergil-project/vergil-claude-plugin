@@ -185,6 +185,31 @@ test_pinned_agents_pass() {
 	run_case "pinned agents with matching rows pass" "$root" 0
 }
 
+test_model_with_trailing_comment_passes() {
+	local root
+	root=$(new_root comment)
+	agent "$root" a "model: sonnet # pinned"
+	map "$root" "| ${B}vergil:a${B} | sonnet | Drives. |"
+	run_case "a model with a trailing comment reads as the bare value" "$root" 0
+}
+
+# dup_case <key> <second line> — a second line of the key fails the check
+# when it runs alone, whatever value it holds.
+dup_case() {
+	local key="$1" second="$2" root
+	root=$(new_root "dup-$key")
+	agent "$root" a "model: sonnet" "tools: Read" "$second"
+	map "$root" "| ${B}vergil:a${B} | sonnet | Drives. |"
+	run_case "a duplicated $key key fails" "$root" 1 agents/a.md
+}
+
+test_duplicated_keys_fail() {
+	dup_case tools "tools: Read"
+	dup_case name "name: a"
+	dup_case description 'description: "y"'
+	dup_case model "model: sonnet"
+}
+
 test_agent_without_model_fails
 test_two_model_lines_fails
 test_unknown_model_value_fails
@@ -195,6 +220,8 @@ test_map_model_mismatch_fails
 test_agent_missing_from_map_fails
 test_map_row_without_agent_fails
 test_pinned_agents_pass
+test_model_with_trailing_comment_passes
+test_duplicated_keys_fail
 
 echo "agent-models: $pass passed, $fail failed"
 [[ "$fail" -eq 0 ]]

@@ -80,7 +80,8 @@ characters, not bytes) that is quoted or a block scalar, since a plain
 scalar is cut at a ` #` and that rule is the truncation check; the
 `merge-reviewer` agent's tool set is
 exactly `Read, Glob, Grep` and the `implementer`'s exactly `Read, Edit,
-Write, Glob, Grep, Bash`; every `agents/*.md` pins one allowed `model:`
+Write, Glob, Grep, Bash` (a string or a YAML list, read by the same
+parser); every `agents/*.md` pins one allowed `model:`
 that matches its row in the model map, `docs/site/docs/agents/models.md`;
 every hook script `hooks/hooks.json` names is
 tracked at git mode `100755`; and the hook test suites under `hooks/tests/`
