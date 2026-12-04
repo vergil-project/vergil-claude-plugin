@@ -274,7 +274,7 @@ vrg-pr-workflow batch-show --issue '<ref>'
   - **The previous issue's commit.** For the first issue in the list it is
     `base_sha` itself, until the branch has been rebased onto
     `origin/develop` (a
-    [clean rebase before handoff](../issue-implement/SKILL.md#a-clean-rebase-before-handoff)):
+    [clean rebase before handoff](../issue-implement/references/batch-mode.md#a-clean-rebase-before-handoff)):
     then it is the parent of the issue's own commit, the one commit in
     `origin/develop..HEAD` whose subject ends in a space and `(#<N>)` and
     does not start with `fixup!`, since `base_sha` is no longer on the
@@ -313,10 +313,10 @@ vrg-pr-workflow batch-show --issue '<ref>'
   refuses a fixup with another commit between it and its commit; so
   `issue-implement` folds the fix at once, onto the previous issue's
   commit (its rebase). A conflicting fold is `vrg-git rebase --abort` and a
-  [batch stop](../issue-implement/SKILL.md#batch-stops), as
-  [issue-implement's Each issue, in order](../issue-implement/SKILL.md#each-issue-in-order)
+  [batch stop](../issue-implement/references/batch-mode.md#batch-stops), as
+  [issue-implement's Each issue, in order](../issue-implement/references/batch-mode.md#each-issue-in-order)
   step 3 says. The fold is a driver rebase, checked as
-  [After a driver rebase](../issue-implement/SKILL.md#after-a-driver-rebase)
+  [After a driver rebase](../issue-implement/references/writer-recovery.md#after-a-driver-rebase)
   says: a `fatal:` from git aborts it and it is retried once, and every
   ledger subject must still be on the branch exactly once, a missing or
   duplicated subject being an `error` that names the subject, never
@@ -837,7 +837,7 @@ has none.
   1. The driver makes every security-item fix, and the fix of every
      `security`-labelled task, itself and commits it (in
      a batch, as a fixup of the issue's first commit), writing the
-     [driver-work marker](../issue-implement/SKILL.md#resume)
+     [driver-work marker](../issue-implement/references/writer-recovery.md#resume)
      (`security-fix`) before it starts and removing it once the fix is
      committed. It then runs `vrg-container-run -- vrg-validate` itself
      until it is green at `HEAD`, fixing any failure inside its own
@@ -1343,7 +1343,7 @@ prose below the bar, a comment the fix made stale) is not an item of the
 run and changes no decision or outcome. Name each one to the caller, with
 its file and line, what is wrong and the step that found it, so
 `issue-implement` reports it as its
-[Documentation left for the sweep](../issue-implement/SKILL.md#documentation-left-for-the-sweep)
+[Documentation left for the sweep](../issue-implement/references/side-paths.md#documentation-left-for-the-sweep)
 says. Never post it on the bookend, and never name one that touches a
 security finding.
 

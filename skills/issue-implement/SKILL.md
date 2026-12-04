@@ -12,7 +12,7 @@ You **implement the issue directly** in a worktree, validate it green, run the
 [submit the PR and watch it to the merge](#submit-and-watch-to-the-merge)
 yourself. You own the PR until it merges or needs the human.
 Given a list of issues, you implement them as one batch: see
-[Batch mode](#batch-mode--a-list-of-issues).
+[Batch mode](references/batch-mode.md#batch-mode--a-list-of-issues).
 
 ## Execute efficiently — trust and escalate
 
@@ -64,7 +64,7 @@ worktree and makes no commit, even on a reported-ready task. The exception
 is a task whose run ended `waiting: non-review items`: see
 [Merge review](#merge-review), or, for a documentation review that
 changes nothing, its
-[step 3](#a-documentation-review-that-changes-nothing). It takes each
+[step 3](references/side-paths.md#a-documentation-review-that-changes-nothing). It takes each
 item, and any security details, only from its prompt; for a `record`
 ruling it writes the details as a `security-<i>.md` in the task's
 `issue-implement/<N>/` directory
@@ -245,7 +245,7 @@ Wherever this skill says to work in a worktree, it means through this rule.
    comment), it looks in this command's output, which holds no other.
 6. **A batch or a merge review already under way.** Every resume branch
    below, once it has located the task's existing worktree, runs
-   [The writer](#the-writer)'s [Resume](#resume) sort there before it
+   [The writer](#the-writer)'s [Resume](references/writer-recovery.md#resume) sort there before it
    routes the run on, and before anything is dispatched. First, from the
    repo root (the main clone), look for the task's batch marker, reading
    only:
@@ -257,7 +257,7 @@ Wherever this skill says to work in a worktree, it means through this rule.
 
    If the marker exists, the task is a member of a batch: **resume the
    batch**, never the single issue, as
-   [Resuming a batch](#resuming-a-batch) says, whether or not the task has
+   [Resuming a batch](references/batch-mode.md#resuming-a-batch) says, whether or not the task has
    a merge-review directory. If `batch-show` exits with anything but 0,
    show its output and stop. With no marker, look for the task's
    merge-review directory, reading only:
@@ -275,22 +275,22 @@ Wherever this skill says to work in a worktree, it means through this rule.
    step 7 and [Implement](#implement), work in the task's existing
    worktree (`.worktrees/issue-<N>-<slug>`, on `feature/<N>-<slug>`, or,
    for the last issue of a collapsed batch, the batch worktree that
-   [Finding its worktree](#a-batch-left-with-one-issue) locates), run the
-   [Resume](#resume) sort, carry out any non-review rulings your prompt
+   [Finding its worktree](references/batch-mode.md#a-batch-left-with-one-issue) locates), run the
+   [Resume](references/writer-recovery.md#resume) sort, carry out any non-review rulings your prompt
    gives (see
    [Merge review](#merge-review)), and go straight to
    [Merge review](#merge-review). The skill works out where its run stands
    from the directory and the issue. If the directory exists but the task
    has no worktree, stop and ask the human. With neither a marker nor a
    merge-review directory, run
-   [Finding its worktree](#a-batch-left-with-one-issue): if it finds the
+   [Finding its worktree](references/batch-mode.md#a-batch-left-with-one-issue): if it finds the
    issue's batch worktree, the task is the last issue of a collapsed batch
    whose run ended before its merge review. Skip step 7, work in that
-   worktree, run the [Resume](#resume) sort, and continue at
+   worktree, run the [Resume](references/writer-recovery.md#resume) sort, and continue at
    [Implement](#implement) on its work there.
    If the task's worktree exists and `vrg-pr-workflow status`, run in it,
    shows it reported ready or submitted, the run stopped after
-   `report-ready`: skip step 7, work in it, run the [Resume](#resume)
+   `report-ready`: skip step 7, work in it, run the [Resume](references/writer-recovery.md#resume)
    sort, and resume at
    [Submit and watch to the merge](#submit-and-watch-to-the-merge),
    running `pr-repair` on the PR, with the writer as that section says,
@@ -302,7 +302,7 @@ Wherever this skill says to work in a worktree, it means through this rule.
    worktree exists (`vrg-git worktree list` shows
    `.worktrees/issue-<N>-<slug>` on `feature/<N>-<slug>`), the run stopped
    during implementation, the stale-definition stop included: skip step 7,
-   work in it, run the [Resume](#resume) sort, and continue at
+   work in it, run the [Resume](references/writer-recovery.md#resume) sort, and continue at
    [Implement](#implement) on its work there.
 7. **Create the worktree for this issue** from the repo root and work in it,
    through [Keep the shell in the main clone](#keep-the-shell-in-the-main-clone)
@@ -332,13 +332,13 @@ it to the human. The fix of a `security`-labelled task is the driver's own
 [The writer](#the-writer) says, unless the task is `security`-labelled (its
 fix is the driver's own, as above). It makes the change here in small
 `vrg-commit` commits (in a batch, one first commit per issue and fixups
-of it: see [Each issue, in order](#each-issue-in-order)) and validates it
+of it: see [Each issue, in order](references/batch-mode.md#each-issue-in-order)) and validates it
 to green with `vrg-container-run -- vrg-validate`, fixing every failure
 and re-running; **never** suppress a gate. Then
 [check its result](#check-the-writers-result), your own green
 `vrg-validate` at `HEAD` included, before anything else reads it. For a
 task the writer makes, a failed check is the writer's failure, handled by
-its [escalation](#escalation); you never patch it yourself.
+its [escalation](references/writer-recovery.md#escalation); you never patch it yourself.
 
 For every task but a `security`-labelled one, the writer's dispatch is the
 first action on the task's tracked files. The driver makes no Edit, Write,
@@ -347,7 +347,7 @@ however small the change looks: a one-line,
 docs-only or test-only change included. A change the driver writes runs on
 the driver's model rather than Haiku, which undoes the epic's purpose. The
 only exceptions are the two stated in [The rule](#the-rule), each under the
-[driver-work marker](#resume). If the driver finds it has already changed a
+[driver-work marker](references/writer-recovery.md#resume). If the driver finds it has already changed a
 tracked file outside an exception, it discards that uncommitted change
 (`vrg-git restore` or `vrg-git checkout` of those paths) and dispatches the
 writer for it; it never commits it.
@@ -377,7 +377,7 @@ yours:
   review gates the result as it gates any fix.
 
 Before you start either kind of work, write the
-[driver-work marker](#resume); remove it once that work is committed (or
+[driver-work marker](references/writer-recovery.md#resume); remove it once that work is committed (or
 the rebase has finished or been aborted).
 
 Every file that is not a tracked file of the task stays with you and
@@ -420,12 +420,12 @@ Dispatch the writer with the Agent tool:
 Before every writer dispatch, the driver records the worktree's `HEAD`
 (`vrg-git -C <worktree> rev-parse HEAD`). When the prompt names a commit to
 fix up, the driver records that commit's SHA with the `HEAD`, for check 3.
-The [escalation](#escalation) undoes the writer's commits back to the
+The [escalation](references/writer-recovery.md#escalation) undoes the writer's commits back to the
 recorded `HEAD` and keeps its changes as uncommitted work.
 
 ### Check the writer's result
 
-Check the result before anything else reads it, merge review included. Before accepting a result, [make sure the writer's background work has finished](#background-work). The checks, in order:
+Check the result before anything else reads it, merge review included. Before accepting a result, [make sure the writer's background work has finished](references/writer-recovery.md#background-work). The checks, in order:
 
 1. **The block is well formed:** the last message is the result block,
    its first line `Implementer result: green` or
@@ -433,7 +433,7 @@ Check the result before anything else reads it, merge review included. Before ac
    `Tried:`, `Notes:` and `Beyond the issue:` lines. A `stuck`, or a block
    that is missing or malformed, is a writer failure, except a block
    missing one of those lines altogether: that is a stale definition, not
-   a bad result, and it is handled by the [escalation](#escalation) below,
+   a bad result, and it is handled by the [escalation](references/writer-recovery.md#escalation) below,
    not retried. A first line that is present but reads as neither form is
    malformed. The `Beyond the issue:` line is the one exception to the stop:
    a block that has its other lines but no `Beyond the issue:` line is a
@@ -455,7 +455,7 @@ Check the result before anything else reads it, merge review included. Before ac
 3. **The commits are on the branch:** each commit the block names is in
    `vrg-git -C <worktree> log --format='%H %s' <base>..HEAD`, `<base>`
    being `origin/develop` for a single issue and the previous issue's
-   commit in a batch ([A fixed base](#a-fixed-base)). In a batch, the
+   commit in a batch ([A fixed base](references/batch-mode.md#a-fixed-base)). In a batch, the
    issue's commits are its one plain first commit, its subject ending in
    a space and `(#<N>)`, then only `fixup!` commits of it.
    A `fixup!` commit counts only when this dispatch's prompt named the
@@ -465,13 +465,13 @@ Check the result before anything else reads it, merge review included. Before ac
    `fixup!` commit in the writer's `Commits:` is refused. In a batch, the
    only acceptable fixup is a `fixup!` of the issue's first commit named in
    the prompt. A refused fixup fails this check, a writer failure: the
-   writer is re-dispatched under the [escalation](#escalation)'s one retry,
+   writer is re-dispatched under the [escalation](references/writer-recovery.md#escalation)'s one retry,
    with the finding, and told to fold the fixup or remove it.
 4. **Your own validate is green:** `vrg-container-run -- vrg-validate`,
    run by you at `HEAD`, exits 0.
 5. **Every commit is the writer's or an exception's:** once checks 1 to 4
    pass, the driver appends the writer lines to the task's
-   [writer-commits ledger](#the-writer-commits-ledger) with
+   [writer-commits ledger](references/writer-recovery.md#the-writer-commits-ledger) with
    `vrg-writer-ledger add`. Then
    `vrg-writer-ledger check --issue '<owner>/<repo>#<N>' --base <base>`
    requires every commit in `<base>..HEAD` to be accounted for by a line
@@ -481,7 +481,7 @@ Check the result before anything else reads it, merge review included. Before ac
    fold base. A `writer` line accounts
    for a commit the writer's `Commits:` line names. A `security-fix` or
    `rebase` line accounts for a commit the driver made under the
-   [driver-work marker](#resume) for one of the two exceptions (a security
+   [driver-work marker](references/writer-recovery.md#resume) for one of the two exceptions (a security
    item's fix, the fix of a `security`-labelled task, or a stopped rebase's
    conflict resolution). The ledger is
    read afresh on every run, so a resumed run, a resumed batch and a
@@ -496,7 +496,7 @@ Check the result before anything else reads it, merge review included. Before ac
 
 **The order after a green result.** Once the writer's result is green, the
 driver runs checks 1 to 4, then writes the ledger line with
-`vrg-writer-ledger add` ([below](#the-writer-commits-ledger)), then runs
+`vrg-writer-ledger add` ([below](references/writer-recovery.md#the-writer-commits-ledger)), then runs
 check 5 with `vrg-writer-ledger check` against that ledger.
 Only then does it post any `Beyond the issue:` item and stop, or go on to
 merge review. The ledger line is written first, before any stop: a
@@ -507,239 +507,19 @@ exists for the next run. A run never ends, stops or reports with a green
 writer result whose commits have no ledger line.
 
 You never patch a failed check 1 to 4, not even a one-line fix: it is a
-failure of the writer, handled by the [escalation](#escalation). A failed
+failure of the writer, handled by the [escalation](references/writer-recovery.md#escalation). A failed
 check 5 is no writer failure: it stops the run for the human, as check 5
 says. A fabricated `green` never reaches merge review.
 
-### Escalation
+See [Escalation](references/writer-recovery.md#escalation).
 
-A writer failure is a `stuck` result, or a `green` that fails the check.
-A result block that lacks one of its expected lines (check 1), other than
-the `Beyond the issue:` line that check 1 handles on its own, is not a
-writer failure and is not retried: the writer's definition is older than
-this skill, most likely because a plugin release landed mid-session (the
-[compatibility rule](../../docs/site/docs/agents/models.md#protocol-lines-between-a-skill-and-its-agent)).
-A retry would load the same stale definition. So the run stops at once,
-as a problem the driver cannot resolve. Nothing in the block is acted on,
-so before it shows the message the driver first undoes that dispatch's
-commits with `vrg-git reset --soft <the HEAD recorded before that dispatch>`,
-in the worktree. The soft reset keeps every change in the tree as
-uncommitted work. Do NOT run `clean`: nothing is lost, including uncommitted
-work from an earlier interrupted run. Without the reset, the writer's
-commits would stay on the branch with no ledger line, and a rerun would
-fail check 5 on them; the soft reset removes them from the branch. A rerun's
-existing [Resume](#resume) sort (step 3: no marker, dirty tree) then hands
-the dirty tree to the writer to finish. Then it shows the human this
-message, with the missing line named:
+See [Resume](references/writer-recovery.md#resume).
 
-`The implementer's result block lacks the "<line>" line. The vergil:implementer definition loaded in this session is likely older than the issue-implement skill (a plugin release mid-session). Run /reload-plugins in this session, then run issue-implement again to resume. The writer's commits from this dispatch were undone and its changes kept in the tree as uncommitted work, so the rerun hands them to the writer to finish.`
+See [The writer-commits ledger](references/writer-recovery.md#the-writer-commits-ledger).
 
-Any other writer failure gets one retry:
-dispatch the writer once more as above, adding `model: "sonnet"` (exactly
-that, and no other model), and pass on the first attempt's `Tried:` line or
-what the check found (and the dirty state, if the tree is not clean). Each
-writer dispatch has one such budget, shared by both kinds of failure:
-the implementation, each merge-review fix and each CI fix get one each.
-A second failure of either kind on the same dispatch stops the run for
-the human, as a [problem you cannot resolve](#execute-efficiently--trust-and-escalate)
-does, with what the writer and the check found. Never fall back to
-writing the change yourself.
+See [After a driver rebase](references/writer-recovery.md#after-a-driver-rebase).
 
-### Resume
-
-A re-dispatched or resumed run sorts the task worktree by owner before
-anything is dispatched, and before [Preflight](#preflight) step 6 or
-[Resuming a batch](#resuming-a-batch) routes the run to
-[Merge review](#merge-review), [Implement](#implement) or
-[Submit and watch to the merge](#submit-and-watch-to-the-merge): every
-one of those resume branches runs this sort first.
-
-The **driver-work marker** is a file in the task worktree's own git
-directory, at the path this prints:
-
-```bash
-vrg-git -C <worktree> rev-parse --path-format=absolute --git-path vergil-driver-work
-```
-
-Before you start a security item's fix, the fix of a `security`-labelled
-task, or a rebase (a conflict resolution or a batch fold), write the
-exception's name to it (`security-fix` or `rebase`), and remove it once
-that work is committed, or the rebase has finished or been aborted. The marker is never tracked, sits outside every
-state directory (so
-[doctrine §1.5](../../docs/paad-review-doctrine.md#15-state-directories)'s
-rules never see it), and goes with the worktree; the writer never touches
-it.
-
-The sort, in the task's worktree:
-
-1. **A rebase in progress** (`vrg-git status` reports one) stays with
-   you: finish or abort it as its own rules say
-   ([Resolving conflicts with the base branch](#resolving-conflicts-with-the-base-branch),
-   or a batch's [fold](#each-issue-in-order)). Remove the marker once it
-   has finished or been aborted.
-2. **The marker exists:** the uncommitted work is yours (a security
-   item's fix, and the fix of a `security`-labelled task, included).
-   Finish and commit it, then remove the marker. A marker with a clean
-   tree means the work was committed before the marker went: remove it
-   and go on.
-3. **No marker, and `vrg-git status --porcelain` prints anything:** the
-   rest is the writer's interrupted work. Dispatch the writer to finish
-   it, as [The dispatch](#the-dispatch) says, naming the dirty state (the
-   `status --porcelain` output), then check its result.
-4. **A clean tree** goes straight on.
-
-The marker alone decides that a dirty tree is yours: never a pending
-security details file, the files touched, or any other inference.
-
-The sort does not rebuild the
-[writer-commits ledger](#the-writer-commits-ledger). A resumed run reads
-that file as it stands, in its check 5, and never reconstructs a line
-from the branch's commits or from an earlier result block: a commit the
-file does not name is not accepted.
-
-### The writer-commits ledger
-
-The driver keeps one record of the commits it accepts for a task, the
-**writer-commits ledger**, in the task's state directory in the main
-clone, `build/.vergil-state/issue-implement/<N>/writer-commits`. Find the
-main clone from inside a worktree with
-`dirname "$(vrg-git rev-parse --path-format=absolute --git-common-dir)"`.
-`vrg-writer-ledger add` does the state-directory checks itself, before
-each write, so the driver never runs them by hand. When a level is missing,
-`add` creates it as a real directory at mode 700, and it refuses a level that
-is a symlink or not a directory. They require the task's
-state directory and every level above it, `build/.vergil-state`,
-`build/.vergil-state/issue-implement` and
-`build/.vergil-state/issue-implement/<N>`, to be a real directory, not a
-symlink, at mode 700. That is the
-[doctrine §1.5](../../docs/paad-review-doctrine.md#15-state-directories)
-rule for the `issue-implement` row. The driver never creates a missing
-level with `mkdir -p` or a plain `mkdir`: both leave mode 755, and merge
-review refuses a directory that is not mode 700.
-
-`vrg-merge-review-request --issue '<owner>/<repo>#<N>' --ensure-dir` is not
-used for this: it also creates `merge-review/`, and
-[Preflight](#preflight) step 6 reads that directory's presence as a merge
-review under way.
-
-`vrg-writer-ledger add` is the only way the driver writes a line. It
-takes the task's issue, the kind and one or more commits, each an ancestor
-of `HEAD`, and reads each commit's subject from git:
-
-```bash
-vrg-writer-ledger add --issue '<owner>/<repo>#<N>' --kind writer \
-  --commit <SHA> [--commit <SHA> ...]
-```
-
-Each line records one commit, tab separated, as `<kind>`, `<sha>` and
-`<subject>`. The kind is `writer`, `security-fix` or `rebase`. Check 5
-matches the subject; the SHA is kept for the record and never matched.
-Lines are only appended. A fold or rebase that rewrites a commit leaves
-its line as it is.
-
-Nothing else writes the lines:
-
-- **`writer`:** `vrg-writer-ledger add --kind writer` for every commit the
-  writer's `Commits:` line names, run once checks 1 to 4 pass, never
-  before. The line is written first, before anything else is done with the
-  result: before any `Beyond the issue:` post or stop, any non-review item
-  and any merge-review stop. A `stuck` result or a failed check writes no
-  line.
-- **`security-fix` or `rebase`:** `vrg-writer-ledger add --kind security-fix`
-  or `--kind rebase` for each commit the driver makes under the
-  [driver-work marker](#resume), run when it commits. The `security-fix`
-  kind covers the fix of a `security`-labelled task as well as a security
-  item's fix. A rebase that rewrites commits adds no line, since its
-  commits keep their subjects.
-
-In a batch, each issue's commits go to that issue's own ledger, with that
-issue as `--issue`, and its check 5 reads that ledger against its fold
-base. A writer line for a fix to a finished issue's commit goes to the
-ledger of that issue, the one whose `(#<N>)` subject the commit fixes.
-
-Every run reads the ledger afresh: a resumed run, a resumed batch and a
-re-dispatched run all check their commits against it. A commit in the
-range that no line names, or a missing file, stops the run for the human.
-The ledger outlives `report-ready`, because pr-repair checks the fixes it
-makes after submit against it. It goes once the PR has merged, as
-[Submit and watch to the merge](#submit-and-watch-to-the-merge) says.
-`batch-extract` removes an extracted issue's directory, ledger included,
-since its commits are discarded.
-
-### After a driver rebase
-
-This applies to every `vrg-git rebase` the driver runs: a conflict
-resolution, a routine rebase onto `origin/develop`, a batch fold, a clean
-rebase before handoff, and the rebases and folds of
-[pr-repair](../pr-repair/SKILL.md#kinds-of-fix). Record the `HEAD` before the
-rebase starts, so an abort can be checked against it.
-
-1. **A `fatal:` from git aborts.** If git prints any `fatal:` during the
-   rebase, run `vrg-git rebase --abort` and confirm `HEAD` is back at the
-   recorded commit. Then retry the rebase from its start, once. Never
-   continue past the error. A second failure stops the run for the human.
-2. **Every commit is accounted for.** Once the rebase has finished, run
-   `vrg-writer-ledger check --issue '<owner>/<repo>#<N>'
-   --base origin/develop --after-rebase`. The check skips `fixup!` subjects,
-   because fixups are always folded before handoff and their content lands in
-   the folded commit. Every other `writer`, `security-fix` and `rebase` subject
-   in the [writer-commits ledger](#the-writer-commits-ledger) must still be
-   present exactly once in `origin/develop..HEAD`. In a batch, one
-   `--after-rebase` check repeats `--issue` for every issue of the batch, over
-   the batch's fold base (the first issue's parent, see
-   [A fixed base](#a-fixed-base)) as `--base`, giving `<fold base>..HEAD`,
-   not `origin/develop..HEAD`. A missing or duplicated subject stops the run,
-   and the stop names the subject. It is never repaired silently.
-3. **A restored commit is the human's call.** If a commit is found missing,
-   the human decides whether to restore it. The driver never restores one
-   itself, for example with `vrg-git cherry-pick`.
-
-### Background work
-
-The writer is told, by its definition and by the dispatch prompt, to finish
-or stop every background command it started before its result block. It
-waits with one blocking wait, never a polling loop, and leaves nothing
-running after its reply.
-
-The driver cannot confirm that a writer has fully stopped. The Agent tool
-returns the writer's final message, and that message says nothing about a
-background task the writer may still be running. This is a known limitation.
-The driver does what it can. A writer's result that arrives with a second or
-repeated notice from the same writer, or any notice from a writer whose
-result the driver has already accepted, means that writer is still running.
-The driver stops it with `TaskStop` before it accepts the result or goes on,
-and before its own final report, and lists the stop in that report.
-
-The driver's own final report, and a dispatched run's end, come only once
-the driver's own background work (a `vrg-submit-pr` or `vrg-finalize-pr`
-run, a watch, a helper) has finished or been stopped. A run never ends with
-one of its own background commands still running.
-
-**Long gates run in the foreground.** The driver runs
-`vrg-container-run -- vrg-validate` (check 4's own validate included) and
-every other long gate in the foreground, with the Bash tool's `timeout` set
-to its maximum, 600000 ms. The default 120 s timeout is too short for a full
-validate, so raise it; never move a gate to the background to get past a
-timeout. The writer is dispatched in the foreground too (the Agent call
-without `run_in_background`), so the driver never waits on a background
-writer.
-
-**A turn never waits on untracked work.** A turn never ends waiting on
-background work, except on a harness-tracked task whose completion notice
-will resume the run: a Bash call with `run_in_background`, or a Monitor. The
-one allowed case is the `vrg-submit-pr` run that
-[Submit and watch to the merge](#submit-and-watch-to-the-merge) says to run
-as a background command and wait for with one blocking wait. Work that is
-not harness-tracked cannot wake the run. A command whose exit status the
-driver cannot see, a writer that has already replied, and a helper whose
-task is finished are all such work. Ending the turn "waiting" on any of
-them leaves the run idle forever.
-
-**An unseen exit status is a problem, not a wait.** If a command's exit
-status cannot be seen (its output was cut off, the timeout hit before it
-finished, or it was backgrounded with no tracked task), the driver stops,
-names the command, and reports that its exit status could not be seen. It
-never waits for that command and never assumes it passed.
+See [Background work](references/writer-recovery.md#background-work).
 
 ### The writer's notes
 
@@ -761,7 +541,7 @@ them can stop a run.
   names, and it counts an item settled only by its record. An empty field or
   `none` never stops the run. A documentation fix the writer reports there is
   triaged like any other item, and the human may rule it a sweep item, as
-  [Documentation left for the sweep](#documentation-left-for-the-sweep)
+  [Documentation left for the sweep](references/side-paths.md#documentation-left-for-the-sweep)
   says.
 
 #### Triage
@@ -831,7 +611,7 @@ this order, before it posts anything.
      keep their own path.
 3. **Carry out each Tier B ruling that needs a change first.** Re-dispatch
    the writer with the ruling as its change, under
-   [Escalation](#escalation)'s budget. Once the change is committed, the item
+   [Escalation](references/writer-recovery.md#escalation)'s budget. Once the change is committed, the item
    stays Tier B. If it cannot be made (a second failure), the item becomes
    Tier C, its recommendation naming the ruling and the failure.
 4. **Write one JSON item file per item**, and only then post. A file is one
@@ -887,184 +667,15 @@ describes the change or how the writer used its tools does not stop the run.
 Either way the final report names the stale definition, with the message
 check 1 gives, and the note never goes into `--notes`.
 
-### The human-run path
+See [The human-run path](references/writer-recovery.md#the-human-run-path).
 
-When the human runs `/issue-implement` in their own session, that
-session is the driver and dispatches the writer just the same, so the
-change is written on Haiku whatever the session's model. The human's
-presence changes who rules on an item, never who writes the change.
+See [A change too big for one PR](references/side-paths.md#a-change-too-big-for-one-pr).
 
-## A change too big for one PR
+See [Discovering an operational need (deployment or validation)](references/side-paths.md#discovering-an-operational-need-deployment-or-validation).
 
-If you find mid-task that the change will not fit one reviewable PR (the
-signals are in `epic-create`'s
-[task sizing rule](../epic-create/SKILL.md#task-sizing--split-a-task-too-big-for-one-pr)),
-stop and propose a split into lettered sub-tasks under `Awaiting a ruling`
-([doctrine §1.7](../../docs/paad-review-doctrine.md#17-creating-issues)):
-name each sub-task, what it delivers and what it is blocked by. Do not file
-the sub-tasks yourself; splitting creates issues, so the human rules on it.
-An approved split narrows this task's scope: draft the scope change for
-the human as above.
+See [Documentation left for the sweep](references/side-paths.md#documentation-left-for-the-sweep).
 
-A **grouped task** (one in a release group) splits as one recorded group
-change, and its sub-tasks ship in one batch, never each on its own PR.
-Once the human approves the split, record it with one
-`vrg-release-group set --epic <ref> --group <G> --member <ref>` (repeat
-`--member` for each member the group keeps, the sub-tasks included, and
-not the original task), with `--reason "<one line>"`. Before
-`batch-start` the sub-tasks join the group's batch when it starts. After
-it, the split is a [batch stop](#batch-stops) (with `--at-batch-stop` on
-the group change), followed by [unbatch](#batch-stops), and the fresh
-batch holds the sub-tasks.
-
-For an **ad-hoc task** (one whose epic's kind is `ad-hoc` in
-`vrg-epic-parent`, [Preflight](#preflight) step 4),
-offer a second choice in the same item: route the task to planning, so
-it becomes an epic, with `vrg-intake-route <owner>/<repo>#<N> planning`
-(optionally sized: `--tasks <n>` and `--reason "<one line>"` together,
-as `epic-review`'s planning route says). Routing moves the issue, so the human
-rules on it too. Once they approve it, run the route and end the run:
-the work goes on through `epic-create`.
-
-## Discovering an operational need (deployment or validation)
-
-Merging the code is sometimes not the finish line. While implementing, you may
-find a follow-on **operational task** is needed — visible only once you are deep
-in the code. A new operational task changes the plan, so **do not mint it**:
-list the need under `Awaiting a ruling` at once, in a comment on the task
-issue of its own if none has been posted yet, and in your final
-report ([doctrine §1.7](../../docs/paad-review-doctrine.md#17-creating-issues)).
-Once the human approves, file it in the approved form, **runnable as
-filed**: write its sections to a scratch body file and pass it with
-`--body-file`:
-
-- **Deployment** — the next step (a later task, or a validation) needs this
-  change **deployed and usable**, not merely merged (install/sync/release-then-
-  install). A deployment follow-on:
-
-  ```bash
-  vrg-issue-create --epic <org>/.github#N --repo <org>/<repo> --kind deployment \
-    --title "Deploy: <what>" --body-file <tmp> --blocked-by <this-task-ref>
-  ```
-
-- **Validation** — acceptance needs a check the pipeline's tests cannot do (a
-  cold rebuild, a live-lab check, a deploy smoke test after merge). A
-  validation follow-on:
-
-  ```bash
-  vrg-issue-create --epic <org>/.github#N --repo <org>/<repo> --kind validation \
-    --title "Validate: <what>" --body-file <tmp> --blocked-by <this-task-ref>
-  ```
-
-The body file holds the scaffold's sections as level-2 headings, in this
-order, each written from what you found and what the human approved:
-
-- `## Intro`: what the task deploys or checks, and why this change needs it.
-- `## Preconditions`: the self-check the run makes first, a machine probe
-  or a human-attested statement (for a release, the release-record check
-  that `epic-create`'s "Operational tasks" section gives).
-- `## Procedure`: the steps the agent runs, with their commands.
-- `## Acceptance`: the criteria a `SUCCESS` outcome must meet.
-- `## Human-run steps` (deployment only, optional): each step that refuses
-  the agent identity, with its paste-ready command.
-
-`vrg-issue-create` keeps the scaffold's frame around them (the kind's
-label, the headings and the SUCCESS/FAILURE results template), and refuses
-a file with text before the first section, an unknown, duplicate or empty
-section, or a missing required one: fix the file and re-run. Never file the
-bare scaffold to fill in later, since filling it is a scope change the
-human must post. When you list the need, give what each section will say;
-if what you know does not give enough to write a section, ask the human
-rather than file a placeholder.
-
-Where an existing epoch operational task (one over several tasks) fits,
-recommend attaching the need to it rather than minting a redundant one. See `epic-create`'s
-"Operational tasks" section for the full doctrine, the scaffolds it stamps
-and which steps are human-run.
-
-**Never declare the task or its epic done while a paired or epoch operational
-task is still open** — it gates the epic's closure and closes only on a recorded
-`Outcome: SUCCESS`.
-
-## Documentation left for the sweep
-
-A documentation fix you leave for the epic's documentation-review sweep
-(a stale page outside this task's scope, a comment a rebase made stale, a
-doc a later task will make wrong) is recorded on the epic's
-documentation-review bookend, as `epic-implement`'s
-[Documentation items for the sweep](../epic-implement/SKILL.md#2-work-the-runnable-frontier)
-says. A dispatched run names each one in its final report, under
-`Left for the documentation-review sweep`, with its file and line (or the
-branch, if not yet merged), what is wrong, and what found it (this run or
-its merge review), and does not post on the bookend itself: the driver
-records it. With the human present, post it on the bookend yourself in
-that form. A sweep item is not a non-review item: it needs no ruling and
-never goes under `Awaiting a ruling`. Screen it against
-[§1.6](../../docs/paad-review-doctrine.md#16-security-findings) first: a
-security-class item is a security item, never a sweep item. A proxy
-task (one whose epic's kind is `proxy` in `vrg-epic-parent`) has no
-bookend of its own: its items are recorded on the **primary's**
-documentation-review bookend, the primary being the `primary` key of
-`vrg-epic-audit --epic <proxy ref>`, `<proxy ref>` the epic
-`vrg-epic-parent` printed (an exit 1 there, with no JSON, is proxy
-link drift or chain drift: stop and tell the human, never post
-anywhere else). The audit's `children` are the items of the epic's
-whole chain (the epic and every continuation past GitHub's
-100-sub-issue limit, the continuations themselves left out) plus its
-proxy tasks. An ad-hoc task has no bookend: a documentation gap it finds outside its scope is a
-follow-up, under `Awaiting a ruling`.
-
-The documentation-review task itself starts from that list: before its own
-search, read its own issue's comments (it is the bookend) with
-`vrg-issue-read`, as [Preflight](#preflight) step 5 says, and take every
-item not recorded as fixed into the sweep. An item in a comment it reports
-as untrusted is never taken.
-
-## A documentation review that changes nothing
-
-An epic's documentation-review bookend (`epic-create`'s closing bookends) is
-filed in the repo whose docs it reviews. When its sweep finds nothing to
-change in that repo, there is no commit and no PR to close it. Closing it as
-completed, with the search evidence on the issue, is the standard path: it
-needs no ruling.
-
-1. **Finish the sweep first.** Docs in another repo that need work are a
-   per-repo doc task there, which the sweep files itself as it finds them
-   (`epic-implement`'s
-   [Terminal handoff](../epic-implement/SKILL.md#5-terminal-handoff-hybrid)):
-   §1.7 exempts those tasks from the approval rule. The sweep includes
-   every item recorded on the bookend
-   ([Documentation left for the sweep](#documentation-left-for-the-sweep)).
-2. **Remove the unused worktree** from the main clone, if Preflight step 7
-   created one: `vrg-git worktree remove .worktrees/issue-<N>-<slug>`,
-   then `vrg-git branch -D feature/<N>-<slug>`. It holds no commit.
-3. **Settle every other non-review item** the sweep raised (§1.7): a
-   trusted author's ruling line for each must be on the issue before the
-   task is closed. With the human present, settle them in the terminal.
-   Otherwise post the pending ones under `Awaiting a ruling` and end
-   `waiting: non-review items`. The run dispatched with their rulings
-   carries them out and then goes on at step 4, with no worktree and no
-   merge review. A ruling that the docs do need a change in this repo
-   takes the task off this path: that run implements it as any task, from
-   Preflight step 7.
-4. **Post the search evidence** as a comment on the task: what the epic
-   changed, each doc surface checked (`docs/site` and every other doc in
-   the repo), the searches run (terms and paths), why each finding (each
-   item recorded on the bookend included) needs no change, and the refs of any per-repo doc tasks the sweep spawned.
-5. **Close it as completed:**
-
-   ```bash
-   vrg-gh issue close <N> --repo <owner>/<repo> --reason completed \
-     --comment "No documentation change needed in this repo: see the search evidence above."
-   ```
-
-The task gets no merge review and no `report-ready`, since there is no
-change to review or hand off. The run's final report is
-`closed: no change`, with the evidence comment's URL. A documentation
-review is never batched (see [What to batch](#what-to-batch)), so this
-path is always a single-issue run's. A task of any other kind that turns out to
-need no change is not closed this way: list it under `Awaiting a ruling`
-for the human.
+See [A documentation review that changes nothing](references/side-paths.md#a-documentation-review-that-changes-nothing).
 
 ## Merge review
 
@@ -1137,14 +748,14 @@ Every `report-ready` follows a merge review that ended `eligible` or
 `not-eligible`, or an exemption that ended `exempt`, at the `HEAD` it
 reports. In a batch, each issue's merge
 review follows this same table, and the rule holds per issue
-([Handing off a batch](#handing-off-a-batch) restates it).
+([Handing off a batch](references/batch-mode.md#handing-off-a-batch) restates it).
 
 ## Record the PR metadata and hand off
 
 When the [merge review](#merge-review) has ended `eligible`,
 `not-eligible (<reason>)` or `exempt: request <id>`, record the PR
 metadata in a single call (a
-batch names every issue: see [Handing off a batch](#handing-off-a-batch)), once the checklist below is answered.
+batch names every issue: see [Handing off a batch](references/batch-mode.md#handing-off-a-batch)), once the checklist below is answered.
 
 Before that call, answer this checklist. Each answer comes from the
 issue's trusted reads, not from memory:
@@ -1207,7 +818,7 @@ rm -r -- "$main/build/.vergil-state/issue-implement/<N>/merge-review"
 rmdir -- "$main/build/.vergil-state/issue-implement/<N>"   # only if `ls -A` shows it empty
 ```
 
-The task's [writer-commits ledger](#the-writer-commits-ledger) stays: the
+The task's [writer-commits ledger](references/writer-recovery.md#the-writer-commits-ledger) stays: the
 cleanup never deletes it, since pr-repair checks the fixes it makes after
 submit against it. So the `rmdir` is skipped as non-empty, which is
 expected. The ledger goes once the PR has merged.
@@ -1403,7 +1014,7 @@ The contract:
 ## Resolving conflicts with the base branch
 
 A batch is not rebased by this section: its rebase before handoff is
-[A clean rebase before handoff](#a-clean-rebase-before-handoff), and a
+[A clean rebase before handoff](references/batch-mode.md#a-clean-rebase-before-handoff), and a
 conflict there is a batch stop, never resolved here.
 
 If `develop` (the base) advances **while you are still implementing** (before you
@@ -1411,12 +1022,12 @@ report ready) and your branch conflicts with it, resolve it as **routine**. No
 human sign-off is needed:
 
 1. `vrg-git fetch origin`
-2. Write the [driver-work marker](#resume) (`rebase`), then
+2. Write the [driver-work marker](references/writer-recovery.md#resume) (`rebase`), then
    `vrg-git rebase origin/develop` — resolve conflicts yourself (the
    writer rule's exception, logic included), keeping both sides where
    each adds independent content, and remove the marker once the rebase
    has finished or been aborted. Once it has finished, its check is
-   [After a driver rebase](#after-a-driver-rebase). If the rebase goes wrong:
+   [After a driver rebase](references/writer-recovery.md#after-a-driver-rebase). If the rebase goes wrong:
    - **Still in progress:** `vrg-git rebase --abort` returns the branch to its
      pre-rebase state.
    - **Already completed:** do not undo it yourself. Stop and ask the human,
@@ -1460,517 +1071,11 @@ lease on the recorded head (see "How the push can end" above).
 
 ## Batch mode — a list of issues
 
-Given more than one issue, implement them as one **batch**: one worktree,
-one branch, one commit per issue in the listed order, and one PR that
-closes them all. Each issue still gets its own validation and its own
-merge review. Everything above holds for each issue unless this section
-says otherwise. A single issue never runs in batch mode.
+See [Batch mode — a list of issues](references/batch-mode.md#batch-mode--a-list-of-issues).
 
 ### What to batch
 
-A batch is how work that must ship together is released. The unit of
-release is the **release group**: the tasks of one epic that go out in
-one PR, recorded with `vrg-release-group` (`vrg-release-group list
---epic <ref>` reads them). A batch is how a group is released, not an
-optional saving.
-
-The tooling enforces the **hard rules** and refuses a batch that breaks
-one, at `batch-start`, at report-ready and at submit: every issue is in
-this repo, has the same parent epic (a finite epic or the repo's ad-hoc
-epic, never an operations epic), is not operational, is not directly
-Blocked-by an open deployment task, and was opened by a trusted author,
-and the batch has 2 to 20 issues. The ceiling of 20 is a high safety
-limit that refuses only a runaway list.
-
-The rules that follow are the batch's own, and they bind every batch:
-
-- **Whole groups.** A PR that holds any member of a release group holds
-  every member of it. A single-issue PR of a grouped task is refused.
-- **Group order.** Members of a group appear in the batch in the group's
-  build order. A Blocked-by between two members of one group is satisfied
-  by commit order.
-- **Order.** Respect any Blocked-by links between the listed issues, then
-  the plan's order. This matters most for a list the human hands you
-  directly.
-- **Over-batching.** A batch may take other runnable tasks and groups
-  along. Over-batching is allowed.
-- **Security.** A security-labelled issue may be batched. A security
-  finding is a [batch stop](#batch-stops), `batch-extract` refuses while a
-  `security-*.md` details file is under the issue, and public text names
-  security items only as counts.
-- **Documentation review.** Never batch a documentation review, whose
-  sweep may end with
-  [no change at all](#a-documentation-review-that-changes-nothing).
-
-When a list the human gave you holds part of a release group, breaks the
-order rule or breaks the documentation-review rule, say which and ask
-before starting; never drop, add or reorder an issue yourself.
-
-### Starting a batch
-
-1. Run Preflight step 1 once, then steps 2–5 on **every** listed issue,
-   the trusted body read included. Then run step 6's batch-marker check
-   on each issue: an existing marker means
-   [Resuming a batch](#resuming-a-batch). An issue with no marker also
-   fails if a single-issue run of it is under way: step 6's merge-review
-   directory exists for it, `vrg-git worktree list` shows a worktree on
-   a `feature/<N>-` branch for it, or it is the last issue of a collapsed
-   batch ([Finding its worktree](#a-batch-left-with-one-issue) finds its
-   batch worktree). If any issue fails, start nothing:
-   report every failure and stop. So a list that names an ops issue is
-   refused here, at step 4, before `batch-start` and before any work.
-2. From the repo root (the main clone), fetch and start the batch, naming
-   the issues in order:
-
-   ```bash
-   vrg-git fetch origin
-   vrg-pr-workflow batch-start --issue <N1> --issue <N2> …
-   ```
-
-   It runs the hard rules, then writes each member's batch marker
-   (`build/.vergil-state/issue-implement/<N>/batch`): the ordered list and
-   `base_sha`, the `origin/develop` commit now. It prints
-   `{"ok": true, "resumed": <bool>, "issues": […], "base_sha": "<sha>"}`.
-   On a refusal, show its output and stop; it wrote nothing. `"resumed":
-   true` means the members already hold a marker for exactly this list:
-   go to [Resuming a batch](#resuming-a-batch).
-3. Instead of Preflight step 7, create the one batch worktree at
-   `base_sha`, from the repo root, named for the first issue
-   (2–4 token kebab slug after `batch-`), and work in it, through
-   [Keep the shell in the main clone](#keep-the-shell-in-the-main-clone):
-
-   ```bash
-   vrg-git worktree add -b feature/<N1>-batch-<slug> .worktrees/issue-<N1>-batch-<slug> <base_sha>
-   ```
-
-### A fixed base
-
-A batch is built on the `base_sha` it started from, and a moved `develop`
-does not change that: nothing rebases it as it goes. A finished issue's
-commit is rewritten only by a
-[fix to a finished issue](#a-fix-to-a-finished-issue) or by a
-[clean rebase before handoff](#a-clean-rebase-before-handoff), each with
-its re-review. [Resolving conflicts with the base branch](#resolving-conflicts-with-the-base-branch)
-does not apply to a batch. A conflict with a moved `develop` that the
-batch has not rebased onto surfaces once the PR is submitted (submit
-does not rebase) and is resolved by `pr-repair`. The **previous issue's
-commit** of the first issue is `base_sha` (the parent of its own commit
-once the branch has been rebased); of every later issue it is the
-one folded commit of the issue just before it in the list. It is the
-issue's fold base and its merge-review base.
-
-### Each issue, in order
-
-1. **Implement it** by dispatching the writer for this issue, as
-   [The writer](#the-writer) says (`description: "Write
-   <owner>/<repo>#<N>"`, this issue's ref). Its first commit is a plain
-   `vrg-commit` whose subject ends in a space and the issue's ref, for
-   example
-   `--message "raise the package-index timeout to one hour (#4148)"`.
-   Every later commit for the issue is `vrg-commit --fixup <its first
-   commit>`, never a plain `vrg-commit`.
-2. **Validate** to green on the committed branch: the writer runs
-   `vrg-container-run -- vrg-validate`, then you
-   [check its result](#check-the-writers-result), your own green
-   `vrg-validate` included, against the previous issue's commit. A commit
-   shape that breaks the fixup convention fails the check and goes back
-   to the writer by its [escalation](#escalation). The stack is
-   cumulative, so this validates the batch up to this issue.
-3. **Merge-review it** as [Merge review](#merge-review) says, on this
-   issue alone (`--issue` this issue's ref). The `merge-review` skill's
-   [In a batch](../merge-review/SKILL.md#in-a-batch) section reads the
-   marker with `batch-show`, diffs against the previous issue's commit,
-   and commits only as fixups of the issue's first commit; it never folds.
-   Its outcome table applies per issue: `stopped: request <id>`,
-   `waiting: non-review items` and `error` end the run, and running this
-   skill again resumes the batch at this issue. `fatal` ends the run: tell
-   the human, and do nothing more to the batch until they rule on it as a
-   [batch stop](#batch-stops). When the run leaves a `--fixup` of this
-   issue's commit while later issues' commits sit on the branch, fold it
-   at once instead of at step 4: write the [driver-work marker](#resume)
-   (`rebase`) first, run `vrg-git rebase -i --autosquash <the previous
-   issue's commit>`, check the issue is still one commit and every later
-   issue keeps its one commit, then remove the marker. The fold is checked
-   as [After a driver rebase](#after-a-driver-rebase) says. A conflict is
-   `vrg-git rebase --abort` and a [batch stop](#batch-stops). Then validate
-   to green, and resume the merge review: its `B1` stop (the fix base was
-   rebased) is ruled `restart`, a fresh review of the new `HEAD`.
-4. **Fold it** once its merge review has ended `eligible` or
-   `not-eligible`. Fold onto the previous issue's commit, then check the
-   result. The fold is a rebase, so it is yours: write the
-   [driver-work marker](#resume) (`rebase`) first, and remove it once the
-   rebase has finished or been aborted. The fold is checked as
-   [After a driver rebase](#after-a-driver-rebase) says.
-
-   ```bash
-   vrg-git rebase -i --autosquash <previous issue's commit>
-   vrg-git log --format='%H %s' <previous issue's commit>..HEAD
-   ```
-
-   The fold must leave **exactly one commit** for the issue, its subject
-   ending in a space and `(#<N>)`. A conflict is `vrg-git rebase --abort`
-   and a [batch stop](#batch-stops). If the rebase fails without a conflict,
-   or the check fails, show the human what you saw and stop with an
-   `error`. A report of a fold names the issue and the commit SHA the
-   fixup landed in, read from that log output, never from memory.
-5. **Move on** to the next issue, on top of this commit.
-
-An issue is **finished** only when its merge review has closed (its
-closing merge-review comment, carrying the eligibility line, is on the
-issue from a trusted author) and its commit is folded. The commit's shape
-alone never counts. A finished issue stays finished until a rewrite of
-its commit or of an earlier one voids its review: see
-[A fix to a finished issue](#a-fix-to-a-finished-issue).
-
-### A fix to a finished issue
-
-A fix to a finished issue's commit while the batch is running (a later
-issue shows the earlier one is wrong, or a ruling asks for it) is folded
-into that commit, never added as a commit of its own:
-
-1. Find the issue's commit: the commit in `origin/develop..HEAD` whose
-   subject ends in a space and `(#<N>)`.
-2. Have the writer make the fix as `vrg-commit --fixup <that commit's
-   SHA>` (name the SHA in its prompt), validated to green and
-   [checked](#check-the-writers-result) as any writer result.
-3. Fold it onto the issue's own parent, with the
-   [driver-work marker](#resume) (`rebase`) written first and removed
-   once the rebase has finished or been aborted. The fold is checked as
-   [After a driver rebase](#after-a-driver-rebase) says:
-
-   ```bash
-   vrg-git rebase -i --autosquash <the previous issue's commit>
-   ```
-
-   The issue must still be one commit, and every issue after it must keep
-   its one commit, in order. If the rebase conflicts with a later
-   issue's commit, run `vrg-git rebase --abort`: it is a
-   [batch stop](#batch-stops) (a collision with a later issue). A report
-   of this fold names the issue and the commit SHA the fixup landed in,
-   read from the `vrg-git log --format='%H %s'` output or from
-   `vrg-pr-workflow batch-gates --json` (step 5), never from memory.
-4. The rewrite voids the review of **that issue and every later one**:
-   each record covers its own commit alone, but the gate reads the batch
-   as a chain (a record counts only if posted at or after the review of
-   the commit before it), so the rewritten commit's own record no longer
-   matches, and each later record, though it still matches its own
-   commit, predates the new review and is out of date. Merge-review each
-   of them again, in order, as
-   [Each issue, in order](#each-issue-in-order) step 3 says (each issue's
-   `--issue` its own ref), and validate to green before each, then fold
-   any fixups those reviews leave, as step 4 says, or at once as step 3
-   says where later issues' commits sit on the branch.
-5. Run `vrg-pr-workflow batch-gates --json` in the batch worktree. It
-   reports every batch commit as covered or not, with the reason. It
-   writes nothing, and exits 0 only when every commit is covered. Hand off
-   only when it does.
-
-A rewrite is never left without its re-review: `report-ready` and
-`vrg-submit-pr` refuse a commit whose record no longer matches.
-
-### A clean rebase before handoff
-
-Before handoff, the batch branch may be rebased onto `origin/develop`
-when `develop` has moved, provided the rebase is **clean** (it stops on no
-conflict). A clean rebase changes no commit's own diff, so it voids no
-merge-review record and leaves the batch markers as they are:
-
-```bash
-vrg-git fetch origin
-vrg-git rebase origin/develop
-```
-
-Write the [driver-work marker](#resume) (`rebase`) before it and remove it
-once the rebase has finished or been aborted. The rebase is checked as
-[After a driver rebase](#after-a-driver-rebase) says. Then run
-`vrg-container-run -- vrg-validate` to green, and
-`vrg-pr-workflow batch-gates --json`: it must still report every finished
-commit covered. A failure to fix is the writer's, as
-[The writer](#the-writer) says, and it is a fix to a finished issue's
-commit if it changes one (see above). If the branch was pushed, it has no
-open PR yet, so `vrg-git push --force-with-lease` is allowed. **A rebase that conflicts is a batch stop**: run
-`vrg-git rebase --abort`, then list it under `Awaiting a ruling` as
-[Batch stops](#batch-stops) says. Never resolve a batch's conflict
-yourself.
-
-### Resuming a batch
-
-A batch already exists when `batch-start` printed `"resumed": true`,
-Preflight step 6 found a member's marker, or the batch worktree is
-present while its issues still hold markers (one whose issues hold none
-is a collapsed batch: see
-[A batch left with one issue](#a-batch-left-with-one-issue)). Then:
-
-1. Read the list and `base_sha` with `vrg-pr-workflow batch-show --issue
-   <N>` from the main clone. Work that list, never one held in memory or
-   in your prompt: an extraction may have shortened it. If your prompt's
-   list differs from it, say so and stop.
-2. Locate the existing batch worktree, without `cd`ing into it: the one
-   `vrg-git worktree list` shows on a `feature/<M>-batch-<slug>` branch,
-   `<M>` the batch's first issue when it started (the name stays when that
-   issue is later extracted). Work in it through
-   [Keep the shell in the main clone](#keep-the-shell-in-the-main-clone). If
-   there is none, or more than one could be it, stop and ask the human.
-3. Run [The writer](#the-writer)'s [Resume](#resume) sort in it, before
-   anything is dispatched and before the run routes on.
-4. Continue at the first issue in the list that is not finished. With a
-   `merge-review/` directory, resume its merge review from the state the
-   directory holds (the skill works out where it stands); with none, from
-   the start of its review, finishing and validating its work first (any
-   uncommitted work a stale-definition stop left in the tree is part of
-   that, and the Resume sort in step 3 hands it to the writer). A
-   closed review with its commit not yet folded goes straight to the
-   fold. If any later issue already has a commit on the branch, stop and
-   ask the human.
-
-Carry out any non-review rulings your prompt gives first, as
-[Merge review](#merge-review) says: a batch stop ends
-`waiting: non-review items`, so a run re-dispatched with its ruling goes
-on with the batch.
-
-### Batch stops
-
-Stop at an issue boundary, without rewriting a finished issue's commit
-other than through [a fix to it](#a-fix-to-a-finished-issue) with its
-re-review, when the issue you are on:
-
-- proves bigger than it looked (needs design, or would need splitting);
-- surfaces a security finding (it goes through the normal security path,
-  [doctrine §1.6](../../docs/paad-review-doctrine.md#16-security-findings));
-- turns out to depend on work outside its release group being merged or
-  deployed first (a dependency on another member of its own group is
-  satisfied by commit order, so it is no reason to stop);
-- collides with an earlier batch issue in a way that would need that
-  issue's commit reworked, or whose fold into an earlier commit, or whose
-  rebase onto `origin/develop`, conflicts.
-
-A batch stop is a **non-review item**
-([doctrine §1.7](../../docs/paad-review-doctrine.md#17-creating-issues)),
-posted on the stopped issue under the same timing rule as any other. List
-it under `Awaiting a ruling`, marked as a batch stop, naming the issue,
-the reason and the choices: **extract** it, **continue** with it, **hand
-off what is done**, or **unbatch**. The run ends
-`waiting: non-review items`. The ruling arrives as any non-review ruling
-does: from the human in the session, or in `epic-implement`'s dispatch
-prompt. Never take an issue out of the batch yourself. The choices, each
-with the word its `Human ruling:` line records
-([doctrine §1.7](../../docs/paad-review-doctrine.md#17-creating-issues),
-"Ruling lines"):
-
-- **Extract** (`extract`): take the issue out as below; the human says
-  whether the batch goes on with the rest or is handed off.
-- **Continue** (`continue`): go on with the issue in the batch.
-- **Hand off what is done** (`handoff`): extract the stopped issue and
-  every issue after it, then [hand off](#handing-off-a-batch) the
-  finished ones.
-- **Unbatch** (`unbatch`): the batch's markers come off and no issue
-  stays in it. Each whole group then starts afresh as a batch
-  (`batch-start`, its members in the group's build order). The members'
-  finished commits stay on the branch for the fresh batch, each
-  merge-reviewed again: each record covers its own commit alone, and the
-  chained gate counts it only if posted at or after the review of the
-  commit before it. A group of one
-  member goes to the single-issue path, since `batch-start` needs at
-  least two issues, and each standalone task is left to its own PR. For
-  each issue on the single-issue path:
-  - it gets its own worktree `.worktrees/issue-<N>-<slug>` on
-    `feature/<N>-<slug>` from `origin/develop`, and runs the ordinary
-    single-issue path from [Preflight](#preflight) step 7;
-  - its finished batch commit may be cherry-picked onto that branch with
-    `vrg-git cherry-pick <sha>` when it applies cleanly. The issue then
-    gets a full merge review as a fresh review, since its old record does
-    not carry over to the new base. A pick that conflicts is aborted with
-    `vrg-git cherry-pick --abort`, and the issue is redone in its own
-    worktree.
-
-  The batch worktree and branch are removed under step 5 below, once
-  every such issue's work is carried over or deliberately dropped.
-
-In a batch that holds a release group, every choice moves whole groups
-and standalone tasks, and the stop offers only what it can do that way:
-
-- **Check first.** Before any reset, run
-  `vrg-pr-workflow batch-extract --check --issue <N> [--issue <M> ...]`
-  with the set the ruling would send out: the stopped issue for extract,
-  the stopped issue and every issue after it for handoff, every issue for
-  unbatch. It is read-only and prints `{"ok", "split", "remaining"}` as
-  JSON, exiting 0 when ok and 1 otherwise. `batch-extract` repeats the
-  check and refuses a split as a backstop, naming the group.
-- **Extract, handoff and unbatch** are offered only when the check is ok.
-  A stop that would split a group is never offered, whether the stopped
-  task is grouped or standalone.
-- **A group change** is the other way to act on a stop. Record it with
-  `vrg-release-group set --epic <ref> --group <G> --member <ref>` (repeat
-  `--member` for each member), or `vrg-release-group dissolve --epic <ref>
-  --group <G>`, each with `--reason "<one line>"` and `--at-batch-stop`.
-  `vrg-release-group list --epic <ref>` reads the groups. The group change
-  is followed by the action the human rules.
-- **No command adds an issue to a running batch.** So a group change at a
-  batch stop that adds a member, a split included, is always followed by
-  `unbatch`, never by joining the running batch.
-
-The stop's reason names what was found (for example, the fourth member
-depends on a feature planned later in the epic). The human rules the stop,
-as at every batch stop. A group change needs no approval while the
-membership is open, but once the batch has started any change stops for
-the human, and its Reason line is required. Membership freezes at
-report-ready. A change after that takes the PR back (`vrg-pr-workflow
-unfreeze` before submit, closing the PR after it) and always stops for the
-human.
-
-The issues after the stopped one have no work yet, so an extraction only
-ever discards the work of the stopped issue. Resetting to the last kept
-issue's commit keeps every finished issue you keep, whether or not the
-issues after the stopped one stay in the batch. **Extracting an issue**
-discards its work and returns it to its epic as an ordinary open task:
-
-1. In the batch worktree, discard everything after the last finished
-   issue you keep (its commit, or `base_sha` when you keep none),
-   committed or not:
-
-   ```bash
-   vrg-git reset --hard <last kept finished issue's commit>
-   vrg-git clean -fd
-   ```
-
-2. From the main clone, `vrg-pr-workflow batch-extract --issue <N>`. It
-   rewrites every other member's marker without the issue (removing the
-   last one's when fewer than two remain) and removes the issue's whole
-   `issue-implement/<N>/` directory, its `merge-review/` included. It
-   refuses while a `security-*.md` details file is under that directory:
-   record that finding first, as the refusal says. On any other refusal,
-   show its output and stop.
-3. Post the comment the human approved (in the session, or in your
-   dispatch prompt) on the issue, saying why it was pulled.
-4. For a collision, add `Blocked-by: <owner>/<repo>#<M>` to the issue
-   body's `## Dependencies` section, `<M>` the batch issue it collided
-   with, so it is not picked up until the batch has merged. Take the body
-   from `vrg-issue-read '<owner>/<repo>#<N>' --json` (its `issue.body`),
-   with [Preflight](#preflight) step 5's exit codes, write the edited body
-   to a scratch file and apply it with
-   `vrg-gh issue edit <N> --repo <owner>/<repo> --body-file <file>`.
-5. **Remove the batch worktree when no work is left in it**: when you
-   reset to `base_sha` in step 1 and `batch-extract` has left fewer than
-   two issues in the batch (an extraction of the batch's first issue
-   with one issue left). An unbatch that restarts a group as a batch
-   keeps the finished commits on the branch, so this removal does not
-   apply to it. An unbatch that sends every issue to the single-issue
-   path does remove it, once each such issue's work is on its own branch
-   (carried over or redone there) or the human ruled it dropped. When
-   the removal applies, an issue still in the batch has no commit, so no
-   later run could find the worktree by its subject
-   ([Finding its worktree](#a-batch-left-with-one-issue)), and the
-   worktree would be stranded. From the main clone, check that it holds
-   no edit and no commit, then remove it and its branch:
-
-   ```bash
-   (cd .worktrees/issue-<M>-batch-<slug> && vrg-git status --porcelain)
-   vrg-git log --oneline origin/develop..feature/<M>-batch-<slug>
-   vrg-git worktree remove .worktrees/issue-<M>-batch-<slug>
-   vrg-git branch -D feature/<M>-batch-<slug>
-   ```
-
-   The status check must print nothing in either case. After an
-   extraction the log check must print nothing too. After an unbatch the
-   log check lists the batch's commits that were carried over, so each
-   commit it lists must either be present on its issue's own branch
-   (carried over, or redone there; check with
-   `vrg-git log --oneline origin/develop..feature/<N>-<slug>`) or be
-   ruled dropped by the human. If any check shows otherwise or fails, or
-   `worktree remove` refuses, stop and ask the human: never pass
-   `--force`, and never remove a worktree holding uncommitted edits or
-   unaccounted commits. An issue left in the batch is then an ordinary
-   open task. If the human ruled that the batch goes on with it, run it
-   as a single issue from [Preflight](#preflight) step 7, in a new
-   worktree of its own.
-6. Record the ruling as §1.7 says.
-
-### A batch left with one issue
-
-A batch left with one issue is a single-issue run from then on, under
-the rules above it,
-[Resolving conflicts with the base branch](#resolving-conflicts-with-the-base-branch)
-included: `batch-extract` has removed its marker, and the PR is an
-ordinary one, squash-merged. If its merge review has not closed yet,
-rebase it onto `origin/develop` first; if it has, hand it off as it is,
-since a rebase would move the `HEAD` its review judged.
-
-Its work stays in the batch worktree, on the batch branch
-(`.worktrees/issue-<M>-batch-<slug>` on `feature/<M>-batch-<slug>`, `<M>`
-the batch's first issue when it started). Never rename or move them, even
-when `<M>` is an extracted issue. The issue's first commit keeps the batch
-form, a subject ending in a space and `(#<N>)`: a finished issue's folded
-commit already has it. That subject is the record every later run finds
-the worktree by. A batch left with one issue that has no work yet keeps
-no batch worktree: step 5 of extracting an issue
-([Batch stops](#batch-stops)) removes it, and the issue runs as an
-ordinary single issue in a worktree of its own.
-
-**Finding its worktree.** No marker names the worktree once the batch has
-collapsed, so find it from git, never from a name held in memory or in a
-prompt. From the main clone, list the worktrees with
-`vrg-git worktree list`, and for each one on a `feature/<M>-batch-<slug>`
-branch check whether that branch carries a commit for the issue:
-
-```bash
-vrg-git log --format=%s origin/develop..feature/<M>-batch-<slug> | grep -E ' \(#<N>\)$'
-```
-
-The one batch worktree that does is the issue's worktree. A member of a
-live batch never reaches this lookup (its marker sends it to
-[Resuming a batch](#resuming-a-batch)), and an extracted issue's commits
-were discarded, so no other batch branch carries the issue. If none does,
-the issue has no worktree; if more than one does, stop and ask the human.
-Use this lookup wherever this skill works in the task's existing worktree
-(Preflight step 6, with or without a merge-review directory, and a re-run
-of `report-ready`), and in
-[Starting a batch](#starting-a-batch), where a match means a single-issue
-run of the issue is under way.
-
-**Its handoff** is a single issue's:
-[Record the PR metadata](#record-the-pr-metadata-and-hand-off) from the
-batch worktree, with the one `--issue <N>`, and the default linkage. The
-`vrg-submit-pr` takes the batch branch as it is: one issue makes
-it an ordinary PR, with one linkage line, and it squash-merges through
-auto-merge once its CI is green.
-
-### Handing off a batch
-
-Hand off once every issue in the list is finished. The rule that every
-`report-ready` follows a merge review that ended `eligible` or
-`not-eligible` at the `HEAD` it reports holds per issue: each issue's
-merge review ends at that issue's unfolded head, and the fold that
-follows only combines that issue's own commits, leaving its tree
-unchanged, so no review is re-run after that fold. A later fix to a
-finished issue's commit is different: its issue and every later one are
-reviewed again
-([A fix to a finished issue](#a-fix-to-a-finished-issue)), and
-`vrg-pr-workflow batch-gates` must report every commit covered before
-`report-ready`.
-
-Run `report-ready` once, naming every issue in the list's order:
-
-```bash
-vrg-pr-workflow report-ready --issue <N1> --issue <N2> … \
-  --title "<conventional-commit title for the batch>" \
-  --summary "<one substantive sentence: what the batch changes and why>" \
-  --notes "<reviewer-relevant notes>"
-```
-
-It runs the hard rules and the one-commit-per-issue check before anything
-is pushed, records the ordered list, and removes the batch markers. The
-`--notes` carry each issue's eligibility line, exactly as its merge review
-gave it, prefixed with its ref (`#<N>: Merge review: done: …`), then the
-rest as for a single issue. Then delete each issue's `merge-review/`
-directory, and its `issue-implement/<N>/` if then empty, as
-[Record the PR metadata](#record-the-pr-metadata-and-hand-off) says: each
-issue keeps its `writer-commits` ledger there, so its `rmdir` is skipped
-until the merge. The
-freeze, the push outcomes, the submit and the watch are as for a
-single issue (or, for a batch held for a coordinated release, as
-[Submit and watch to the merge](#submit-and-watch-to-the-merge) says),
-except that the batch PR rebase-merges through auto-merge,
-so each issue's commit lands on `develop` as it is.
+See [What to batch](references/batch-mode.md#what-to-batch).
 
 ## Notes
 

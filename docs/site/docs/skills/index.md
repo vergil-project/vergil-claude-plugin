@@ -301,7 +301,7 @@ ruling.
 
 It may batch independent ready code tasks of one epic and repo into one
 `issue-implement` run, under the rules in that skill's
-[What to batch](https://github.com/vergil-project/vergil-claude-plugin/blob/develop/skills/issue-implement/SKILL.md#what-to-batch),
+[What to batch](https://github.com/vergil-project/vergil-claude-plugin/blob/develop/skills/issue-implement/references/batch-mode.md#what-to-batch),
 and dispatches the batch to one sub-agent with the batch form of the
 prompt contract. Each dispatch's Agent `description` names its task and
 issue(s) (`Task <id> <owner>/<repo>#<N>`, or

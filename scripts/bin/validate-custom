@@ -2,8 +2,9 @@
 # validate-custom — repo-local validation hook discovered by
 # vrg-validate. Checks every skill's SKILL.md frontmatter, the tool sets
 # of the merge reviewer and the implementer, every agent's model pin
-# against the model map and the git mode of every hook script, then runs
-# the hook test suites under hooks/tests/.
+# against the model map, the git mode of every hook script and every
+# markdown link in the plugin, then runs the hook test suites under
+# hooks/tests/.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -292,6 +293,9 @@ check_agent_models "$ROOT" || status=1
 
 echo "Running: hook script mode check"
 check_hook_modes "$ROOT" || status=1
+
+echo "Running: markdown link check"
+python3 -I "$ROOT/tools/check_markdown_links.py" || status=1
 
 for t in "$ROOT"/hooks/tests/*.test.sh; do
 	echo "Running: $t"
