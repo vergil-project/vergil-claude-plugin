@@ -14,37 +14,6 @@ source "$ROOT/scripts/lib/frontmatter.sh"
 
 status=0
 
-# Print the value of top-level frontmatter key $2 in file $1, with
-# surrounding quotes removed. A block scalar (`key: >` or `key: |`) yields
-# its first non-empty indented line. Prints nothing when the key is absent
-# or empty.
-frontmatter_value() {
-	awk -v key="$2" '
-		NR == 1 { next }
-		/^---[[:space:]]*$/ { exit }
-		block {
-			if ($0 ~ /^[[:space:]]+[^[:space:]]/) {
-				sub(/^[[:space:]]+/, "")
-				print
-				exit
-			}
-			if ($0 ~ /^[^[:space:]]/) { exit }
-			next
-		}
-		index($0, key ":") == 1 {
-			v = substr($0, length(key) + 2)
-			sub(/^[[:space:]]+/, "", v)
-			sub(/[[:space:]]+$/, "", v)
-			if (v ~ /^[>|][-+]?$/) { block = 1; next }
-			if (v ~ /^".*"$/ || v ~ /^'"'"'.*'"'"'$/) {
-				v = substr(v, 2, length(v) - 2)
-			}
-			if (v != "") { print v }
-			exit
-		}
-	' "$1"
-}
-
 # Every skills/<dir>/ must hold a SKILL.md, and every agents/<name>.md
 # is checked too. Each file's YAML frontmatter must parse (see
 # scripts/lib/frontmatter.sh) with a `name` equal to the skill's
@@ -82,28 +51,24 @@ check_skill_frontmatter() {
 	return "$rc"
 }
 
-# agents/<agent>.md must exist with YAML frontmatter whose `tools` is
-# exactly $2. Pins an agent's tool set, so a tool cannot be added to a
-# deliberately restricted agent without this check failing.
+# $3/agents/<agent>.md ($3 defaulting to the repo) must exist with YAML
+# frontmatter whose `tools` is exactly $2, written as a comma-separated
+# string or a YAML list. Pins an agent's tool set, so a tool cannot be
+# added to a deliberately restricted agent without this check failing. A
+# second `tools` key, which could widen the set, is rejected by
+# frontmatter_parse.
 check_agent_tools() {
-	local agent="$1" expected="$2" file tools
+	local agent="$1" expected="$2" root="${3:-$ROOT}" file tools
 	file="agents/$agent.md"
-	if [[ ! -f "$ROOT/$file" ]]; then
+	if [[ ! -f "$root/$file" ]]; then
 		echo "ERROR: $file: missing" >&2
 		return 1
 	fi
-	if [[ "$(head -n 1 "$ROOT/$file")" != "---" ]] ||
-		[[ "$(tail -n +2 "$ROOT/$file" | grep -c '^---[[:space:]]*$' || true)" -lt 1 ]]; then
-		echo "ERROR: $file: no YAML frontmatter (must open and close with ---)" >&2
+	frontmatter_parse "$root/$file" "$file" || return 1
+	if ! tools="$(frontmatter_list_field tools)"; then
+		echo "ERROR: $file: frontmatter 'tools' is missing or is neither a string nor a list" >&2
 		return 1
 	fi
-	# frontmatter_value reads the first `tools:` line only; a second one
-	# could override it when the agent loads, so exactly one must exist.
-	if [[ "$(awk 'NR == 1 { next } /^---[[:space:]]*$/ { exit } /^tools:/' "$ROOT/$file" | wc -l)" -ne 1 ]]; then
-		echo "ERROR: $file: frontmatter must have exactly one 'tools' line" >&2
-		return 1
-	fi
-	tools="$(frontmatter_value "$ROOT/$file" tools)"
 	if [[ "$tools" != "$expected" ]]; then
 		echo "ERROR: $file: frontmatter 'tools' is '$tools', must be exactly '$expected'" >&2
 		return 1
@@ -136,10 +101,11 @@ model_map_agent_rows() {
 	' "$1"
 }
 
-# Every $1/agents/<agent>.md must pin its model: exactly one frontmatter
-# `model:` line whose value is haiku, sonnet, opus or inherit, and one row
-# in the model map's agents table ($1/docs/site/docs/agents/models.md)
-# whose first cell is `vergil:<agent>` and whose Model cell is the same
+# Every $1/agents/<agent>.md must pin its model: one frontmatter `model:`
+# key (the parser rejects a duplicate) whose value is haiku, sonnet, opus
+# or inherit, and one row in the model map's agents table
+# ($1/docs/site/docs/agents/models.md) whose first cell is `vergil:<agent>`
+# and whose Model cell is the same
 # value. `inherit` also needs a non-empty Reason cell. Every `vergil:` row
 # of the table must name an existing agent file.
 check_agent_models() {
@@ -156,21 +122,16 @@ check_agent_models() {
 		file="agents/$agent.md"
 		agents=$((agents + 1))
 		seen="$seen$agent "
-		if [[ "$(head -n 1 "$root/$file")" != "---" ]] ||
-			[[ "$(tail -n +2 "$root/$file" | grep -c '^---[[:space:]]*$' || true)" -lt 1 ]]; then
-			echo "ERROR: $file: no YAML frontmatter (must open and close with ---)" >&2
+		# frontmatter_parse rejects a missing block and a duplicated key
+		# (a second `model:` could override the pin when the agent loads).
+		if ! frontmatter_parse "$root/$file" "$file"; then
 			rc=1
 			continue
 		fi
-		# frontmatter_value reads the first `model:` line only; a second
-		# one could override it when the agent loads.
-		count="$(awk 'NR == 1 { next } /^---[[:space:]]*$/ { exit } /^model:/' "$root/$file" | wc -l | tr -d ' ')"
-		if [[ "$count" -ne 1 ]]; then
-			echo "ERROR: $file: frontmatter must have exactly one 'model' line (found $count)" >&2
-			rc=1
-			continue
+		model=""
+		if [[ "$(frontmatter_field model tag)" == "!!str" ]]; then
+			model="$(frontmatter_field model '.')"
 		fi
-		model="$(frontmatter_value "$root/$file" model)"
 		case "$model" in
 		haiku | sonnet | opus | inherit) ;;
 		*)
