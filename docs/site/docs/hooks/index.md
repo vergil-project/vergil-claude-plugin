@@ -355,8 +355,8 @@ ends, `<id>` being any token without spaces:
 ```text
 ^Task [^ ]+ [A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+#[0-9]+$
 ^Task [A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+#[0-9]+$
-^Batch [^ #][^ ]*( #[0-9]+)+$
-^Batch( #[0-9]+)+$
+^Batch [^ #][^ #]* [A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+#[0-9]+( #[0-9]+)*$
+^Batch [A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+#[0-9]+( #[0-9]+)*$
 ```
 
 The hook denies the call when:
@@ -586,8 +586,9 @@ Code draws them.
 forms, matched exactly, since the
 [`guard-task-dispatch`](#guard-task-dispatch) hook keys on them:
 `Task <id> <owner>/<repo>#<N>` for one task,
-`Batch <id>/<id>… #<N1> #<N2>…` for a batch, and the same without the
-ID for a task with no
+`Batch <id>/<id>… <owner>/<repo>#<N1> #<N2>…` for a batch (its repo
+named once, on the first member's full reference), and the same
+without the ID for a task with no
 plan task ID (an ad-hoc task, say); see its
 [Work the runnable frontier](https://github.com/vergil-project/vergil-claude-plugin/blob/develop/skills/epic-implement/SKILL.md#2-work-the-runnable-frontier)
 section. The label leads with the task when its ID is an optional letter, digits
