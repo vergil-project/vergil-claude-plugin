@@ -71,7 +71,7 @@ paad usage policy and deviations:
 
 ## Validation in this repo
 
-The repo's custom validator, `scripts/bin/validate-custom`, makes five
+The repo's custom validator, `scripts/bin/validate-custom`, makes six
 checks: every `skills/*/SKILL.md` and `agents/*.md` has frontmatter that
 parses as YAML (with `yq`, in `scripts/lib/frontmatter.sh`), with no
 duplicated top-level key, a `name` matching its skill directory or agent
@@ -84,8 +84,9 @@ Write, Glob, Grep, Bash` (a string or a YAML list, read by the same
 parser); every `agents/*.md` pins one allowed `model:`
 that matches its row in the model map, `docs/site/docs/agents/models.md`;
 every hook script `hooks/hooks.json` names is
-tracked at git mode `100755`; and the hook test suites under `hooks/tests/`
-pass. It is part of the `vrg-validate`
+tracked at git mode `100755`; every link and anchor in the plugin's markdown
+resolves (`tools/check_markdown_links.py`); and the hook test suites under
+`hooks/tests/` pass. It is part of the `vrg-validate`
 pipeline locally and also runs in PR CI as the `quality / custom` job (from
 vergil-actions v2.1.58). Its log is kept as `quality-custom.log` in the
 `quality / evidence` artifact.

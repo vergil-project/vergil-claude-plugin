@@ -567,4 +567,4 @@ While executing the attack order:
 
 ## Authoring skill descriptions — the `description` is the trigger
 
-Skill authoring guidance, descriptions included, lives in the [Superpowers usage policy](../superpowers-policy.md#4-writing-skills-as-the-reference).
+Skill authoring guidance, descriptions included, lives in the [Superpowers usage policy](../superpowers-policy.md#4-writing-skills-as-the-reference). The `references/` convention (detail only some runs need goes in `skills/<skill>/references/`, one level deep) is in the same policy section and in the skills reference's [How skills work — technical](../site/docs/skills/index.md#how-skills-work--technical).
