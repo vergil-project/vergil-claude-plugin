@@ -1,6 +1,6 @@
 ---
 name: fixture-run
-description: "File a fixture run — the change, release and validation trio that drives one language fixture repo through Vergil's full cycle (change → PR → merge → release → validate) against a released Vergil change. Use when an epic's plan seeds a fixture run (\"file the fixture runs\", \"run fixture-run for python-lib\", \"seed the Rust fixture runs\"), invoked as `fixture-run <epic-ref> <fixture>[,<fixture>…] --validates <what> --after <owner/repo#N> [--after …]`. It files tasks only, one trio per fixture, and prints their refs; it never runs them. Refuses a run without `--after`. Run as the vergil-user agent."
+description: "Use when an epic's plan seeds a fixture run (\"file the fixture runs\", \"run fixture-run for python-lib\", \"seed the Rust fixture runs\"): the change, release and validation trio that drives one language fixture repo through Vergil's full cycle (change → PR → merge → release → validate) against a released Vergil change. Invoked as `fixture-run <epic-ref> <fixture>[,<fixture>…] --validates <what> --after <owner/repo#N> [--after …]`. It files tasks only, one trio per fixture, and prints their refs; it never runs them. Refuses a run without `--after`. Run as the vergil-user agent."
 ---
 
 # Fixture run
