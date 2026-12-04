@@ -362,7 +362,7 @@ one can merge unreviewed or unchecked code, because auto-merge stays on.
    one, you fix it.
 2. **Merge-review every fix but a routine rebase.** Run the
    **`merge-review`** skill (`vergil:merge-review`) through its
-   [Fix to an open PR](../merge-review/SKILL.md#fix-to-an-open-pr) entry,
+   [Fix to an open PR](../merge-review/references/fix-to-an-open-pr.md#fix-to-an-open-pr) entry,
    from the worktree, giving it the task issue `<ref>`, the PR's URL and
    this run's writer input, forwarded as it came (writer, or none). Its
    fix step then follows that input. On
