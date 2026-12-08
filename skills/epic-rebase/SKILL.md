@@ -475,6 +475,20 @@ exit 0 is required, otherwise go back to
   documents), so the issues match the newly approved plan, then pushes and
   finalizes.
 
+**The closing report.** Once the docs PR has merged and the rebase task is
+closed, the run's final message says the rebase is done and hands the human
+back to `epic-implement` on the rebased epic, giving the command in a block
+of its own:
+
+```text
+/vergil:epic-implement <owner>/<repo>#<M>
+```
+
+`<owner>/<repo>#<M>` is the epic ref. The message says that `epic-implement`
+works out the next task and starts it; the run names no task to start and
+starts none itself. If the run ends any other way (a stop, a held PR), the
+report says so and gives no `epic-implement` hand-back.
+
 ## Resuming
 
 There is no stage checklist. A run on an epic with an open rebase task

@@ -471,7 +471,8 @@ verdict: `no effect`, `wording`, `premise` or `done elsewhere`.
   human confirm them and apply them: the epic body sync, task rewrites,
   closures as not planned and new tasks, each recorded in a `Rebase apply:`
   comment. The docs PR is submitted and watched to the merge, and its merge
-  closes the rebase task.
+  closes the rebase task. The run ends by handing the human back to
+  `/vergil:epic-implement <epic-ref>`.
 
 A security finding in a rebase round stops the run for the human, and the
 run neither resumes nor submits while an advisory still tracks the rebase
