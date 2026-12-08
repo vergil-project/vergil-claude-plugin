@@ -73,6 +73,19 @@ order, each written from what you found and what the human approved:
 - `## Acceptance`: the criteria a `SUCCESS` outcome must meet.
 - `## Human-run steps` (deployment only, optional): each step that refuses
   the agent identity, with its paste-ready command.
+- `## Time limit` (live-change only, optional): a time limit the procedure
+  names.
+- `## Backout` (live-change deployment only, required): how the whole task
+  is undone.
+
+A live-change task is one marked `Mode: live-change`, the line alone in its
+`## Intro`. Its `## Procedure` is written in the step form (`Agent:`,
+`Host check:`, and `Owner:` with its `Check:` and `Rollback:`, plus `For
+each` to repeat an owner step per item). The marker, the step form and the
+two sections above are defined in
+[Live-change mode](../../issue-validate/references/operational-task-lifecycle.md#live-change-mode),
+with [the marker and the step form](../../issue-validate/references/operational-task-lifecycle.md#the-marker-and-the-step-form);
+write them from there, not from this list.
 
 `vrg-issue-create` keeps the scaffold's frame around them (the kind's
 label, the headings and the SUCCESS/FAILURE results template), and refuses
