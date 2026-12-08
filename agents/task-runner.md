@@ -33,11 +33,11 @@ section governs, and nothing here overrides it.
 
 After a green writer result, the run runs checks 1 to 4 of the writer's result
 (its own `vrg-validate` included), then writes the writer-commits ledger line
-with `vrg-writer-ledger add` before any stop, so a stop on a writer item never
-leaves a commit without its line. It then runs check 5 with
-`vrg-writer-ledger check`. Every non-review item it posts is posted with
-`vrg-non-review-item post`, which assigns the next `N0.<i>` ID (`next-id`
-prints the ID it would get), before the post. This paragraph adds no rule of
+with `(cd <worktree> && vrg-writer-ledger add ...)` before any stop, so a stop
+on a writer item never leaves a commit without its line. It then runs check 5
+with `(cd <worktree> && vrg-writer-ledger check ...)`. Every non-review item it
+posts is posted with `vrg-non-review-item post`, which assigns the next `N0.<i>`
+ID (`next-id` prints the ID it would get), before the post. This paragraph adds no rule of
 its own: the skill governs,
 through its
 [check the writer's result](../skills/issue-implement/SKILL.md#check-the-writers-result),
