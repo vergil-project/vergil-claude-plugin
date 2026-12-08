@@ -113,11 +113,16 @@ review under way.
 
 `vrg-writer-ledger add` is the only way the driver writes a line. It
 takes the task's issue, the kind and one or more commits, each an ancestor
-of `HEAD`, and reads each commit's subject from git:
+of `HEAD`, and reads each commit's subject from git.
+
+Run `add` and `check` in the task's worktree, through a subshell, never from
+the main clone. Each commit must be an ancestor of the shell's `HEAD`, and the
+main clone's `HEAD` is `develop`, so run there they fail with "not an ancestor
+of HEAD". The state directory stays the main clone's; the tool finds it itself.
 
 ```bash
-vrg-writer-ledger add --issue '<owner>/<repo>#<N>' --kind writer \
-  --commit <SHA> [--commit <SHA> ...]
+(cd <worktree> && vrg-writer-ledger add --issue '<owner>/<repo>#<N>' --kind writer \
+  --commit <SHA> [--commit <SHA> ...])
 ```
 
 Each line records one commit, tab separated, as `<kind>`, `<sha>` and
@@ -128,13 +133,13 @@ its line as it is.
 
 Nothing else writes the lines:
 
-- **`writer`:** `vrg-writer-ledger add --kind writer` for every commit the
+- **`writer`:** `(cd <worktree> && vrg-writer-ledger add --kind writer ...)` for every commit the
   writer's `Commits:` line names, run once checks 1 to 4 pass, never
   before. The line is written first, before anything else is done with the
   result: before any `Beyond the issue:` post or stop, any non-review item
   and any merge-review stop. A `stuck` result or a failed check writes no
   line.
-- **`security-fix` or `rebase`:** `vrg-writer-ledger add --kind security-fix`
+- **`security-fix` or `rebase`:** `(cd <worktree> && vrg-writer-ledger add --kind security-fix ...)`
   or `--kind rebase` for each commit the driver makes under the
   [driver-work marker](#resume), run when it commits. The `security-fix`
   kind covers the fix of a `security`-labelled task as well as a security
@@ -168,8 +173,8 @@ rebase starts, so an abort can be checked against it.
    recorded commit. Then retry the rebase from its start, once. Never
    continue past the error. A second failure stops the run for the human.
 2. **Every commit is accounted for.** Once the rebase has finished, run
-   `vrg-writer-ledger check --issue '<owner>/<repo>#<N>'
-   --base origin/develop --after-rebase`. The check skips `fixup!` subjects,
+   `(cd <worktree> && vrg-writer-ledger check --issue '<owner>/<repo>#<N>'
+   --base origin/develop --after-rebase)`. The check skips `fixup!` subjects,
    because fixups are always folded before handoff and their content lands in
    the folded commit. Every other `writer`, `security-fix` and `rebase` subject
    in the [writer-commits ledger](#the-writer-commits-ledger) must still be

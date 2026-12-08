@@ -480,11 +480,15 @@ Check the result before anything else reads it, merge review included. Before ac
 5. **Every commit is the writer's or an exception's:** once checks 1 to 4
    pass, the driver appends the writer lines to the task's
    [writer-commits ledger](references/writer-recovery.md#the-writer-commits-ledger) with
-   `vrg-writer-ledger add`. Then
-   `vrg-writer-ledger check --issue '<owner>/<repo>#<N>' --base <base>`
+   `(cd <worktree> && vrg-writer-ledger add ...)`. Then
+   `(cd <worktree> && vrg-writer-ledger check --issue '<owner>/<repo>#<N>' --base <base>)`
    requires every commit in `<base>..HEAD` to be accounted for by a line
    of that ledger, matched by subject, not SHA, since a fold or rebase
-   rewrites SHAs (a `fixup!` commit matches by its own subject). On a batch,
+   rewrites SHAs (a `fixup!` commit matches by its own subject). Both
+   commands run in the task's worktree, never from the main clone: they
+   test each commit as an ancestor of the shell's `HEAD`, and the main
+   clone's `HEAD` is `develop`, so run there they fail with "not an
+   ancestor of HEAD". On a batch,
    one check repeats `--issue` for every issue of the batch, over the batch's
    fold base. A `writer` line accounts
    for a commit the writer's `Commits:` line names. A `security-fix` or
@@ -504,8 +508,9 @@ Check the result before anything else reads it, merge review included. Before ac
 
 **The order after a green result.** Once the writer's result is green, the
 driver runs checks 1 to 4, then writes the ledger line with
-`vrg-writer-ledger add` ([below](references/writer-recovery.md#the-writer-commits-ledger)), then runs
-check 5 with `vrg-writer-ledger check` against that ledger.
+`(cd <worktree> && vrg-writer-ledger add ...)` ([below](references/writer-recovery.md#the-writer-commits-ledger)),
+then runs check 5 with `(cd <worktree> && vrg-writer-ledger check ...)`, both in the worktree,
+against that ledger.
 Only then does it post any `Beyond the issue:` item and stop, or go on to
 merge review. The ledger line is written first, before any stop: a
 `Beyond the issue:` stop, a non-review item or a merge-review stop. A run
