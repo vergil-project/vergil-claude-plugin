@@ -1,4 +1,4 @@
-# Standard Tooling Plugin Repository Standards
+# Vergil Claude Plugin Repository Standards
 
 ## Table of Contents
 
