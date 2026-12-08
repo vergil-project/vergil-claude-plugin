@@ -156,6 +156,26 @@ created at mode `600`.
   comment did not post: post the result comment first, then close again.
   Never get around it with another close reason.
 
+  Once the close has succeeded, run the security-records sync as a step of
+  its own. It is an org-wide pass that sets a paired draft security advisory
+  to closed when every issue it tracks is closed as completed, so a
+  validation task that closes the last open tracking issue does not leave
+  its advisory in draft. No schedule runs it, so this step is the only
+  place it runs on this path.
+
+  ```bash
+  vrg-security-record sync
+  ```
+
+  Run it only after a SUCCESS close has succeeded, never on FAILURE, where
+  the task stays open. The close stands whatever the sync does. If the sync
+  exits non-zero (a broken pair, an untrusted issue body, or a failed pass),
+  show its output and name the failure in your final report. Never retry it
+  with other flags, and never close an advisory by hand. Its output names
+  GHSA IDs, refs and states only, so it is safe to relay. The sync needs
+  advisory read/write on `<org>/.github`; the run is the user agent's to
+  make, since no schedule runs it.
+
 - **FAILURE →** do **not** close. Leave this task — and its epic — open, and file
   follow-on fix task(s) under the same epic:
 
