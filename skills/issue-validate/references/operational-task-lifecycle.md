@@ -8,8 +8,14 @@ kind-specific concerns.
 
 ## Invariants (every operational kind)
 
-- **Not PR-workable.** No worktree, no commits, no PR; `vrg-submit-pr` and
-  `vrg-pr-workflow report-ready` refuse an operational-labelled issue.
+- **Not PR-workable.** No worktree, no PR; `vrg-submit-pr` and
+  `vrg-pr-workflow report-ready` refuse an operational-labelled issue. The run
+  makes no commit through the Vergil tooling to a tracked repository; ad hoc
+  commits (working notes, documentation, decision records and raw evidence) are
+  allowed only to a local repository with no `vergil.toml` in its ancestry and
+  no remote, which the task's `## Procedure` names, made with raw
+  `git -C <that repository>`, and only after the
+  [check](#ad-hoc-commits-to-a-local-repository) below passes.
 - **Closes only on success**, recorded as an `Outcome: SUCCESS` comment.
 - **Gates the epic** by staying open — an open operational child holds the epic
   until it succeeds.
@@ -99,6 +105,19 @@ never runs alongside another run of the same task. A ruling that could not
 be carried out gets no ruling line: keep its details and report it as
 still waiting
 ([doctrine §1.7](../../../docs/paad-review-doctrine.md#17-creating-issues)).
+
+## Ad hoc commits to a local repository
+
+Before any ad hoc commit (the kind the
+[Not PR-workable](#invariants-every-operational-kind) invariant allows), the
+run checks the repository the task's `## Procedure` names, and both checks must
+pass:
+
+1. Walk up from that repository to `/`. No `vergil.toml` may exist in the
+   repository or in any ancestor directory.
+2. `git -C <repo> remote` must print nothing.
+
+Either check failing stops the run, with no commit.
 
 ## Out of band
 
