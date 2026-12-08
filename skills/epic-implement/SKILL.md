@@ -214,6 +214,13 @@ says, and reports how it ended: merged, or the stop it ended on. Per-issue workt
 (`.worktrees/issue-<N>-<slug>`) and branches (`feature/<N>-<slug>`) are naturally
 unique, so parallel efforts never collide.
 
+**Dispatch task runs with the Agent tool, never through the Workflow tool.**
+A task run dispatches sub-agents of its own (the writer and the merge
+reviewer), and an agent started by the Workflow tool has no Agent tool, so
+its merge review cannot start. `issue-implement` and `merge-review` stop with
+a message naming this when the tool is missing; a run that stopped that way
+is re-dispatched as a plain `vergil:task-runner` agent.
+
 **Name the task in the Agent `description`.** Every Agent call that
 dispatches a task run, a re-dispatch included (with rulings, a human
 response or the output of human-run steps), passes a `description` that
