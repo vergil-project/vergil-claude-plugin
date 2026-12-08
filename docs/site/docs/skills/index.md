@@ -477,7 +477,9 @@ A security finding in a rebase round stops the run for the human, and the
 run neither resumes nor submits while an advisory still tracks the rebase
 task. `merge-review` reads the rebase task's design sources from the branch
 (`vrg-design-sources fetch --rev HEAD`), and `pr-repair` runs the design guard
-before any push on its PR.
+before any push on its PR. After each review round and each stage stop, the run
+recommends a `/clear` and a re-run of the skill, since context grows across a
+long rebase.
 
 **When to use.** "Rebase epic `<ref>`", "refresh this epic's spec and plan",
 "bring the plan up to date", "the plan is stale".
