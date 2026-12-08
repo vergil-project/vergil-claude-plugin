@@ -24,10 +24,8 @@ fi
 
 hook_input_command
 command="$HOOK_COMMAND"
-stripped=$(strip_quoted_segments "$command")
-
-if echo "$stripped" | grep -qE '(^|[;&|({]\s*)vrg-submit-pr(\s|$)'; then
-  if echo "$command" | grep -qiE -- '--linkage\s+(Fixes|Closes|Resolves)\b'; then
+if command_invokes "$command" vrg-submit-pr ''; then
+  if echo "$command" | grep -qiE -- "--linkage(\\s+|=)[\"']?(Fixes|Closes|Resolves)\\b"; then
     jq -n '{
       hookSpecificOutput: {
         hookEventName: "PreToolUse",

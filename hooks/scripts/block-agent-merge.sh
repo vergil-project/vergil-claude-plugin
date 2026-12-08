@@ -29,12 +29,14 @@ fi
 
 hook_input_command
 command="$HOOK_COMMAND"
-stripped=$(strip_quoted_segments "$command")
-
 is_merge_command=false
 
-if echo "$stripped" \
-     | grep -qE '(^|[;&|({]\s*)gh\s+pr\s+(merge(\s|$)|review\s+.*(--approve|(\s|^)-a(\s|$)))'; then
+if command_invokes "$command" gh 'pr[[:space:]]+merge'; then
+  is_merge_command=true
+fi
+
+if command_invokes "$command" gh \
+  'pr[[:space:]]+review[[:space:]]+(.*[[:space:]])?(--approve|-a)'; then
   is_merge_command=true
 fi
 
@@ -55,11 +57,10 @@ if gh_api_targets "$command" '/pulls/[0-9]+/reviews/[0-9]+/events' \
 fi
 
 # GraphQL mutations that merge a PR or approve one. The mutation text sits
-# inside a quoted argument, so it is read from the raw command; `gh api
-# graphql` itself is matched on the stripped one.
-if echo "$stripped" | grep -qE 'gh\s+api\s+(.*\s)?graphql(\s|$)' \
-  && echo "$command" \
-    | grep -qE 'mergePullRequest|addPullRequestReview|submitPullRequestReview'; then
+# inside a quoted argument, so it is read from the raw command, and so is
+# the endpoint (`gh api 'graphql'` strips to `gh api ""`): any `gh api`
+# call whose text names one is denied (#1698).
+if gh_api_names_mutation "$command"; then
   is_merge_command=true
 fi
 

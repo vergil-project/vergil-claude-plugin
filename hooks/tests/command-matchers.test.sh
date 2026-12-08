@@ -43,7 +43,7 @@ T_NAME=(
   "rgc row 8: single quotes nesting double quotes"
   "rgc row 9: escaped double quotes"
   "rgc row 10: unbalanced quote, separator in span (accepted FP)"
-  "rgc row 13: keyword position (accepted FN gap)"
+  "rgc row 13: keyword position (closed gap, #1698)"
   "rgc row 14: unbalanced quote, no separator"
   "pr-create: plain invocation"
   "pr-create: quoted body prose (#450 shape)"
@@ -174,7 +174,7 @@ T_EXPECT=(
   "allow"
   "allow"
   "deny"
-  "allow"
+  "deny"
   "allow"
   "deny"
   "allow"
@@ -399,6 +399,80 @@ api_case "agent-merge: graphql read query allowed" "$AM" \
   "gh api graphql -f query='query { viewer { login } }'" allow
 api_case "agent-merge: quoted body citing the call allowed" "$AM" \
   "vrg-gh issue create --title t --body \"policy:${NL}gh api repos/o/r/pulls/5/merge -X PUT\"" allow
+
+# Compound and wrapped forms (#1698): the matchers read command position,
+# not only the first word. The git commit fallback and the other hooks
+# share command_invokes; each form below once passed.
+RGC=block-raw-git-commit.sh
+AC=block-autoclose-linkage.sh
+HD=block-heredoc.sh
+api_case "rgc: assignment prefix" "$RGC" 'FOO=1 git commit -m x' deny
+api_case "rgc: env wrapper" "$RGC" 'env git commit -m x' deny
+api_case "rgc: env wrapper with assignment" "$RGC" 'env -i FOO=1 git commit -m x' deny
+api_case "rgc: command wrapper" "$RGC" 'command git commit -m x' deny
+api_case "rgc: absolute path" "$RGC" '/usr/bin/git commit -m x' deny
+api_case "rgc: backslash-escaped" "$RGC" '\git commit -m x' deny
+api_case "rgc: global option -C" "$RGC" 'git -C /tmp/x commit -m x' deny
+api_case "rgc: global option -c" "$RGC" 'git -c user.name=x commit -m x' deny
+api_case "rgc: no-pager" "$RGC" 'git --no-pager commit -m x' deny
+api_case "rgc: after a newline" "$RGC" "echo hi${NL}git commit -m x" deny
+# shellcheck disable=SC2016
+api_case "rgc: backtick substitution" "$RGC" 'x=`git commit -m x`' deny
+api_case "rgc: line continuation" "$RGC" "git \\${NL}commit -m x" deny
+api_case "rgc: bash -c" "$RGC" 'bash -c "git commit -m x"' deny
+api_case "rgc: sh -c with a single quote" "$RGC" "sh -c 'cd x && git commit -m y'" deny
+api_case "rgc: eval" "$RGC" 'eval "git commit -m x"' deny
+api_case "rgc: sudo wrapper" "$RGC" 'sudo -u bob git commit -m x' deny
+api_case "rgc: vrg-git commit allowed" "$RGC" 'vrg-git commit -m x' allow
+api_case "rgc: git status allowed" "$RGC" 'git status' allow
+api_case "rgc: git log mentioning commit allowed" "$RGC" 'git log --oneline' allow
+api_case "rgc: echo of the words in quotes allowed" "$RGC" 'echo "run git commit later"' allow
+api_case "rgc: bash -c without git allowed" "$RGC" 'bash -c "echo hi"' allow
+api_case "pr-create: after &&" "$PRC" 'cd x && gh pr create' deny
+api_case "pr-create: env wrapper" "$PRC" 'env gh pr create --title x' deny
+api_case "pr-create: bash -c" "$PRC" "bash -c 'gh pr create'" deny
+api_case "pr-create: -R global option" "$PRC" 'gh -R o/r pr create' deny
+api_case "pr-create: a method flag in another command" "$PRC" \
+  'gh api repos/o/r/pulls -f title=t; echo -X' deny
+api_case "pr-create: a method flag in a piped command" "$PRC" \
+  'gh api repos/o/r/pulls -f title=t | curl -X GET x' deny
+api_case "pr-create: GET call then a POST call to /pulls" "$PRC" \
+  'gh api repos/o/r/pulls -X GET -f state=open; gh api repos/o/r/pulls -f title=t' deny
+api_case "agent-merge: gh pr merge after a semicolon" "$AM" 'true; gh pr merge 5' deny
+api_case "agent-merge: gh pr merge with a path" "$AM" '/usr/bin/gh pr merge 5' deny
+api_case "agent-merge: gh pr merge under env" "$AM" 'env gh pr merge 5' deny
+api_case "agent-merge: gh pr merge under -R" "$AM" 'gh -R o/r pr merge 5' deny
+api_case "agent-merge: gh pr merge in bash -c" "$AM" 'bash -c "gh pr merge 5"' deny
+# shellcheck disable=SC2016
+api_case "agent-merge: gh pr review --approve in a substitution" "$AM" \
+  'x=$(gh pr review 5 --approve)' deny
+api_case "agent-merge: graphql with a quoted endpoint" "$AM" \
+  "gh api 'graphql' -f query='mutation { mergePullRequest(input: {pullRequestId: \"x\"}) { clientMutationId } }'" deny
+api_case "agent-merge: graphql with a slash endpoint" "$AM" \
+  "gh api /graphql -f query='mutation { addPullRequestReview(input: {event: APPROVE}) { clientMutationId } }'" deny
+api_case "agent-merge: graphql with the query in a variable" "$AM" \
+  "gh api graphql -f query=\"\$q\" -f x='mergePullRequest'" deny
+api_case "agent-merge: graphql in a later segment" "$AM" \
+  "echo ok; gh api graphql -f query='mutation { submitPullRequestReview(input: {event: APPROVE}) { id } }'" deny
+api_case "autoclose: --linkage=Closes" "$AC" 'vrg-submit-pr --linkage=Closes' deny
+api_case "autoclose: --linkage=\"Fixes\"" "$AC" 'vrg-submit-pr --linkage="Fixes"' deny
+api_case "autoclose: --linkage 'Resolves'" "$AC" "vrg-submit-pr --linkage 'Resolves'" deny
+api_case "autoclose: --linkage=closes (lowercase)" "$AC" 'vrg-submit-pr --linkage=closes' deny
+api_case "autoclose: after &&" "$AC" 'cd x && vrg-submit-pr --linkage Closes' deny
+api_case "autoclose: assignment prefix" "$AC" 'FOO=1 vrg-submit-pr --linkage=Closes' deny
+api_case "autoclose: bash -c" "$AC" 'bash -c "vrg-submit-pr --linkage=Closes"' deny
+api_case "autoclose: --linkage=Ref allowed" "$AC" 'vrg-submit-pr --linkage=Ref' allow
+api_case "autoclose: no linkage allowed" "$AC" 'vrg-submit-pr' allow
+api_case "heredoc: lowercase tag" "$HD" "cat <<eof${NL}x${NL}eof" deny
+api_case "heredoc: mixed-case tag" "$HD" "cat <<Eof${NL}x${NL}Eof" deny
+api_case "heredoc: quoted lowercase tag" "$HD" "cat <<'eof'${NL}x${NL}eof" deny
+api_case "heredoc: double-quoted tag" "$HD" "cat <<\"EOF\"${NL}x${NL}EOF" deny
+api_case "heredoc: backslash tag" "$HD" "cat <<\\EOF${NL}x${NL}EOF" deny
+api_case "heredoc: dash form, lowercase tag" "$HD" "cat <<-end${NL}x${NL}end" deny
+api_case "heredoc: here-string allowed" "$HD" 'cat <<< "text"' allow
+# shellcheck disable=SC2016
+api_case "heredoc: numeric shift allowed" "$HD" 'echo $((1 << 3))' allow
+api_case "heredoc: no operator allowed" "$HD" 'cat file' allow
 
 # Denial text (#1200): each blocking hook names the path an agent takes
 # instead. reason_case <name> <script> <command> <has|lacks> <text>
