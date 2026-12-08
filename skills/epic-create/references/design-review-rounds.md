@@ -65,7 +65,12 @@ round. The human decides every round. Each round has seven steps:
      the state directory as it is;
    - a blocked result: tell the human its reason in the terminal; if its
      other checks passed, delete the round's scratch-copy subdirectory
-     unread; otherwise keep the whole result there (`security-1.md` and
+     unread, with a plain delete of that subdirectory and not `vrg-design-round
+     clear`. A blocked round posts no round comment, and `clear` removes a
+     scratch copy only once its round comment is on the planning issue, so it
+     would exit 3 here by design. Nothing is lost: such a result holds no
+     findings to record, so no durable record needs the round comment to
+     protect it. Otherwise keep the whole result there (`security-1.md` and
      `result.md`) and post a round comment saying only that the round was
      blocked, with `scratch copy kept` and each file's hash;
    - a result whose shape does not allow the cut: keep it, and post a
@@ -128,7 +133,9 @@ round. The human decides every round. Each round has seven steps:
    ([§1.5](../../../docs/paad-review-doctrine.md#15-state-directories)). Never
    delete the scratch copy or take the seal before that: the round comment is
    the round's only durable finding record, and until it is posted the scratch
-   copy is the only copy. The round comment is the round's checkpoint: take
+   copy is the only copy. The one exception is a blocked round's scratch copy
+   (step 2), removed with no round comment for the reason given there. The
+   round comment is the round's checkpoint: take
    [the checkpoint pause](../SKILL.md#the-checkpoint-pause) now.
 7. **Ask the human:** another round of this stage, or stop it
    ([§2.2](../../../docs/paad-review-doctrine.md#22-one-round), step 7). The
