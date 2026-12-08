@@ -1201,7 +1201,9 @@ details, step 0's public-wording rule) goes into it.
    later task, needs as a human-gated precondition (the `vrg-release`
    commands the human runs), or a human-run deployment step. A reset point is
    a stop the run makes anyway, never a phase boundary with no human action. A
-   plan with no such stop says so in one line. The section is not called
+   reset point is never a hold on a repo's releases between that repo's own
+   code tasks: that case is a release group (step 6). A plan with no such stop
+   says so in one line. The section is not called
    Checkpoints, because `epic-create` uses that word for its own stages
    (`vrg-checkpoint` and its checkpoint pauses). Its layout and position in
    the plan are the writer's call within that.
@@ -1209,9 +1211,20 @@ details, step 0's public-wording rule) goes into it.
    Commit it as an ordinary commit.
 
    The delivery table has a **Group** column: the group ID (`G1`, `G2`, …)
-   for a task that must ship with others, and `-` for a standalone task.
-   Only the exceptions get a group. The plan lists each group's members in
-   build order, and every group follows these rules (the spec's §5.1):
+   for a task that must ship with others, and `-` for a standalone task. Most
+   tasks stay standalone. A group is required when two or more code tasks in
+   one repo must reach a release together, that is, a release carrying only
+   some of them would be wrong or broken: a switch and the proofs or guard that
+   depend on it, a task that fails while a sibling still runs the old path, or
+   a `Blocked-by:` between them where the dependent one's merge is what makes
+   the earlier ones safe to release. Tasks that merely are related, or can each
+   be released alone, stay standalone. A human release hold (a plan step asking
+   the human to hold a repo's releases from one task's merge until another's)
+   is never the way to keep such tasks together: the group is, since a batch
+   PR needs no hold. A hold is only for a release that is a real human stop
+   outside the tasks' own repo-batching, never a substitute for a group. The
+   plan lists each group's members in build order, and every group follows
+   these rules (the spec's §5.1):
 
    - A group is a set of tasks that must ship together. A task with no group
      is standalone and ships alone, as today. Each group has an ID, never
@@ -1236,6 +1249,13 @@ details, step 0's public-wording rule) goes into it.
    - Membership is recorded only as a release group record on the epic, made
      by `vrg-release-group set` in `file-tasks` (step 8). Nothing about a
      group is written into a task body.
+
+   A release group and a coordinated release task are different things. A
+   group is same-repo code tasks that ship as one batch PR. A coordinated
+   release task is for PRs in different repos that must ship together, and it
+   keeps one PR per repo, with dependent same-repo work in one release group.
+   Neither replaces the other: a same-repo case is a release group, never a
+   coordinated release task or a hold.
 
    When the plan has PRs in different repos that must ship together, it adds
    one **coordinated release task** for each such group. It is listed like
@@ -1281,7 +1301,13 @@ details, step 0's public-wording rule) goes into it.
    each alignment round**, check that the plan has the `## Reset points`
    section, that each
    named reset point sits at a real human stop in the delivery table, and
-   raise any planned release or human-run step the section leaves out.
+   raise any planned release or human-run step the section leaves out. In each
+   of those rounds, also flag any plan whose text (Reset points, a finding's
+   resolution, notes) asks the human to hold a repo's releases between that
+   repo's own code tasks, or leaves tasks that must release together
+   ungrouped, and require a release group instead, where the group rules of
+   step 6 allow one. When a pushback or alignment finding is about tasks that
+   must reach a release together, the fix it proposes is a group, not a hold.
 8. **`file-tasks`: file the tasks** from the plan, each in the repo where its PR
    lands and linked under the epic: born linked via `vrg-issue-create --epic
    <org>/.github#N --repo <owner>/<repo> …`, or linked after the fact with

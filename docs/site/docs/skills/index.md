@@ -157,10 +157,12 @@ task are closed as not planned, the unused docs worktree removed and the
 checklist reset, so a revived item starts afresh.
 
 The plan's delivery table has a **Group** column for the tasks that must
-ship together, with `-` for a standalone task. The plan lists each group's
-members in build order, and the plan pushback rounds hold it to the group
-rules: a group sits wholly between deployments, has at most 20 members, and
-never leaves a design question open. `file-tasks` records each group with
+ship together, with `-` for a standalone task. A group is required for
+same-repo code tasks that must reach a release together, and a human release
+hold never stands in for one. The plan lists each group's members in build
+order, and the plan pushback rounds hold it to the group rules: a group sits
+wholly between deployments, has at most 20 members, and never leaves a design
+question open. `file-tasks` records each group with
 `vrg-release-group set` once its members are filed and their `Blocked-by:`
 refs are complete, and posts `Tasks filed: yes` only after every group is
 recorded.
@@ -170,7 +172,10 @@ release, a human-run deployment step) where an
 [epic-implement](#epic-implement) run is expected to reset, with the tasks
 each one follows. The plan pushback and alignment rounds check that section
 against the delivery table, and raise any planned release or human-run step
-it leaves out. A plan with no such stop says so in one line.
+it leaves out. A reset point is never a hold on a repo's releases between
+that repo's own code tasks; the plan pushback and alignment rounds flag such
+a hold and require a release group instead. A plan with no such stop says so
+in one line.
 
 At step 0 it checks whether the run is a security run (the planning issue
 carries the `security` label, has a `Security advisory:` line, or is tracked
