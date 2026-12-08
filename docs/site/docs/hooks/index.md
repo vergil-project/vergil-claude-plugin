@@ -613,13 +613,30 @@ subagents run in parallel (an `epic-implement` run, say), Claude Code
 shows each row as its agent type, `vergil:task-runner`, and its latest
 activity, so the rows cannot be told apart. The hook redraws a row as
 the task and issue(s) the agent was dispatched for, how long it has
-been running (or `done`, `failed` or `stopped` once it has ended), and
-the first line of its latest activity:
+been running (or `done`, `failed` or `stopped` once it has ended), the
+token count the agent has used, and the first line of its latest
+activity:
 
 ```text
-Task 15 (vergil-tooling#4931) · 4m12s · Running the test suite
-Batch 6b/6c/9/10 (#4917, #4918, #4926, #4927) · done
+Task 15 (vergil-tooling#4931) · 4m12s · 12.3k tokens · Running the test suite
+Batch 6b/6c/9/10 (#4917, #4918, #4926, #4927) · done · 48.3k tokens
 ```
+
+The token count is `842 tokens`, `12.3k tokens` (`1k tokens` for a whole
+thousand) or `1.2M tokens`, shown on a finished row too, and left out
+until the agent has a reading. It is the row's own agent's count only:
+its latest request's input plus all its output, never its children's.
+A task runner's row therefore does **not** include the tokens of the
+writer it dispatches or of the merge reviewer it runs, so it understates
+the run's total. Read it as the runner's own share of the run.
+
+A task runner ends its own turn while its background writer works, and
+Claude Code reports that turn as `completed` whatever still holds it. So
+a `completed` row is shown as `done` only once it holds no live
+background work: not when its own status still works (`waiting` or
+`running`), and not while a child it spawned is `pending`, `running` or
+`waiting`. Such a row keeps its elapsed time, as a running row does,
+rather than reading `done` while its writer is still coding.
 
 The label comes from the Agent call's `description`. Every issue
 reference in it (`owner/repo#N`, `repo#N` or `#N`) is listed once,
