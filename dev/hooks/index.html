@@ -6732,7 +6732,9 @@ or through a <code>build</code> that is itself a symlink, is not allowed as
 write whose path <code>python3</code> cannot normalise is denied. A path inside a
 git directory (the main <code>.git/</code> or a worktree's <code>.git/worktrees/&lt;name&gt;/</code>)
 is denied too: git reports no work tree there, and the hook fails
-closed rather than allow it.
+closed rather than allow it. So is a worktree's own <code>.git</code> (its
+gitfile pointer), even though the worktree is otherwise writable:
+rewriting it could redirect the worktree's git directory.
 Design: <code>docs/specs/2026-05-09-worktree-write-guard-design.md</code>.
 Tests: <code>hooks/tests/block-worktree-bypass-write.test.sh</code>.</p>
 <p><strong>Alternative.</strong> Write to your assigned worktree's absolute path.</p>
