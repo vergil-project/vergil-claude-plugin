@@ -59,23 +59,27 @@ Forward the input to every merge-review run this skill starts
   committed.
   After the writer's fix result passes
   [checks 1 to 4](../issue-implement/SKILL.md#check-the-writers-result),
-  the driver runs `vrg-writer-ledger add --issue <owner/name#N> --kind writer`
+  the driver runs `(cd <worktree> && vrg-writer-ledger add --issue <owner/name#N> --kind writer ...)`
   with each commit it names as `--commit <SHA>`, against the
   [writer-commits ledger](../issue-implement/references/writer-recovery.md#the-writer-commits-ledger)
   of the issue the fix is for (on a single-issue PR, its one `Closes`
   issue; on a batch PR, the issue whose commit the fix changes). The tool
   does the mode-700 directory checks that
   [issue-implement's ledger section](../issue-implement/references/writer-recovery.md#the-writer-commits-ledger)
-  gives. It then runs check 5 with `vrg-writer-ledger check --issue
-  <owner/name#N> --base origin/develop` over `origin/develop..HEAD`, before
-  the fix is merge-reviewed or pushed. On a batch PR, check 5 is one
-  `vrg-writer-ledger check --issue <A> --issue <B> ... --base origin/develop`
+  gives. It then runs check 5 with
+  `(cd <worktree> && vrg-writer-ledger check --issue <owner/name#N> --base origin/develop)`
+  over `origin/develop..HEAD`, before the fix is merge-reviewed or pushed.
+  Both `add` and `check` run in the worktree through that subshell form,
+  never from the main clone, as
+  [issue-implement's ledger section](../issue-implement/references/writer-recovery.md#the-writer-commits-ledger)
+  says. On a batch PR, check 5 is one
+  `(cd <worktree> && vrg-writer-ledger check --issue <A> --issue <B> ... --base origin/develop)`
   naming every issue of the PR (repeat `--issue`; it reads the union of their
   ledgers). A commit it cannot account for stops the
   run for the human, as issue-implement says. A commit the driver made
   under the marker (`rebase` or `security-fix`) gets its line as that
-  section says, with `vrg-writer-ledger add --kind rebase` or
-  `--kind security-fix`.
+  section says, with `(cd <worktree> && vrg-writer-ledger add --kind rebase ...)` or
+  `(cd <worktree> && vrg-writer-ledger add --kind security-fix ...)`.
 - **Without a writer,** you make every fix in this session, as below.
 
 ## Waiting for a release
