@@ -122,6 +122,14 @@ Wherever this skill says to work in a worktree, it means through this rule.
 
 1. Confirm you are the **USER** agent: `[ "$(vrg-whoami --mode)" = user ] && echo ok || echo "not user"`
    must print `ok`. If not, stop — this skill runs in the user-agent session.
+
+   Also confirm the session has the Agent tool, since the writer and merge
+   review are dispatched with it. An agent started by the Workflow tool has
+   none: if the tool is missing, stop before any work, with nothing created
+   or posted, and say: `issue-implement needs the Agent tool to dispatch the
+   writer and the merge reviewer, and this session has none. Run the task in
+   a plain agent dispatched with the Agent tool, not in a Workflow-tool
+   agent.`
 2. **Not an epic or archive.** Read the issue's own labels:
 
    ```bash
