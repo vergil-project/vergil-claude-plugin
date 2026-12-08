@@ -485,15 +485,19 @@ each one does and what to paste back:
   with the ruling for each exception. File none of them. The main session
   posts no `Human ruling:` line itself. Then pass each task's rulings that
   have no trusted author's ruling or `Recorded:` line yet, together, with each
-  item's text, the approved form, any security details and the human's
-  confirmation of the listing of any `operational/<N>/` state directory the
-  task has that holds anything ([§1.5](../../docs/paad-review-doctrine.md#15-state-directories)),
+  item's text, the approved form, the UTC time (ISO 8601, e.g.
+  2026-11-28T21:03:23Z) of the human's answer to each ruling, any security
+  details and the human's confirmation of the listing of any `operational/<N>/`
+  state directory the task has that holds anything
+  ([§1.5](../../docs/paad-review-doctrine.md#15-state-directories)),
   to one new run of that task's skill, never alongside another run of the
   same task. That run carries out those rulings and nothing else, even on a
   reported-ready or closed task, and posts each `Human ruling:` line once it
   has carried the ruling out, in the form
   [doctrine section 1.7](../../docs/paad-review-doctrine.md#17-creating-issues)
-  gives.
+  gives. The main session notes that time when the human answers, and the run
+  uses it as the line's time, never the time it posts the line. Where the human
+  gave one answer for several rulings, every ruling carries that answer's time.
   A ruling that changes a task's scope or the approach its issue prescribes
   (work the issue does not ask for, a part of it dropped or split off, an open
   question settled, or a replaced or altered form, command, step, location or
@@ -531,10 +535,12 @@ each one does and what to paste back:
   also ask why the issues were batched together: answer from the rationale
   line recorded when you dispatched the batch (step 2), not from a
   reconstruction; after a
-  reset, a line posted as "security-related" is answered as that alone. Relay the ruling, with any comment the human
-  approved for an extracted issue, in the dispatch prompt of one new run of
-  the same list (the one `batch-show` prints), as the bullet above does for
-  any non-review ruling;
+  reset, a line posted as "security-related" is answered as that alone. Relay
+  the ruling, with any comment the human approved for an extracted issue, in
+  the dispatch prompt of one new run of the same list (the one `batch-show`
+  prints), as the bullet above does for any non-review ruling; that prompt also
+  carries the UTC time of the human's answer, which the run uses in its
+  `Human ruling:` line, as the bullet above says;
 - every fix task an operational run **filed without a ruling** on a FAILURE
   outcome, so the human sees it;
 - every task **not dispatched because its body is not trusted** (step 2),
