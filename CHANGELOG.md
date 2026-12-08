@@ -5,6 +5,45 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.1.116] - 2026-12-08
+
+### Bug fixes
+
+- deny writes to a worktree's own .git in the write guard (#1741)
+- harden the fallback command matchers (#1698) (#1744)
+
+### CI
+
+- drop the run-codeql false input from the security job (#1738)
+
+### Chores
+
+- sync the managed files with the released templates (#1759)
+
+### Documentation
+
+- sweep the docs for the superpowers-adoption epic (#1689) (#1725)
+- document how a repo's own CLAUDE.md reaches agents (#1727)
+- add the Mermaid fence and the pinned runtime override (#1733)
+- rename the old plugin name in repository-standards (#1734)
+- require the Agent tool where skills dispatch sub-agents (#1739)
+- relay the time of the human's answer with each ruling (#1691)
+- find watchdog transcripts without assuming HOME (#1625)
+- state how a blocked round's scratch copy is removed (#1703) (#1743)
+- accept a hand-dispatched ops run for check 2 (#1746)
+- prompt a session reset after each review round (#1735)
+- end by handing the human back to epic-implement (#1737)
+- run the writer ledger commands in the worktree (#1748)
+- require a release group for co-shipped same-repo code tasks (#1612) (#1750)
+- allow ad hoc commits to a local repository (#1751)
+- define the live-change mode (#1752)
+- dispatch live-change tasks to the owner (#1753)
+
+### Features
+
+- show the token count in agent rows and keep a working run off done (#1742)
+- sync security records when a validation or deployment task closes (#1745)
+
 ## [2.1.115] - 2026-12-04
 
 ### Bug fixes
