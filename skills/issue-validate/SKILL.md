@@ -1,6 +1,6 @@
 ---
 name: issue-validate
-description: "Use when the human asks to validate, verify, or run the checklist on a validation issue (\"validate #120\", \"run the validation\", \"verify the deployed lab\"), or when issue-implement redirects a validation-labelled issue here. For a `validation`-labelled issue whose acceptance is a live check, not a code change: no worktree, no Vergil-tooling commits, no PR. Run as the vergil-user agent."
+description: "Use when the human asks to validate, verify, or run the checklist on a validation issue (\"validate #120\", \"run the validation\", \"verify the deployed lab\"), or when issue-implement redirects a validation-labelled issue here. For a `validation`-labelled issue whose acceptance is a live check, not a code change: no worktree, no Vergil-tooling commits, no PR. Run as the vergil-user agent. A task marked `Mode: live-change` runs only with its owner present."
 ---
 
 # Issue Validate
@@ -222,6 +222,8 @@ created at mode `600`.
   created at mode `600`. See the
   [lifecycle's "Out of band"](references/operational-task-lifecycle.md#out-of-band)
   and [doctrine §1.7](../../docs/paad-review-doctrine.md#17-creating-issues).
+- **A task with `Mode: live-change` runs only with the owner present**; see
+  [Live-change mode](references/operational-task-lifecycle.md#live-change-mode).
 - **A run given rulings only** (dispatched by `epic-implement`) stops after
   Preflight and follows the
   [lifecycle's rulings-only entry](references/operational-task-lifecycle.md#lifecycle)
