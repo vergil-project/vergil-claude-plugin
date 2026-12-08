@@ -13,31 +13,41 @@ as its writer and its merge reviewer. Never judge the runner's transcript
 alone: the runner is quiet while its writer works, and a writer can run for
 about an hour.
 
-The layout is fixed. The runner's transcript is
-`subagents/agent-<runner-id>.jsonl` under the main session's
-`~/.claude/projects/<project-dir>/<session-id>/` directory, where
-`<session-id>` is the main session's ID.
+The runner's transcript is `subagents/agent-<runner-id>.jsonl`, in the
+`subagents/` directory that holds the run's transcripts. `<runner-id>` is the
+agent ID that the Agent tool returns when the task run is dispatched. The main
+session keeps it for the life of the watch.
+
+**Finding the directory.** The watch never assumes `$HOME`. The primary way is
+the output file that the Agent tool returns for the dispatched run. It is a
+symlink to the runner's transcript, `agent-<runner-id>.jsonl`. Resolve it with
+`readlink -f` (or `realpath`) and take its directory as the run's `subagents/`
+directory. This needs neither `$HOME`, the project-directory encoding, nor the
+main session's ID.
+
+If that output file is not available or does not resolve, the fallback is to
+search the Claude config directory's `projects` tree for the runner's
+transcript. The config directory is `$CLAUDE_CONFIG_DIR` when it is set, and
+`~/.claude` otherwise, for example
+`find "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects" -name 'agent-<runner-id>.jsonl'`.
+Search by the runner ID, never by the main session's ID: the session ID can
+differ from the directory that holds the transcripts. The shell's `$HOME` is
+not assumed to match that config directory. On vergil-project/.github#1934 the
+shell's `$HOME` was `/home/pmoore.guest`, while Claude Code wrote the
+transcripts under `/Users/pmoore/.claude/projects/`. A path built from `$HOME`
+missed them, and the watch only worked once it was given the directory by hand.
+The old `~/.claude/projects/<project-dir>/<session-id>/` layout is no longer
+relied on.
+
 The run's other transcripts are the `agent-*.jsonl` files in that same
 `subagents/` directory whose sibling `agent-<id>.meta.json` has a
 `parentAgentId` that chains, directly or through other sub-agents, to the
 runner's ID. The runner's own meta has no `parentAgentId`. Re-list the
 directory at each check, since the runner adds sub-agents as it goes.
 
-`<runner-id>` is the agent ID that the Agent tool returns when the task run is
-dispatched. The main session keeps it for the life of the watch.
-
-`<project-dir>` is the main session's working directory with each `/` and `.`
-replaced by `-`, for example `/home/<user>/dev/<org>/.github` becomes
-`-home-<user>-dev-<org>--github`. This was checked read-only against this
-machine's project directories, by name only. Only `/` and `.` are confirmed.
-Other characters, such as `_` or a space, are not, so the watch does not rely
-on the encoding alone (see Unknown layout).
-
-**Unknown layout.** If the runner's transcript cannot be found at that path,
-the watch first looks for the session directory by its `<session-id>` alone,
-as `~/.claude/projects/*/<session-id>/`, and uses the runner's transcript found
-there. If that also fails, the watch reports it to the human at once as a
-watchdog failure, naming the run's ref and the paths it looked in. It never
+**Unknown layout.** If neither the output file nor the config directory search
+finds the runner's transcript, the watch reports it to the human at once as a
+watchdog failure, naming the run's ref and every path it looked in. It never
 treats the run as idle and never as active, and it sends no **SendMessage** on
 that basis.
 
