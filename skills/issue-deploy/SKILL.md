@@ -1,6 +1,6 @@
 ---
 name: issue-deploy
-description: "Use when the human asks to deploy, install, roll out, or sync merged work (\"deploy #129\", \"run the deployment\", \"sync the labels\"), or when issue-implement redirects a deployment-labelled issue here. For a `deployment`-labelled issue that installs or syncs merged changes so they are usable: no worktree, no Vergil-tooling commits, no PR, and never a release. Run as the vergil-user agent."
+description: "Use when the human asks to deploy, install, roll out, or sync merged work (\"deploy #129\", \"run the deployment\", \"sync the labels\"), or when issue-implement redirects a deployment-labelled issue here. For a `deployment`-labelled issue that installs or syncs merged changes so they are usable: no worktree, no Vergil-tooling commits, no PR, and never a release. Run as the vergil-user agent. A task marked `Mode: live-change` runs only with its owner present."
 ---
 
 # Issue Deploy
@@ -220,7 +220,10 @@ ruling goes in the result's evidence.
 Some deploy steps cannot run under an agent identity. The scaffold lists them
 in a **Human-run steps (need a human identity)** section; with no such section,
 every step is agent-safe. For example, `vrg-github-repo-config update` refuses
-the agent identity modes (`user`, `audit`) and exits 2.
+the agent identity modes (`user`, `audit`) and exits 2. A live-change task does
+not use this section: its owner steps live in `## Procedure`, as
+[Live-change mode](../issue-validate/references/operational-task-lifecycle.md#live-change-mode)
+says.
 
 **Never run a human-run step under the agent identity**, not even to show that
 it fails, and never report the task `blocked` because the agent cannot run
@@ -398,6 +401,8 @@ created at mode `600`.
   passes. A deployment task changes the environment, not the code; the PR
   tooling refuses it, and cutting a release is a human action. If you find yourself wanting to open a PR or run a release,
   you are outside this skill's remit — stop.
+- **A task with `Mode: live-change` runs only with the owner present**; see
+  [Live-change mode](../issue-validate/references/operational-task-lifecycle.md#live-change-mode).
 - **Discovered problems need the human's approval to file.** When a
   follow-up surfaces — a concern a sub-agent reports, a gap you hit, a "we
   should also…" — do not fold it into this task's result and do not file it:
