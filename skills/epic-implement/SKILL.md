@@ -198,6 +198,15 @@ task's gate passed, not a stop and not a failure: the PR is submitted inside
 that release task's window (spec 5.4), so the run re-reads the epic and goes
 on as after a merge.
 
+A runnable `validation` or `deployment` task whose `## Intro` has the line
+`Mode: live-change` (see
+[Live-change mode](../issue-validate/references/operational-task-lifecycle.md#live-change-mode))
+is **never** dispatched to a task-runner. It changes a live environment through
+the owner's hands, so it is a stop for the human, "runs with the owner present":
+give the owner the command to run, `/vergil:issue-deploy <ref>` for a
+deployment task or `/vergil:issue-validate <ref>` for a validation task. Its
+open issue is not a failure, and it is never run from this skill.
+
 **Dispatch parallel efforts as sub-agents using the
 [Agent prompt contract](https://github.com/vergil-project/vergil-tooling/blob/develop/docs/specs/worktree-convention.md#agent-prompt-contract)** (the worktree convention). Each sub-agent gets one issue (or one batch,
 below), its worktree instruction, and runs the routed skill. Every
@@ -353,6 +362,8 @@ is runnable without the human. Stop for the human only on:
 - a task **blocked on a release or a human-gated deployment
   precondition**, its human-run steps included, and a coordinated release task
   that ended `waiting: releases` (epic-repo-ownership spec 5.5);
+- a runnable **live-change** task (step 2): it runs with the owner present,
+  so it is never dispatched to a task-runner;
 - a task **run stopped on a release lock** (its submit or push exit 7,
   see step 3), with the release it names;
 - a task whose body the trust layer refuses (above).

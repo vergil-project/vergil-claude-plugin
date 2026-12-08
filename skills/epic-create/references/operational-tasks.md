@@ -217,3 +217,24 @@ vrg-issue-create --epic <org>/.github#N --repo <org>/<repo> --kind validation \
 Design: epic
 [vergil-project/.github#1218](https://github.com/vergil-project/.github/issues/1218),
 spec §6.5.
+
+## Live-change tasks
+
+An operational task covers any operational change to an environment, not only
+a sync of merged code: a configuration change, a restart, a host upgrade, or a
+check that needs a person at the host. The shared rules above apply to all of
+them.
+
+A plan marks a task **live-change** when it changes a live environment through
+a person's hands, or when its steps are not safe to re-run. Leave the marker
+off a task that does neither.
+
+To mark one, write the line `Mode: live-change` alone in its `## Intro`. Its
+`## Procedure` is a numbered list in the step form: agent steps, host checks
+and owner steps, each owner step followed by its check and its rollback. Owner
+steps go in `## Procedure` for a validation task as well as a deployment task,
+and `## Human-run steps` is not used. A deployment task also needs a
+`## Backout`, and either kind may name a `## Time limit`. The marker, the step
+form, the sections and the run are defined in
+[Live-change mode](../../issue-validate/references/operational-task-lifecycle.md#live-change-mode);
+write the task from there, not from a copy of it here.
