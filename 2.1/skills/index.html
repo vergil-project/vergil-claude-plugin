@@ -819,6 +819,8 @@
       
         
       
+        
+      
     
     
     
@@ -871,6 +873,34 @@
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
             
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../releases/v2.1.116/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.1.116
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
               
             
               
@@ -6301,10 +6331,12 @@ skeleton exists, first abandons the skeleton: the epic and documentation
 task are closed as not planned, the unused docs worktree removed and the
 checklist reset, so a revived item starts afresh.</p>
 <p>The plan's delivery table has a <strong>Group</strong> column for the tasks that must
-ship together, with <code>-</code> for a standalone task. The plan lists each group's
-members in build order, and the plan pushback rounds hold it to the group
-rules: a group sits wholly between deployments, has at most 20 members, and
-never leaves a design question open. <code>file-tasks</code> records each group with
+ship together, with <code>-</code> for a standalone task. A group is required for
+same-repo code tasks that must reach a release together, and a human release
+hold never stands in for one. The plan lists each group's members in build
+order, and the plan pushback rounds hold it to the group rules: a group sits
+wholly between deployments, has at most 20 members, and never leaves a design
+question open. <code>file-tasks</code> records each group with
 <code>vrg-release-group set</code> once its members are filed and their <code>Blocked-by:</code>
 refs are complete, and posts <code>Tasks filed: yes</code> only after every group is
 recorded.</p>
@@ -6313,7 +6345,10 @@ release, a human-run deployment step) where an
 <a href="#epic-implement">epic-implement</a> run is expected to reset, with the tasks
 each one follows. The plan pushback and alignment rounds check that section
 against the delivery table, and raise any planned release or human-run step
-it leaves out. A plan with no such stop says so in one line.</p>
+it leaves out. A reset point is never a hold on a repo's releases between
+that repo's own code tasks; the plan pushback and alignment rounds flag such
+a hold and require a release group instead. A plan with no such stop says so
+in one line.</p>
 <p>At step 0 it checks whether the run is a security run (the planning issue
 carries the <code>security</code> label, has a <code>Security advisory:</code> line, or is tracked
 by an advisory), stops on any disagreement between the three as a broken
@@ -6583,13 +6618,16 @@ verdict: <code>no effect</code>, <code>wording</code>, <code>premise</code> or <
   human confirm them and apply them: the epic body sync, task rewrites,
   closures as not planned and new tasks, each recorded in a <code>Rebase apply:</code>
   comment. The docs PR is submitted and watched to the merge, and its merge
-  closes the rebase task.</li>
+  closes the rebase task. The run ends by handing the human back to
+  <code>/vergil:epic-implement &lt;epic-ref&gt;</code>.</li>
 </ul>
 <p>A security finding in a rebase round stops the run for the human, and the
 run neither resumes nor submits while an advisory still tracks the rebase
 task. <code>merge-review</code> reads the rebase task's design sources from the branch
 (<code>vrg-design-sources fetch --rev HEAD</code>), and <code>pr-repair</code> runs the design guard
-before any push on its PR.</p>
+before any push on its PR. After each review round and each stage stop, the run
+recommends a <code>/clear</code> and a re-run of the skill, since context grows across a
+long rebase.</p>
 <p><strong>When to use.</strong> "Rebase epic <code>&lt;ref&gt;</code>", "refresh this epic's spec and plan",
 "bring the plan up to date", "the plan is stale".</p>
 <p><strong>Status.</strong> Current (Vergil 2.1).</p>
@@ -7144,6 +7182,11 @@ disposition for each: <strong>keep</strong>, <strong>edit</strong>, <strong>move
   host, and findings never go to GitHub or intake. The only public record is
   the date and counts.</li>
 </ul>
+<p>For a repo's <code>CLAUDE.md</code>, the review knows that the text outside the managed
+template region reaches agents as the repo's steering: the <code>guard-task-dispatch</code>
+hook appends it to task runs and writer dispatches, and merge review gets it as
+<code>repo_steering</code>, merged text only. A repo without the template markers has its
+dispatches refused.</p>
 <p>It does not read or depend on memory, and it does not run <code>/doctor
 prompt-audit</code>, which stays an optional check the human can run by hand.</p>
 <p><strong>When to use.</strong> At least quarterly, and whenever a Claude Code release changes
@@ -7220,9 +7263,25 @@ session.</p>
 <li><strong><code>SKILL.md</code></strong> — required. Frontmatter with <code>name</code> and
   <code>description</code>, followed by the skill's body (context, workflow,
   templates, etc.).</li>
-<li>Optional supporting files (templates, examples) referenced from
-  <code>SKILL.md</code>.</li>
+<li><strong><code>references/</code></strong> — optional. An oversized skill keeps its less-common
+  detail in <code>skills/&lt;skill&gt;/references/</code>, one level deep, read when needed.
+  <code>SKILL.md</code> names each moved section with one
+  <code>See [title](references/file.md#anchor).</code> line. The skills with a
+  <code>references/</code> directory today are epic-create, epic-implement,
+  epic-review, fixture-run, hoshin, issue-deploy, issue-implement,
+  issue-validate, merge-review and pr-repair. epic-implement's detail
+  (merge-review stops, the run watchdog, the reset rule, reported-ready
+  re-entry, the terminal handoff and the <code>adhoc</code> mode) lives in its
+  references.</li>
+<li><strong><code>description</code></strong> (frontmatter) — starts "Use when…" and says when to use
+  the skill. It never summarizes the workflow, and it is at most 1024
+  characters (enforced by <code>validate-custom</code>). The rules are in the
+  <a href="https://github.com/vergil-project/vergil-claude-plugin/blob/develop/docs/superpowers-policy.md#4-writing-skills-as-the-reference">Superpowers usage policy</a>.</li>
 </ul>
+<p>Two checks guard the links and the restructures. <code>tools/check_markdown_links.py</code>
+resolves every markdown link and anchor in the plugin; <code>validate-custom</code> runs
+it, so <code>vrg-validate</code> does too. <code>tools/check_skill_restructure.py</code> is run by
+hand for each restructure, to show that a move changed no prose.</p>
 <p>The plugin's <code>skills/</code> directory is loaded on session start. The
 skill <code>name</code> in the frontmatter plus the plugin's namespace
 (<code>vergil</code>) determines the invocation: a skill named
@@ -7289,8 +7348,11 @@ the flow using whatever tools the user has granted.</p>
       <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.top", "content.code.copy", "search.highlight", "search.suggest"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
+  <script src="https://unpkg.com/mermaid@11.17.2/dist/mermaid.min.js" integrity="sha384-EOXBFmc3gx5mb+vn0vPvvGqACToJD24hhacX5Yx+8NUUQrHIle/Qi5Bg9o3zKwW2" crossorigin="anonymous"></script>
+  
       <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
+
   </body>
 </html>

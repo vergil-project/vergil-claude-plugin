@@ -819,6 +819,8 @@
       
         
       
+        
+      
     
     
     
@@ -871,6 +873,34 @@
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
             
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../releases/v2.1.116/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.1.116
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
               
             
               
@@ -6732,7 +6762,9 @@ or through a <code>build</code> that is itself a symlink, is not allowed as
 write whose path <code>python3</code> cannot normalise is denied. A path inside a
 git directory (the main <code>.git/</code> or a worktree's <code>.git/worktrees/&lt;name&gt;/</code>)
 is denied too: git reports no work tree there, and the hook fails
-closed rather than allow it.
+closed rather than allow it. So is a worktree's own <code>.git</code> (its
+gitfile pointer), even though the worktree is otherwise writable:
+rewriting it could redirect the worktree's git directory.
 Design: <code>docs/specs/2026-05-09-worktree-write-guard-design.md</code>.
 Tests: <code>hooks/tests/block-worktree-bypass-write.test.sh</code>.</p>
 <p><strong>Alternative.</strong> Write to your assigned worktree's absolute path.</p>
@@ -7015,11 +7047,26 @@ subagents run in parallel (an <code>epic-implement</code> run, say), Claude Code
 shows each row as its agent type, <code>vergil:task-runner</code>, and its latest
 activity, so the rows cannot be told apart. The hook redraws a row as
 the task and issue(s) the agent was dispatched for, how long it has
-been running (or <code>done</code>, <code>failed</code> or <code>stopped</code> once it has ended), and
-the first line of its latest activity:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Task 15 (vergil-tooling#4931) · 4m12s · Running the test suite
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>Batch 6b/6c/9/10 (#4917, #4918, #4926, #4927) · done
+been running (or <code>done</code>, <code>failed</code> or <code>stopped</code> once it has ended), the
+token count the agent has used, and the first line of its latest
+activity:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Task 15 (vergil-tooling#4931) · 4m12s · 12.3k tokens · Running the test suite
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>Batch 6b/6c/9/10 (#4917, #4918, #4926, #4927) · done · 48.3k tokens
 </code></pre></div>
+<p>The token count is <code>842 tokens</code>, <code>12.3k tokens</code> (<code>1k tokens</code> for a whole
+thousand) or <code>1.2M tokens</code>, shown on a finished row too, and left out
+until the agent has a reading. It is the row's own agent's count only:
+its latest request's input plus all its output, never its children's.
+A task runner's row therefore does <strong>not</strong> include the tokens of the
+writer it dispatches or of the merge reviewer it runs, so it understates
+the run's total. Read it as the runner's own share of the run.</p>
+<p>A task runner ends its own turn while its background writer works, and
+Claude Code reports that turn as <code>completed</code> whatever still holds it. So
+a <code>completed</code> row is shown as <code>done</code> only once it holds no live
+background work: not when its own status still works (<code>waiting</code> or
+<code>running</code>), and not while a child it spawned is <code>pending</code>, <code>running</code> or
+<code>waiting</code>. Such a row keeps its elapsed time, as a running row does,
+rather than reading <code>done</code> while its writer is still coding.</p>
 <p>The label comes from the Agent call's <code>description</code>. Every issue
 reference in it (<code>owner/repo#N</code>, <code>repo#N</code> or <code>#N</code>) is listed once,
 in order, with the owner dropped; a <code>Task &lt;id&gt;</code> or <code>Batch &lt;id&gt;/&lt;id&gt;…</code>
@@ -7265,8 +7312,11 @@ validation should be visible.</p>
       <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.top", "content.code.copy", "search.highlight", "search.suggest"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
+  <script src="https://unpkg.com/mermaid@11.17.2/dist/mermaid.min.js" integrity="sha384-EOXBFmc3gx5mb+vn0vPvvGqACToJD24hhacX5Yx+8NUUQrHIle/Qi5Bg9o3zKwW2" crossorigin="anonymous"></script>
+  
       <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
+
   </body>
 </html>
