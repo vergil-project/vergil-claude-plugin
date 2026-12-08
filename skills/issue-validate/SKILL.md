@@ -1,6 +1,6 @@
 ---
 name: issue-validate
-description: "Use when the human asks to validate, verify, or run the checklist on a validation issue (\"validate #120\", \"run the validation\", \"verify the deployed lab\"), or when issue-implement redirects a validation-labelled issue here. For a `validation`-labelled issue whose acceptance is a live check, not a code change: no worktree, no commits, no PR. Run as the vergil-user agent."
+description: "Use when the human asks to validate, verify, or run the checklist on a validation issue (\"validate #120\", \"run the validation\", \"verify the deployed lab\"), or when issue-implement redirects a validation-labelled issue here. For a `validation`-labelled issue whose acceptance is a live check, not a code change: no worktree, no Vergil-tooling commits, no PR. Run as the vergil-user agent."
 ---
 
 # Issue Validate
@@ -197,9 +197,15 @@ created at mode `600`.
 
 ## Boundaries
 
-- **No worktree, no commits, no PR.** A validation task touches no code, and the
-  PR tooling (`vrg-submit-pr`, `vrg-pr-workflow report-ready`) refuses it. If you
-  find yourself wanting to open a PR, you are on the wrong issue.
+- **No worktree, no PR.** The run makes no commit through the Vergil tooling to
+  a tracked repository; ad hoc commits (working notes, documentation, decision
+  records and raw evidence) are allowed only to a local repository with no
+  `vergil.toml` in its ancestry and no remote, which the task's `## Procedure`
+  names, made with raw `git -C <that repository>`, and only after the
+  [check](references/operational-task-lifecycle.md#ad-hoc-commits-to-a-local-repository)
+  passes. A validation task touches no code, and the PR tooling
+  (`vrg-submit-pr`, `vrg-pr-workflow report-ready`) refuses it. If you find
+  yourself wanting to open a PR, you are on the wrong issue.
 - **Discovered problems need the human's approval to file.** When a
   follow-up surfaces — a concern a sub-agent reports, a gap you hit, a "we
   should also…" — do not fold it into this task's result and do not file it:

@@ -1,6 +1,6 @@
 ---
 name: issue-deploy
-description: "Use when the human asks to deploy, install, roll out, or sync merged work (\"deploy #129\", \"run the deployment\", \"sync the labels\"), or when issue-implement redirects a deployment-labelled issue here. For a `deployment`-labelled issue that installs or syncs merged changes so they are usable: no worktree, no commits, no PR, and never a release. Run as the vergil-user agent."
+description: "Use when the human asks to deploy, install, roll out, or sync merged work (\"deploy #129\", \"run the deployment\", \"sync the labels\"), or when issue-implement redirects a deployment-labelled issue here. For a `deployment`-labelled issue that installs or syncs merged changes so they are usable: no worktree, no Vergil-tooling commits, no PR, and never a release. Run as the vergil-user agent."
 ---
 
 # Issue Deploy
@@ -388,9 +388,15 @@ created at mode `600`.
 
 ## Boundaries
 
-- **No worktree, no commits, no PR, and no release.** A deployment task changes
-  the environment, not the code; the PR tooling refuses it, and cutting a release
-  is a human action. If you find yourself wanting to open a PR or run a release,
+- **No worktree, no PR, and no release.** The run makes no commit through the
+  Vergil tooling to a tracked repository; ad hoc commits (working notes,
+  documentation, decision records and raw evidence) are allowed only to a local
+  repository with no `vergil.toml` in its ancestry and no remote, which the
+  task's `## Procedure` names, made with raw `git -C <that repository>`, and
+  only after the
+  [check](../issue-validate/references/operational-task-lifecycle.md#ad-hoc-commits-to-a-local-repository)
+  passes. A deployment task changes the environment, not the code; the PR
+  tooling refuses it, and cutting a release is a human action. If you find yourself wanting to open a PR or run a release,
   you are outside this skill's remit — stop.
 - **Discovered problems need the human's approval to file.** When a
   follow-up surfaces — a concern a sub-agent reports, a gap you hit, a "we
