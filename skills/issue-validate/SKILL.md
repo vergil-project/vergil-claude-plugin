@@ -1,6 +1,6 @@
 ---
 name: issue-validate
-description: "Use when the human asks to validate, verify, or run the checklist on a validation issue (\"validate #120\", \"run the validation\", \"verify the deployed lab\"), or when issue-implement redirects a validation-labelled issue here. For a `validation`-labelled issue whose acceptance is a live check, not a code change: no worktree, no commits, no PR. Run as the vergil-user agent."
+description: "Use when the human asks to validate, verify, or run the checklist on a validation issue (\"validate #120\", \"run the validation\", \"verify the deployed lab\"), or when issue-implement redirects a validation-labelled issue here. For a `validation`-labelled issue whose acceptance is a live check, not a code change: no worktree, no Vergil-tooling commits, no PR. Run as the vergil-user agent. A task marked `Mode: live-change` runs only with its owner present."
 ---
 
 # Issue Validate
@@ -156,6 +156,26 @@ created at mode `600`.
   comment did not post: post the result comment first, then close again.
   Never get around it with another close reason.
 
+  Once the close has succeeded, run the security-records sync as a step of
+  its own. It is an org-wide pass that sets a paired draft security advisory
+  to closed when every issue it tracks is closed as completed, so a
+  validation task that closes the last open tracking issue does not leave
+  its advisory in draft. No schedule runs it, so this step is the only
+  place it runs on this path.
+
+  ```bash
+  vrg-security-record sync
+  ```
+
+  Run it only after a SUCCESS close has succeeded, never on FAILURE, where
+  the task stays open. The close stands whatever the sync does. If the sync
+  exits non-zero (a broken pair, an untrusted issue body, or a failed pass),
+  show its output and name the failure in your final report. Never retry it
+  with other flags, and never close an advisory by hand. Its output names
+  GHSA IDs, refs and states only, so it is safe to relay. The sync needs
+  advisory read/write on `<org>/.github`; the run is the user agent's to
+  make, since no schedule runs it.
+
 - **FAILURE →** do **not** close. Leave this task — and its epic — open, and file
   follow-on fix task(s) under the same epic:
 
@@ -177,9 +197,15 @@ created at mode `600`.
 
 ## Boundaries
 
-- **No worktree, no commits, no PR.** A validation task touches no code, and the
-  PR tooling (`vrg-submit-pr`, `vrg-pr-workflow report-ready`) refuses it. If you
-  find yourself wanting to open a PR, you are on the wrong issue.
+- **No worktree, no PR.** The run makes no commit through the Vergil tooling to
+  a tracked repository; ad hoc commits (working notes, documentation, decision
+  records and raw evidence) are allowed only to a local repository with no
+  `vergil.toml` in its ancestry and no remote, which the task's `## Procedure`
+  names, made with raw `git -C <that repository>`, and only after the
+  [check](references/operational-task-lifecycle.md#ad-hoc-commits-to-a-local-repository)
+  passes. A validation task touches no code, and the PR tooling
+  (`vrg-submit-pr`, `vrg-pr-workflow report-ready`) refuses it. If you find
+  yourself wanting to open a PR, you are on the wrong issue.
 - **Discovered problems need the human's approval to file.** When a
   follow-up surfaces — a concern a sub-agent reports, a gap you hit, a "we
   should also…" — do not fold it into this task's result and do not file it:
@@ -196,6 +222,8 @@ created at mode `600`.
   created at mode `600`. See the
   [lifecycle's "Out of band"](references/operational-task-lifecycle.md#out-of-band)
   and [doctrine §1.7](../../docs/paad-review-doctrine.md#17-creating-issues).
+- **A task with `Mode: live-change` runs only with the owner present**; see
+  [Live-change mode](references/operational-task-lifecycle.md#live-change-mode).
 - **A run given rulings only** (dispatched by `epic-implement`) stops after
   Preflight and follows the
   [lifecycle's rulings-only entry](references/operational-task-lifecycle.md#lifecycle)

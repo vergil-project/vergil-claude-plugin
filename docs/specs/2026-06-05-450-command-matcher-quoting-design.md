@@ -110,15 +110,15 @@ Documented so nobody re-litigates them later:
   at the `\'`, leaving the remainder unstripped — a false-positive
   direction only, consistent with the unbalanced-quote stance
   (§2.1).
-- Shell keywords as command position (`if git commit; then`,
-  `do git commit`, `else git commit`): the tool name follows a
-  keyword, not a separator — a false-negative shape, not covered.
-  Extending the anchor to a keyword alternation works against the
-  one-rule-two-engines goal (§6.1).
-- Trailing-punctuation adjacency: the `(\s|$)` tail means a matched
-  phrase whose final word abuts `)` or `;` with no space — e.g.
-  `$(git commit)` with no arguments — is missed. False-negative
-  shape, pre-existing, kept (real invocations carry arguments).
+- Shell keywords as command position, trailing-punctuation adjacency,
+  environment assignments, wrappers (`env`, `command`, `sudo`, ...), a
+  path or backslash before the tool name, git and gh global options
+  (`git -C x commit`) and a `bash -c` or `eval` string were gaps of the
+  original anchor. Issue #1698 closed them: the plugin's fallback
+  matchers share `command_invokes` in `hooks/scripts/lib/command-match.sh`,
+  which reads command position through those forms. What stays open is
+  a command name built at run time (`$g commit`, `g''it`), a script
+  read from a file or standard input, and `eval "$var"`.
 - The rare combination where a *real* commit command also contains
   quoted prose matching `git -C <dir> commit`: the raw-text
   directory extraction in `block-protected-branch-work.sh` (§2.3)
@@ -253,7 +253,7 @@ literal newline inside a quoted argument.
 | 10 | `echo "; git commit` | match | unbalanced quote with a separator inside the span — accepted FP direction (§2.1) |
 | 11 | `bash -c "git commit"` | match | recheck path — **vrg-hook-guard only** |
 | 12 | `bash -c 'true' && vrg-commit --body "git commit prose"` | no match | recheck confinement (§4.3) — **vrg-hook-guard only** |
-| 13 | `if git commit; then :; fi` | no match | keyword position — accepted gap (§2.4) |
+| 13 | `if git commit; then :; fi` | match | keyword position — closed by #1698 (§2.4) |
 | 14 | `echo "git commit` | no match | unbalanced quote; the unstripped `"` is not a separator |
 
 Rows 11–12 apply only to `vrg-hook-guard`; the plugin scripts have

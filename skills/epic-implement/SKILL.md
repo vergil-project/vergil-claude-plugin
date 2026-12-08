@@ -198,6 +198,15 @@ task's gate passed, not a stop and not a failure: the PR is submitted inside
 that release task's window (spec 5.4), so the run re-reads the epic and goes
 on as after a merge.
 
+A runnable `validation` or `deployment` task whose `## Intro` has the line
+`Mode: live-change` (see
+[Live-change mode](../issue-validate/references/operational-task-lifecycle.md#live-change-mode))
+is **never** dispatched to a task-runner. It changes a live environment through
+the owner's hands, so it is a stop for the human, "runs with the owner present":
+give the owner the command to run, `/vergil:issue-deploy <ref>` for a
+deployment task or `/vergil:issue-validate <ref>` for a validation task. Its
+open issue is not a failure, and it is never run from this skill.
+
 **Dispatch parallel efforts as sub-agents using the
 [Agent prompt contract](https://github.com/vergil-project/vergil-tooling/blob/develop/docs/specs/worktree-convention.md#agent-prompt-contract)** (the worktree convention). Each sub-agent gets one issue (or one batch,
 below), its worktree instruction, and runs the routed skill. Every
@@ -213,6 +222,13 @@ run submits its PR and watches it to the merge itself, as
 says, and reports how it ended: merged, or the stop it ended on. Per-issue worktrees
 (`.worktrees/issue-<N>-<slug>`) and branches (`feature/<N>-<slug>`) are naturally
 unique, so parallel efforts never collide.
+
+**Dispatch task runs with the Agent tool, never through the Workflow tool.**
+A task run dispatches sub-agents of its own (the writer and the merge
+reviewer), and an agent started by the Workflow tool has no Agent tool, so
+its merge review cannot start. `issue-implement` and `merge-review` stop with
+a message naming this when the tool is missing; a run that stopped that way
+is re-dispatched as a plain `vergil:task-runner` agent.
 
 **Name the task in the Agent `description`.** Every Agent call that
 dispatches a task run, a re-dispatch included (with rulings, a human
@@ -346,6 +362,8 @@ is runnable without the human. Stop for the human only on:
 - a task **blocked on a release or a human-gated deployment
   precondition**, its human-run steps included, and a coordinated release task
   that ended `waiting: releases` (epic-repo-ownership spec 5.5);
+- a runnable **live-change** task (step 2): it runs with the owner present,
+  so it is never dispatched to a task-runner;
 - a task **run stopped on a release lock** (its submit or push exit 7,
   see step 3), with the release it names;
 - a task whose body the trust layer refuses (above).
@@ -478,15 +496,19 @@ each one does and what to paste back:
   with the ruling for each exception. File none of them. The main session
   posts no `Human ruling:` line itself. Then pass each task's rulings that
   have no trusted author's ruling or `Recorded:` line yet, together, with each
-  item's text, the approved form, any security details and the human's
-  confirmation of the listing of any `operational/<N>/` state directory the
-  task has that holds anything ([§1.5](../../docs/paad-review-doctrine.md#15-state-directories)),
+  item's text, the approved form, the UTC time (ISO 8601, e.g.
+  2026-11-28T21:03:23Z) of the human's answer to each ruling, any security
+  details and the human's confirmation of the listing of any `operational/<N>/`
+  state directory the task has that holds anything
+  ([§1.5](../../docs/paad-review-doctrine.md#15-state-directories)),
   to one new run of that task's skill, never alongside another run of the
   same task. That run carries out those rulings and nothing else, even on a
   reported-ready or closed task, and posts each `Human ruling:` line once it
   has carried the ruling out, in the form
   [doctrine section 1.7](../../docs/paad-review-doctrine.md#17-creating-issues)
-  gives.
+  gives. The main session notes that time when the human answers, and the run
+  uses it as the line's time, never the time it posts the line. Where the human
+  gave one answer for several rulings, every ruling carries that answer's time.
   A ruling that changes a task's scope or the approach its issue prescribes
   (work the issue does not ask for, a part of it dropped or split off, an open
   question settled, or a replaced or altered form, command, step, location or
@@ -524,10 +546,12 @@ each one does and what to paste back:
   also ask why the issues were batched together: answer from the rationale
   line recorded when you dispatched the batch (step 2), not from a
   reconstruction; after a
-  reset, a line posted as "security-related" is answered as that alone. Relay the ruling, with any comment the human
-  approved for an extracted issue, in the dispatch prompt of one new run of
-  the same list (the one `batch-show` prints), as the bullet above does for
-  any non-review ruling;
+  reset, a line posted as "security-related" is answered as that alone. Relay
+  the ruling, with any comment the human approved for an extracted issue, in
+  the dispatch prompt of one new run of the same list (the one `batch-show`
+  prints), as the bullet above does for any non-review ruling; that prompt also
+  carries the UTC time of the human's answer, which the run uses in its
+  `Human ruling:` line, as the bullet above says;
 - every fix task an operational run **filed without a ruling** on a FAILURE
   outcome, so the human sees it;
 - every task **not dispatched because its body is not trusted** (step 2),

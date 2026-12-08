@@ -313,8 +313,9 @@ issue before the design approval and has no stage checklist:
 
 - **No epic body sync after a round.** The sync runs once, in the apply step.
 - **The round comment is posted on the rebase task,** not the planning issue.
-- **No checkpoint pause, `vrg-checkpoint status` or stage tick.** A resumed run
-  finds where it stopped as [Resuming](#resuming) says.
+- **No `vrg-checkpoint status` or stage tick.** A resumed run finds where it
+  stopped as [Resuming](#resuming) says. The pause is the
+  [reset prompt](#the-reset-prompt) below.
 
 Each stage stop posts a progress comment whose first line is
 `Rebase stage stopped: <spec pushback|plan pushback|alignment>`. A stage may
@@ -338,6 +339,33 @@ named by their GHSA IDs only. The same check runs again before submit
 ([Docs PR](#docs-pr)). This holds whether or not the epic is already a
 security epic ([Preflight](#preflight) step 4): the stop names no finding
 beyond its GHSA ID, and the round's comments follow the public-wording rule.
+
+### The reset prompt
+
+A rebase with several rounds grows the session's context, so the run stops
+for a reset at each checkpoint. After each round's comment is posted and the
+round's state directory is sealed (the seal is described in
+[design-review-rounds.md](../epic-create/references/design-review-rounds.md)),
+and after each `Rebase stage stopped:` comment, stop and give the human:
+
+- a short summary of the round or stage and its decisions;
+- the next round or stage;
+- a recommendation to reset, because session context past about 200,000
+  tokens degrades reasoning, with the two commands ready to paste:
+
+  ```text
+  /clear
+  /vergil:epic-rebase <owner>/<repo>#<M>
+  ```
+
+`<owner>/<repo>#<M>` is the epic ref. The reset is safe because Resuming
+rebuilds everything from the rebase task's comments, the branch and the state
+directory. Recommend it only when nothing is held only in the session; if
+something is, say what it is and have it recorded first.
+
+The human either runs the commands or tells you to continue in this session.
+Continuing runs the same code a resume runs, so it needs no `Resuming at`
+line.
 
 ## Close, approve, rebuild and apply
 
@@ -446,6 +474,20 @@ exit 0 is required, otherwise go back to
   re-runs the approval from step 2 (from step 1 when the commit edited the
   documents), so the issues match the newly approved plan, then pushes and
   finalizes.
+
+**The closing report.** Once the docs PR has merged and the rebase task is
+closed, the run's final message says the rebase is done and hands the human
+back to `epic-implement` on the rebased epic, giving the command in a block
+of its own:
+
+```text
+/vergil:epic-implement <owner>/<repo>#<M>
+```
+
+`<owner>/<repo>#<M>` is the epic ref. The message says that `epic-implement`
+works out the next task and starts it; the run names no task to start and
+starts none itself. If the run ends any other way (a stop, a held PR), the
+report says so and gives no `epic-implement` hand-back.
 
 ## Resuming
 

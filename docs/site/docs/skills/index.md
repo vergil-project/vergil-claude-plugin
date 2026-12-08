@@ -157,10 +157,12 @@ task are closed as not planned, the unused docs worktree removed and the
 checklist reset, so a revived item starts afresh.
 
 The plan's delivery table has a **Group** column for the tasks that must
-ship together, with `-` for a standalone task. The plan lists each group's
-members in build order, and the plan pushback rounds hold it to the group
-rules: a group sits wholly between deployments, has at most 20 members, and
-never leaves a design question open. `file-tasks` records each group with
+ship together, with `-` for a standalone task. A group is required for
+same-repo code tasks that must reach a release together, and a human release
+hold never stands in for one. The plan lists each group's members in build
+order, and the plan pushback rounds hold it to the group rules: a group sits
+wholly between deployments, has at most 20 members, and never leaves a design
+question open. `file-tasks` records each group with
 `vrg-release-group set` once its members are filed and their `Blocked-by:`
 refs are complete, and posts `Tasks filed: yes` only after every group is
 recorded.
@@ -170,7 +172,10 @@ release, a human-run deployment step) where an
 [epic-implement](#epic-implement) run is expected to reset, with the tasks
 each one follows. The plan pushback and alignment rounds check that section
 against the delivery table, and raise any planned release or human-run step
-it leaves out. A plan with no such stop says so in one line.
+it leaves out. A reset point is never a hold on a repo's releases between
+that repo's own code tasks; the plan pushback and alignment rounds flag such
+a hold and require a release group instead. A plan with no such stop says so
+in one line.
 
 At step 0 it checks whether the run is a security run (the planning issue
 carries the `security` label, has a `Security advisory:` line, or is tracked
@@ -471,13 +476,16 @@ verdict: `no effect`, `wording`, `premise` or `done elsewhere`.
   human confirm them and apply them: the epic body sync, task rewrites,
   closures as not planned and new tasks, each recorded in a `Rebase apply:`
   comment. The docs PR is submitted and watched to the merge, and its merge
-  closes the rebase task.
+  closes the rebase task. The run ends by handing the human back to
+  `/vergil:epic-implement <epic-ref>`.
 
 A security finding in a rebase round stops the run for the human, and the
 run neither resumes nor submits while an advisory still tracks the rebase
 task. `merge-review` reads the rebase task's design sources from the branch
 (`vrg-design-sources fetch --rev HEAD`), and `pr-repair` runs the design guard
-before any push on its PR.
+before any push on its PR. After each review round and each stage stop, the run
+recommends a `/clear` and a re-run of the skill, since context grows across a
+long rebase.
 
 **When to use.** "Rebase epic `<ref>`", "refresh this epic's spec and plan",
 "bring the plan up to date", "the plan is stale".
@@ -1093,6 +1101,12 @@ It has two scopes:
   host, and findings never go to GitHub or intake. The only public record is
   the date and counts.
 
+For a repo's `CLAUDE.md`, the review knows that the text outside the managed
+template region reaches agents as the repo's steering: the `guard-task-dispatch`
+hook appends it to task runs and writer dispatches, and merge review gets it as
+`repo_steering`, merged text only. A repo without the template markers has its
+dispatches refused.
+
 It does not read or depend on memory, and it does not run `/doctor
 prompt-audit`, which stays an optional check the human can run by hand.
 
@@ -1179,8 +1193,25 @@ Each skill is a directory under `skills/` containing:
 - **`SKILL.md`** — required. Frontmatter with `name` and
   `description`, followed by the skill's body (context, workflow,
   templates, etc.).
-- Optional supporting files (templates, examples) referenced from
-  `SKILL.md`.
+- **`references/`** — optional. An oversized skill keeps its less-common
+  detail in `skills/<skill>/references/`, one level deep, read when needed.
+  `SKILL.md` names each moved section with one
+  `See [title](references/file.md#anchor).` line. The skills with a
+  `references/` directory today are epic-create, epic-implement,
+  epic-review, fixture-run, hoshin, issue-deploy, issue-implement,
+  issue-validate, merge-review and pr-repair. epic-implement's detail
+  (merge-review stops, the run watchdog, the reset rule, reported-ready
+  re-entry, the terminal handoff and the `adhoc` mode) lives in its
+  references.
+- **`description`** (frontmatter) — starts "Use when…" and says when to use
+  the skill. It never summarizes the workflow, and it is at most 1024
+  characters (enforced by `validate-custom`). The rules are in the
+  [Superpowers usage policy](https://github.com/vergil-project/vergil-claude-plugin/blob/develop/docs/superpowers-policy.md#4-writing-skills-as-the-reference).
+
+Two checks guard the links and the restructures. `tools/check_markdown_links.py`
+resolves every markdown link and anchor in the plugin; `validate-custom` runs
+it, so `vrg-validate` does too. `tools/check_skill_restructure.py` is run by
+hand for each restructure, to show that a move changed no prose.
 
 The plugin's `skills/` directory is loaded on session start. The
 skill `name` in the frontmatter plus the plugin's namespace

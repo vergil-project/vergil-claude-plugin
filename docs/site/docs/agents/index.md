@@ -167,9 +167,9 @@ the scope. Work the design assigns to another open task of the epic, or
 to another issue of the batch, is out of scope. So is a change to a gate
 or configuration path, or to a non-source file outside the directed code,
 unless the issue asks for it. The reviewer reads the engineering principles
-and the repo's steering only from the request. With no design sources, or after the human allows
-the review to proceed without them, a departure that rests on a spec or
-plan is out of scope.
+and the repo's steering only from the request. With no design sources, or after
+the human allows the review to proceed without them, a departure that rests on a
+spec or plan is out of scope.
 
 ### What It Judges
 
@@ -180,6 +180,12 @@ certain it is real, the branch introduced it, and CI (the `vrg-validate`
 run and the PR CI workflows) does not already check it: nothing in
 formatting, linting, type checking, tests and coverage, security scanners or
 dependency audits.
+
+The reviewer also judges the change against the task repo's steering,
+`repo_steering`: the repo's own `CLAUDE.md` outside the template region, as it
+stands at the request's base revision. A departure from that steering is a
+finding, as a departure from the engineering principles is. Where the two
+differ, `repo_steering` governs that repo's work.
 
 Each finding is one of four kinds:
 

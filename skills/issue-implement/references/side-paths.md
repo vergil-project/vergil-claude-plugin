@@ -68,11 +68,24 @@ order, each written from what you found and what the human approved:
 - `## Intro`: what the task deploys or checks, and why this change needs it.
 - `## Preconditions`: the self-check the run makes first, a machine probe
   or a human-attested statement (for a release, the release-record check
-  that `epic-create`'s "Operational tasks" section gives).
+  that `epic-create`'s [Operational tasks](../../epic-create/references/operational-tasks.md#operational-tasks--gating-on-more-than-merge) section gives).
 - `## Procedure`: the steps the agent runs, with their commands.
 - `## Acceptance`: the criteria a `SUCCESS` outcome must meet.
 - `## Human-run steps` (deployment only, optional): each step that refuses
   the agent identity, with its paste-ready command.
+- `## Time limit` (live-change only, optional): a time limit the procedure
+  names.
+- `## Backout` (live-change deployment only, required): how the whole task
+  is undone.
+
+A live-change task is one marked `Mode: live-change`, the line alone in its
+`## Intro`. Its `## Procedure` is written in the step form (`Agent:`,
+`Host check:`, and `Owner:` with its `Check:` and `Rollback:`, plus `For
+each` to repeat an owner step per item). The marker, the step form and the
+two sections above are defined in
+[Live-change mode](../../issue-validate/references/operational-task-lifecycle.md#live-change-mode),
+with [the marker and the step form](../../issue-validate/references/operational-task-lifecycle.md#the-marker-and-the-step-form);
+write them from there, not from this list.
 
 `vrg-issue-create` keeps the scaffold's frame around them (the kind's
 label, the headings and the SUCCESS/FAILURE results template), and refuses
@@ -85,7 +98,7 @@ rather than file a placeholder.
 
 Where an existing epoch operational task (one over several tasks) fits,
 recommend attaching the need to it rather than minting a redundant one. See `epic-create`'s
-"Operational tasks" section for the full doctrine, the scaffolds it stamps
+[Operational tasks](../../epic-create/references/operational-tasks.md#operational-tasks--gating-on-more-than-merge) section for the full doctrine, the scaffolds it stamps
 and which steps are human-run.
 
 **Never declare the task or its epic done while a paired or epoch operational

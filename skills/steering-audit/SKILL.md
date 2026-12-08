@@ -23,6 +23,34 @@ The human decides every disposition.
 **When to run it:** at least quarterly, and whenever a Claude Code release
 changes settings or instruction-file behavior.
 
+### The repo's own text reaches agents as its steering
+
+A repo's `CLAUDE.md` outside the managed template region is delivered to
+agents as that repo's **steering**. It does not arrive through the session's
+own load of `CLAUDE.md`. Review it knowing where it goes:
+
+- **Task runs and writers:** the `guard-task-dispatch` hook appends it to the
+  prompt of every task run (`vergil:task-runner`) and writer
+  (`vergil:implementer`) dispatch on that repo.
+- **Merge review:** `vrg-merge-review-request` puts it in the request as
+  `repo_steering`. The reviewer judges the change against it, and where it
+  differs from the engineering principles, it governs that repo's work.
+- **Merged text only:** both paths read `origin/develop`, never a worktree
+  copy, so an unmerged edit reaches no agent.
+- **Not delivered:** out-of-band work (ad-hoc work, and a skill run directly
+  in the main session on a member-repo task, such as `issue-implement` or a
+  standalone `pr-repair`) and coordinated-release runs, whose task lives in
+  `.github`, the session's own repo.
+- **Refused:** a repo whose `CLAUDE.md` lacks the template markers, or has a
+  broken template region, has its dispatches refused, and its merge-review
+  request is refused likewise. The refusal lasts until the template sync or
+  the config audit's fix brings the file in line.
+
+So what an agent needs to work in the repo belongs in that text, outside the
+template region. The
+[ownership model](https://github.com/vergil-project/vergil-tooling/blob/develop/docs/site/docs/guides/claude-config-ownership.md#how-a-repos-own-claudemd-reaches-agents)
+sets out the full rules.
+
 ## Scopes
 
 | Invocation | Scope | Files |

@@ -120,8 +120,7 @@ else: no queue read, no comment, no route.
 ## The shared procedure
 
 Every mode but [operations](references/operations-mode.md#operations-mode), which runs only step 1 and
-follows its own procedure from there, runs these six steps. The [per-mode sections](references/intake-mode.md#intake-mode) give
-each mode's order, check, outcomes and tallies.
+follows its own procedure from there, runs these six steps. The per-mode references, [intake](references/intake-mode.md#intake-mode), [planning](references/planning-mode.md#planning-mode), [deferred](references/deferred-mode.md#deferred-mode) and [operations](references/operations-mode.md#operations-mode), give each mode's order, check, outcomes and tallies.
 
 ### 1. Preflight
 

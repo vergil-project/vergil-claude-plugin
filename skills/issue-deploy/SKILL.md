@@ -1,6 +1,6 @@
 ---
 name: issue-deploy
-description: "Use when the human asks to deploy, install, roll out, or sync merged work (\"deploy #129\", \"run the deployment\", \"sync the labels\"), or when issue-implement redirects a deployment-labelled issue here. For a `deployment`-labelled issue that installs or syncs merged changes so they are usable: no worktree, no commits, no PR, and never a release. Run as the vergil-user agent."
+description: "Use when the human asks to deploy, install, roll out, or sync merged work (\"deploy #129\", \"run the deployment\", \"sync the labels\"), or when issue-implement redirects a deployment-labelled issue here. For a `deployment`-labelled issue that installs or syncs merged changes so they are usable: no worktree, no Vergil-tooling commits, no PR, and never a release. Run as the vergil-user agent. A task marked `Mode: live-change` runs only with its owner present."
 ---
 
 # Issue Deploy
@@ -220,7 +220,10 @@ ruling goes in the result's evidence.
 Some deploy steps cannot run under an agent identity. The scaffold lists them
 in a **Human-run steps (need a human identity)** section; with no such section,
 every step is agent-safe. For example, `vrg-github-repo-config update` refuses
-the agent identity modes (`user`, `audit`) and exits 2.
+the agent identity modes (`user`, `audit`) and exits 2. A live-change task does
+not use this section: its owner steps live in `## Procedure`, as
+[Live-change mode](../issue-validate/references/operational-task-lifecycle.md#live-change-mode)
+says.
 
 **Never run a human-run step under the agent identity**, not even to show that
 it fails, and never report the task `blocked` because the agent cannot run
@@ -346,6 +349,26 @@ created at mode `600`.
   comment did not post: post the result comment first, then close again.
   Never get around it with another close reason.
 
+  Once the close has succeeded, run the security-records sync as a step of
+  its own. It is an org-wide pass that sets a paired draft security advisory
+  to closed when every issue it tracks is closed as completed, so a
+  deployment task that closes the last open tracking issue does not leave
+  its advisory in draft. No schedule runs it, so this step is the only
+  place it runs on this path.
+
+  ```bash
+  vrg-security-record sync
+  ```
+
+  Run it only after a SUCCESS close has succeeded, never on FAILURE, where
+  the task stays open. The close stands whatever the sync does. If the sync
+  exits non-zero (a broken pair, an untrusted issue body, or a failed pass),
+  show its output and name the failure in your final report. Never retry it
+  with other flags, and never close an advisory by hand. Its output names
+  GHSA IDs, refs and states only, so it is safe to relay. The sync needs
+  advisory read/write on `<org>/.github`; the run is the user agent's to
+  make, since no schedule runs it.
+
 - **FAILURE →** do **not** close. Because the deploy is idempotent, **retry
   first** — a failure is often transient (network, a not-yet-ready target). Only
   if it cannot succeed without a code change do you file a fix task (a normal
@@ -368,10 +391,18 @@ created at mode `600`.
 
 ## Boundaries
 
-- **No worktree, no commits, no PR, and no release.** A deployment task changes
-  the environment, not the code; the PR tooling refuses it, and cutting a release
-  is a human action. If you find yourself wanting to open a PR or run a release,
+- **No worktree, no PR, and no release.** The run makes no commit through the
+  Vergil tooling to a tracked repository; ad hoc commits (working notes,
+  documentation, decision records and raw evidence) are allowed only to a local
+  repository with no `vergil.toml` in its ancestry and no remote, which the
+  task's `## Procedure` names, made with raw `git -C <that repository>`, and
+  only after the
+  [check](../issue-validate/references/operational-task-lifecycle.md#ad-hoc-commits-to-a-local-repository)
+  passes. A deployment task changes the environment, not the code; the PR
+  tooling refuses it, and cutting a release is a human action. If you find yourself wanting to open a PR or run a release,
   you are outside this skill's remit — stop.
+- **A task with `Mode: live-change` runs only with the owner present**; see
+  [Live-change mode](../issue-validate/references/operational-task-lifecycle.md#live-change-mode).
 - **Discovered problems need the human's approval to file.** When a
   follow-up surfaces — a concern a sub-agent reports, a gap you hit, a "we
   should also…" — do not fold it into this task's result and do not file it:

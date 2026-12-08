@@ -15,9 +15,10 @@ hook_input_read ungated
 hook_input_command
 command="$HOOK_COMMAND"
 
-# Match heredoc operators: <<EOF, <<'EOF', <<"EOF", <<-EOF, etc.
-# But not << used in other contexts (e.g., bitshift in Python/etc.).
-if echo "$command" | grep -qE '<<-?\s*'\''?[A-Z_]+'\''?'; then
+# Match heredoc operators: <<EOF, <<'EOF', <<"EOF", <<\EOF, <<-EOF, and
+# the same with a lowercase or mixed-case tag (#1698). A numeric operand
+# (`1 << 2`, a bitshift) and a here-string (`<<<`) are not matched.
+if echo "$command" | grep -qE '(^|[^<])<<-?[[:space:]]*["'\''\\]?[A-Za-z_]'; then
   jq -n '{
     hookSpecificOutput: {
       hookEventName: "PreToolUse",

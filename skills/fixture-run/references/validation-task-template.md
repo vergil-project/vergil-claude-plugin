@@ -73,14 +73,19 @@ large run with "too many API requests".
 1. **CI gates.** Every required CI gate passed on the change PR and on
    `main` at the release. For a library, the CI matrix ran every version in
    the language's window (the versions `setup/vergil`'s resolver step logged).
-2. **Ops and config sync.** The fixture's latest scheduled `ops.yml` run is
-   green, and every automated config-sync PR opened since the previous
-   fixture run's validation on this repo (or, for the first run, since the
-   repo was created) merged on its own. A sync PR opened by a hand-run
-   `vrg-github-repo-config update` counts too, when it merged through
-   auto-merge, the same as one the scheduled job opened. When <what> is a
-   vergil-actions change that touches a workflow `ops.yml` calls, the run
-   judged must be an `ops.yml` run, scheduled or manually dispatched, that
+2. **Ops and config sync.** The fixture's latest `ops.yml` run is green,
+   whether it was scheduled or hand-dispatched, and every automated
+   config-sync PR opened since the previous fixture run's validation on this
+   repo (or, for the first run, since the repo was created) merged on its
+   own. A sync PR opened by a hand-run `vrg-github-repo-config update` counts
+   too, when it merged through auto-merge, the same as one the scheduled job
+   opened. A hand-dispatched run counts only if it started after the release
+   under test (or after the release of the fix it waits on) and every job in
+   it succeeded or was skipped by its own condition. A scheduled run tests
+   the same released job, so the trigger adds nothing: a hand-dispatched run
+   that meets these conditions stands in for a late scheduled one. When
+   <what> is a vergil-actions change that touches a workflow `ops.yml` calls,
+   the run judged must be an `ops.yml` run, scheduled or hand-dispatched, that
    started after <what> was released and whose log shows the workflows
    resolved <what> or a later release that contains it. An `ops.yml` run
    that started before <what> was released ran an older release and proves

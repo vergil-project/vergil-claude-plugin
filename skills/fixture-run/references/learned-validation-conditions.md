@@ -47,6 +47,17 @@ it:
   (`vrg-gh run view <run> --json jobs`) and read each with
   `vrg-gh run view <run> --job <id> --log`. Found by
   vergil-project/vergil-fixture-rust-lib#48.
+- **A hand-dispatched ops run when the scheduled run is late.** Check 2
+  ("Ops and config sync") accepts the latest `ops.yml` run being
+  hand-dispatched as well as scheduled, when that run started after the
+  release under test (or after the release of the fix it waits on) and every
+  job in it succeeded or was skipped by its own condition. A scheduled run
+  tests the same released job, so the trigger adds nothing. Found by
+  vergil-project/vergil-fixture-python-lib#111 (epic
+  [vergil-project/.github#1818](https://github.com/vergil-project/.github/issues/1818)),
+  where GitHub started the `6 1 * * *` cron run 16 to 22 hours late on
+  2026-12-01 and 2026-12-02, so the validation passed only after a green
+  hand-dispatched run was accepted by a scope change.
 
 A run that finds a new condition proposes it under `Awaiting a ruling` on
 its validation task, and it is added here, and to the template, as a

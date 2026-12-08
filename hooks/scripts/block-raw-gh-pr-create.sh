@@ -23,8 +23,6 @@ fi
 
 hook_input_command
 command="$HOOK_COMMAND"
-stripped=$(strip_quoted_segments "$command")
-
 deny() {
   jq -n --arg reason "$1" '{
     hookSpecificOutput: {
@@ -35,7 +33,7 @@ deny() {
   }'
 }
 
-if echo "$stripped" | grep -qE '(^|[;&|({]\s*)gh\s+pr\s+create(\s|$)'; then
+if command_invokes "$command" gh 'pr[[:space:]]+create'; then
   deny "Raw gh pr create is blocked. Use vrg-submit-pr instead. All gh operations should use vrg-gh, which enforces subcommand allowlists, credential selection, and audit logging."
 elif gh_api_targets "$command" '/pulls' \
   && gh_api_sends_method "$command" POST; then
