@@ -6583,13 +6583,16 @@ verdict: <code>no effect</code>, <code>wording</code>, <code>premise</code> or <
   human confirm them and apply them: the epic body sync, task rewrites,
   closures as not planned and new tasks, each recorded in a <code>Rebase apply:</code>
   comment. The docs PR is submitted and watched to the merge, and its merge
-  closes the rebase task.</li>
+  closes the rebase task. The run ends by handing the human back to
+  <code>/vergil:epic-implement &lt;epic-ref&gt;</code>.</li>
 </ul>
 <p>A security finding in a rebase round stops the run for the human, and the
 run neither resumes nor submits while an advisory still tracks the rebase
 task. <code>merge-review</code> reads the rebase task's design sources from the branch
 (<code>vrg-design-sources fetch --rev HEAD</code>), and <code>pr-repair</code> runs the design guard
-before any push on its PR.</p>
+before any push on its PR. After each review round and each stage stop, the run
+recommends a <code>/clear</code> and a re-run of the skill, since context grows across a
+long rebase.</p>
 <p><strong>When to use.</strong> "Rebase epic <code>&lt;ref&gt;</code>", "refresh this epic's spec and plan",
 "bring the plan up to date", "the plan is stale".</p>
 <p><strong>Status.</strong> Current (Vergil 2.1).</p>
