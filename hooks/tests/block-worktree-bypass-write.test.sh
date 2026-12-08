@@ -40,6 +40,14 @@ ln -s "$S" "$S/.worktrees/wt/up"
 ln -s "$S" "$S/.worktrees/wt2"
 ln -s "$S/src" "$S/build/.vergil-state/src"
 mkdir -p "$S/.git/worktrees/wt/hooks"
+# wt is a real-looking worktree: a gitfile pointer, a git directory that
+# names the common dir, and the tracked vergil.toml a checkout carries.
+printf 'gitdir: %s/.git/worktrees/wt\n' "$S" >"$S/.worktrees/wt/.git"
+printf '../..\n' >"$S/.git/worktrees/wt/commondir"
+printf 'ref: refs/heads/wt\n' >"$S/.git/worktrees/wt/HEAD"
+printf '%s/.worktrees/wt/.git\n' "$S" >"$S/.git/worktrees/wt/gitdir"
+printf '[project]\n' >"$S/.worktrees/wt/vergil.toml"
+ln -s "$S/.worktrees/wt/.git" "$S/.worktrees/wt/gitlink"
 ln -s "$S/src" "$S/build/out"
 ln -s "$S/build" "$S/src/tobuild"
 
@@ -155,6 +163,11 @@ T_NAME=(
 	"a write to a hook in the main git directory is denied"
 	"a write to the main git directory's config is denied"
 	"a write inside a worktree's own git directory is denied"
+	"a write to a worktree's .git gitfile is denied"
+	"a write under a worktree's .git is denied"
+	"a write through a link to a worktree's .git is denied"
+	"a write to a worktree's .gitignore is allowed"
+	"a write to a nested .git-named file below a worktree is allowed"
 )
 T_PATH=(
 	"$S/.worktrees/wt/new.txt"
@@ -196,6 +209,11 @@ T_PATH=(
 	"$S/.git/hooks/pre-commit"
 	"$S/.git/config"
 	"$S/.git/worktrees/wt/hooks/pre-commit"
+	"$S/.worktrees/wt/.git"
+	"$S/.worktrees/wt/.git/config"
+	"$S/.worktrees/wt/gitlink"
+	"$S/.worktrees/wt/.gitignore"
+	"$S/.worktrees/wt/sub/.git"
 )
 T_CWD=(
 	"$S" "$S" "$S" "$U" "$S" "$S" "$S" "$S"
@@ -206,6 +224,7 @@ T_CWD=(
 	"$N" "$S" "$S"
 	"$SG" "$SG" "$BW"
 	"$S" "$S" "$S"
+	"$S" "$S" "$S" "$S" "$S"
 )
 T_PATHVAR=(
 	"" "" "" "" "" "" "" ""
@@ -216,6 +235,7 @@ T_PATHVAR=(
 	"" "" "$GITSHIM_PATH"
 	"" "" ""
 	"" "" ""
+	"" "" "" "" ""
 )
 T_EXPECT=(
 	"allow"
@@ -257,6 +277,11 @@ T_EXPECT=(
 	"deny"
 	"deny"
 	"deny"
+	"deny"
+	"deny"
+	"deny"
+	"allow"
+	"allow"
 )
 
 # Text a row's deny reason must contain, where it matters. Rows 30-32
@@ -274,6 +299,9 @@ T_REASON[35]="could not determine the main worktree"
 T_REASON[36]="git reports no work tree"
 T_REASON[37]="git reports no work tree"
 T_REASON[38]="git reports no work tree"
+T_REASON[39]="worktree's own .git"
+T_REASON[40]="worktree's own .git"
+T_REASON[41]="worktree's own .git"
 
 pass=0
 fail=0

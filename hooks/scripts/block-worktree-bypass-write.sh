@@ -153,6 +153,18 @@ fi
 # other. Any other git result, a failure included, denies.
 case "$resolved" in
   "$main_root"/.worktrees/*)
+    # A worktree's own .git is its gitfile pointer (`gitdir: ...`);
+    # rewriting it would redirect the worktree's git directory outside
+    # the guard's view. Never writable, even inside an allowed worktree
+    # (#1693). Only the .git directly under the worktree root counts,
+    # not a nested one. The match is on the normalised path, so a link
+    # to it is matched where it leads.
+    wt_rel=${resolved#"$main_root"/.worktrees/}
+    case "${wt_rel#*/}" in
+      .git|.git/*)
+        deny_target "The worktree write guard denies $file_path: it is a worktree's own .git (its gitfile pointer or git directory), and writing it could redirect the worktree's git directory. Never write a worktree's .git."
+        ;;
+    esac
     exit 0
     ;;
   "$main_root"/build/*)
