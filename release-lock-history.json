@@ -1,0 +1,8 @@
+{
+  "action": "break",
+  "actor": "human on Renegade",
+  "at": "2026-12-08T20:49:49Z",
+  "old": "{\n  \"broken_stage\": \"\",\n  \"health\": \"running\",\n  \"heartbeat_at\": \"2026-12-08T20:43:15Z\",\n  \"holder_host\": \"Renegade\",\n  \"holder_identity\": \"wphillipmoore\",\n  \"stage\": \"preflight\",\n  \"started_at\": \"2026-12-08T20:43:15Z\",\n  \"token\": \"9ccc5042011f4fe2ffb99af32cf3b833\",\n  \"tracking_issue\": \"\",\n  \"version\": \"2.1.116\",\n  \"worktree\": \"\"\n}",
+  "rearmed": [],
+  "reason": "Orphaned by the release run interrupted in preflight at 2026-12-08T20:43Z; no release in progress"
+}
