@@ -6301,10 +6301,12 @@ skeleton exists, first abandons the skeleton: the epic and documentation
 task are closed as not planned, the unused docs worktree removed and the
 checklist reset, so a revived item starts afresh.</p>
 <p>The plan's delivery table has a <strong>Group</strong> column for the tasks that must
-ship together, with <code>-</code> for a standalone task. The plan lists each group's
-members in build order, and the plan pushback rounds hold it to the group
-rules: a group sits wholly between deployments, has at most 20 members, and
-never leaves a design question open. <code>file-tasks</code> records each group with
+ship together, with <code>-</code> for a standalone task. A group is required for
+same-repo code tasks that must reach a release together, and a human release
+hold never stands in for one. The plan lists each group's members in build
+order, and the plan pushback rounds hold it to the group rules: a group sits
+wholly between deployments, has at most 20 members, and never leaves a design
+question open. <code>file-tasks</code> records each group with
 <code>vrg-release-group set</code> once its members are filed and their <code>Blocked-by:</code>
 refs are complete, and posts <code>Tasks filed: yes</code> only after every group is
 recorded.</p>
@@ -6313,7 +6315,10 @@ release, a human-run deployment step) where an
 <a href="#epic-implement">epic-implement</a> run is expected to reset, with the tasks
 each one follows. The plan pushback and alignment rounds check that section
 against the delivery table, and raise any planned release or human-run step
-it leaves out. A plan with no such stop says so in one line.</p>
+it leaves out. A reset point is never a hold on a repo's releases between
+that repo's own code tasks; the plan pushback and alignment rounds flag such
+a hold and require a release group instead. A plan with no such stop says so
+in one line.</p>
 <p>At step 0 it checks whether the run is a security run (the planning issue
 carries the <code>security</code> label, has a <code>Security advisory:</code> line, or is tracked
 by an advisory), stops on any disagreement between the three as a broken
