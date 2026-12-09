@@ -27,7 +27,7 @@ command="$HOOK_COMMAND"
 stripped=$(strip_quoted_segments "$command")
 
 # Match declare with -A flag in any position (e.g., -A, -Ag, -rA, -gA).
-if echo "$stripped" | grep -qE 'declare\s+-[a-zA-Z]*A'; then
+if grep -qE 'declare\s+-[a-zA-Z]*A' <<<"$stripped"; then
   jq -n '{
     hookSpecificOutput: {
       hookEventName: "PreToolUse",

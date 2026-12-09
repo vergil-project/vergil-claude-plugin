@@ -35,7 +35,7 @@ stripped=$(strip_quoted_segments "$command")
 # separator) is a bare host call. Wrapped in vrg-container-run --, the
 # tool follows "-- ", not a separator, so it does not match.
 for tool in "${CONTAINER_TOOLS[@]}"; do
-  if echo "$stripped" | grep -qE "(^|[;&|({]\s*)$tool(\s|$)"; then
+  if grep -qE "(^|[;&|({]\s*)$tool(\s|$)" <<<"$stripped"; then
     jq -n --arg tool "$tool" '{
       hookSpecificOutput: {
         hookEventName: "PreToolUse",

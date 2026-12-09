@@ -25,7 +25,7 @@ response=$(echo "$input" | jq -r '.tool_response // ""')
 
 # Only trigger after test commands
 is_test_command=false
-if echo "$stripped" | grep -qE '(^|[;&|({]\s*)(pytest|cargo\s+test|go\s+test|uv\s+run\s+pytest)(\s|$)'; then
+if grep -qE '(^|[;&|({]\s*)(pytest|cargo\s+test|go\s+test|uv\s+run\s+pytest)(\s|$)' <<<"$stripped"; then
   is_test_command=true
 fi
 
@@ -35,7 +35,7 @@ fi
 
 # Check for deprecation warning patterns in the response
 has_deprecation=false
-if echo "$response" | grep -qiE '(DeprecationWarning|PendingDeprecationWarning|FutureWarning|deprecated|DEPRECATION)'; then
+if grep -qiE '(DeprecationWarning|PendingDeprecationWarning|FutureWarning|deprecated|DEPRECATION)' <<<"$response"; then
   has_deprecation=true
 fi
 

@@ -25,7 +25,7 @@ fi
 hook_input_command
 command="$HOOK_COMMAND"
 if command_invokes "$command" vrg-submit-pr ''; then
-  if echo "$command" | grep -qiE -- "--linkage(\\s+|=)[\"']?(Fixes|Closes|Resolves)\\b"; then
+  if grep -qiE -- "--linkage(\\s+|=)[\"']?(Fixes|Closes|Resolves)\\b" <<<"$command"; then
     jq -n '{
       hookSpecificOutput: {
         hookEventName: "PreToolUse",
