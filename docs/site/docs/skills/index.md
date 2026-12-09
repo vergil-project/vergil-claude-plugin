@@ -492,6 +492,14 @@ verdict: `no effect`, `wording`, `premise` or `done elsewhere`.
   closes the rebase task. The run ends by handing the human back to
   `/vergil:epic-implement <epic-ref>`.
 
+When the rebase's draft changes the delivery table of a plan that carries the
+generated task-graph markers, the run reruns `vrg-diagram task-graph` on the
+plan before the draft commit, and again before the design approval is asked
+for, so the graph is part of what the human approves. A plan without the
+markers (written before the format, or whose graph was waived) is left alone,
+and the progress comment says it has no graph to regenerate. See the
+[visuals convention](https://vergil-project.github.io/vergil-tooling/latest/standards/visuals/#keeping-the-task-graph-current).
+
 A security finding in a rebase round stops the run for the human, and the
 run neither resumes nor submits while an advisory still tracks the rebase
 task. `merge-review` reads the rebase task's design sources from the branch

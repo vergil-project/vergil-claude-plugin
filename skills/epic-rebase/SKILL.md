@@ -282,6 +282,16 @@ On the rebase task's worktree:
   comments)` line goes in the header of the spec and of the plan, below the
   `Planning issue` line and any earlier rebase's line, and `Status` becomes
   `in design review` until the documents are closed.
+- **Regenerate the task graph.** When the draft changes the delivery table of
+  a plan that carries the graph markers, rerun
+  `vrg-container-run -- vrg-diagram task-graph <plan>` before the draft
+  commit, so the human reviews a current graph (see
+  [Keeping the task graph current](https://vergil-project.github.io/vergil-tooling/latest/standards/visuals/#keeping-the-task-graph-current)).
+  `task-graph` refuses a table that breaks the delivery-table format, naming
+  the rule and the line: fix the table and run it again, never edit the graph
+  by hand. A plan without the markers, such as one written before the format,
+  is left alone: the draft neither runs `task-graph` on it nor converts its
+  table, and the progress comment says the plan has no graph to regenerate.
 - **Draft the task changes** and post them as a progress comment on the
   rebase task, never committed, whose first line is
   `Rebase task changes: draft`. It lists each open task to rewrite (and
@@ -375,12 +385,21 @@ exact change on the epic issue. The approval is bound to the exact change, so
 it also fixes the spec and plan: **no issue is edited until it is given.**
 Once the human stops the alignment stage, in this order:
 
-1. **Close the documents.** Set `Status` back to `approved` in both, in one
+1. **Close the documents.** After the human's edits, and before this commit,
+   if the plan carries the graph markers, rerun
+   `vrg-container-run -- vrg-diagram task-graph <plan>` and include any change
+   in the commit, so the graph is part of what the human approves and no edit
+   follows the approval; a plan without the markers is left alone, as in
+   [The draft](#the-draft). Set `Status` back to `approved` in both, in one
    ordinary commit. Run `vrg-container-run -- vrg-validate` to green, then
    `merge-review` on the rebase task (`--issue '<home>#<T>'`), which may still
    fix the spec or plan. Merge review reads the branch's own spec and plan as
    the design sources (`vrg-design-sources fetch --rev HEAD`), since the
-   task's diff replaces `develop`'s.
+   task's diff replaces `develop`'s. A merge-review fix that changes the
+   delivery table of a plan carrying the markers reruns `task-graph` in the
+   fix itself, so the reviewed `HEAD` already holds the current graph and
+   nothing changes after merge review and before `vrg-design-approval` is
+   asked for in step 2.
 2. **Design approval.** In the worktree, run `vrg-git fetch origin` and
    `vrg-git rebase origin/develop`, so the approval binds the base submit will
    use. A conflict in the spec or plan, resolved, sends the run back to step 1.
