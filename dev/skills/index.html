@@ -6349,6 +6349,18 @@ it leaves out. A reset point is never a hold on a repo's releases between
 that repo's own code tasks; the plan pushback and alignment rounds flag such
 a hold and require a release group instead. A plan with no such stop says so
 in one line.</p>
+<p>By default every brainstorm draws the change's context diagram early and shows
+it in the visual companion. Every spec carries a context diagram (Mermaid or
+D2), and every plan carries the task graph that <code>vrg-diagram task-graph</code>
+generates from its delivery table, each unless the human asked to waive it; a
+waiver is a line of prose in the diagram's place. The plan pushback and
+alignment rounds check the diagrams against their documents, and rerun
+<code>task-graph</code> when a round changes the delivery table. The docs PR re-renders
+any D2 source under the epic's <code>diagrams/</code> directory and reruns <code>task-graph</code>
+before validating. <code>task-graph</code> is only ever rerun on a plan that carries the
+graph markers; a plan without them is left alone. The
+<a href="https://vergil-project.github.io/vergil-tooling/latest/standards/visuals/">visuals convention</a>
+sets out the rules.</p>
 <p>At step 0 it checks whether the run is a security run (the planning issue
 carries the <code>security</code> label, has a <code>Security advisory:</code> line, or is tracked
 by an advisory), stops on any disagreement between the three as a broken
@@ -6621,6 +6633,13 @@ verdict: <code>no effect</code>, <code>wording</code>, <code>premise</code> or <
   closes the rebase task. The run ends by handing the human back to
   <code>/vergil:epic-implement &lt;epic-ref&gt;</code>.</li>
 </ul>
+<p>When the rebase's draft changes the delivery table of a plan that carries the
+generated task-graph markers, the run reruns <code>vrg-diagram task-graph</code> on the
+plan before the draft commit, and again before the design approval is asked
+for, so the graph is part of what the human approves. A plan without the
+markers (written before the format, or whose graph was waived) is left alone,
+and the progress comment says it has no graph to regenerate. See the
+<a href="https://vergil-project.github.io/vergil-tooling/latest/standards/visuals/#keeping-the-task-graph-current">visuals convention</a>.</p>
 <p>A security finding in a rebase round stops the run for the human, and the
 run neither resumes nor submits while an advisory still tracks the rebase
 task. <code>merge-review</code> reads the rebase task's design sources from the branch
