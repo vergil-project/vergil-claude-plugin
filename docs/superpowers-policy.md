@@ -78,6 +78,14 @@ and this section does not restate them.
   `epics/<N>-<slug>/spec.md`.
 - **`writing-plans`** runs as one automated pass. The plan goes to
   `epics/<N>-<slug>/plan.md`, and epic-create sets its content rules.
+- **The visual companion's offer.** `brainstorming` offers the visual
+  companion just in time, when a question is visual. epic-create overrides
+  that offer on purpose: early in every brainstorm it draws the change's
+  context diagram and shows it in the companion without waiting for that
+  trigger, so the human can iterate on the diagram that goes into the spec.
+  The [visuals convention](https://vergil-project.github.io/vergil-tooling/latest/standards/visuals/#brainstorm-companion)
+  says how. This is the one deliberate override of the offer, recorded here
+  so a later reader does not mistake it for drift.
 
 Upstream `brainstorming` changed in 7.0.2, which reworked how it questions and
 how it ends. epic-create's step is reviewed against the upstream ending
@@ -85,8 +93,8 @@ whenever that ending changes. The overrides are recorded here and are not
 changed by this policy.
 
 **Reason.** Agents adapt to the upstream drift, so the overlap causes no
-problem today. Recording the overrides keeps a later reader from mistaking the
-epic-create flow for the upstream one.
+problem today. Recording the overrides, the visual companion's offer included,
+keeps a later reader from mistaking the epic-create flow for the upstream one.
 
 ## 4. `writing-skills` as the reference
 
