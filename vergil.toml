@@ -27,3 +27,8 @@ paths = ["skills/"]
 
 [dependencies]
 vergil = "v2.1"
+
+# Temporary: dev container images until vergil-project/.github#2098 reverts this.
+[container]
+prefix = "dev"
+env-prefixes = []
