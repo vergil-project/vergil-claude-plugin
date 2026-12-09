@@ -177,6 +177,19 @@ that repo's own code tasks; the plan pushback and alignment rounds flag such
 a hold and require a release group instead. A plan with no such stop says so
 in one line.
 
+By default every brainstorm draws the change's context diagram early and shows
+it in the visual companion. Every spec carries a context diagram (Mermaid or
+D2), and every plan carries the task graph that `vrg-diagram task-graph`
+generates from its delivery table, each unless the human asked to waive it; a
+waiver is a line of prose in the diagram's place. The plan pushback and
+alignment rounds check the diagrams against their documents, and rerun
+`task-graph` when a round changes the delivery table. The docs PR re-renders
+any D2 source under the epic's `diagrams/` directory and reruns `task-graph`
+before validating. `task-graph` is only ever rerun on a plan that carries the
+graph markers; a plan without them is left alone. The
+[visuals convention](https://vergil-project.github.io/vergil-tooling/latest/standards/visuals/)
+sets out the rules.
+
 At step 0 it checks whether the run is a security run (the planning issue
 carries the `security` label, has a `Security advisory:` line, or is tracked
 by an advisory), stops on any disagreement between the three as a broken
@@ -478,6 +491,14 @@ verdict: `no effect`, `wording`, `premise` or `done elsewhere`.
   comment. The docs PR is submitted and watched to the merge, and its merge
   closes the rebase task. The run ends by handing the human back to
   `/vergil:epic-implement <epic-ref>`.
+
+When the rebase's draft changes the delivery table of a plan that carries the
+generated task-graph markers, the run reruns `vrg-diagram task-graph` on the
+plan before the draft commit, and again before the design approval is asked
+for, so the graph is part of what the human approves. A plan without the
+markers (written before the format, or whose graph was waived) is left alone,
+and the progress comment says it has no graph to regenerate. See the
+[visuals convention](https://vergil-project.github.io/vergil-tooling/latest/standards/visuals/#keeping-the-task-graph-current).
 
 A security finding in a rebase round stops the run for the human, and the
 run neither resumes nor submits while an advisory still tracks the rebase

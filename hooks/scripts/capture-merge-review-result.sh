@@ -88,7 +88,7 @@ prompt="${prompt#"${prompt%%[![:space:]]*}"}"
 prompt="${prompt%"${prompt##*[![:space:]]}"}"
 
 request_re='^/.+/build/\.vergil-state/issue-implement/[1-9][0-9]*/merge-review/request-(review|check|check-[2-9])\.json$'
-if ! printf '%s' "$prompt" | grep -Eq "$request_re" || [ "$(printf '%s\n' "$prompt" | wc -l)" -ne 1 ]; then
+if ! grep -Eq "$request_re" <<<"$prompt" || [ "$(printf '%s\n' "$prompt" | wc -l)" -ne 1 ]; then
 	fail "the reviewer's prompt is not the absolute path of a merge-review request file"
 fi
 request="$prompt"
@@ -104,7 +104,7 @@ request_id=$(jq -r '.request_id | strings' "$request")
 issue=$(jq -r '.issue | strings' "$request")
 worktree=$(jq -r '.worktree | strings' "$request")
 [ "$req_step" = "$step" ] || fail "the request file's step does not match its name"
-printf '%s' "$request_id" | grep -Eq '^[0-9a-f]{32}$' || fail "the request file has no valid request_id"
+grep -Eq '^[0-9a-f]{32}$' <<<"$request_id" || fail "the request file has no valid request_id"
 [ -n "$issue" ] && [ -n "$worktree" ] && [ -d "$worktree" ] ||
 	fail "the request file names no issue or no existing worktree"
 
@@ -128,7 +128,7 @@ chmod 600 -- "$tmp_result" "$tmp_reply" "$tmp_capture" || fail "cannot make the 
 printf '%s' "$input" | jq -j '.last_assistant_message' >"$tmp_result" ||
 	fail "cannot write the reviewer's reply"
 digest=$(sha256_of "$tmp_result") || fail "neither sha256sum nor shasum is installed"
-printf '%s' "$digest" | grep -Eq '^[0-9a-f]{64}$' || fail "the reply's sha256 could not be computed"
+grep -Eq '^[0-9a-f]{64}$' <<<"$digest" || fail "the reply's sha256 could not be computed"
 
 # The publishable copy: the reply, unchanged, inside a fenced block
 # whose backtick fence is longer than any backtick run in the reply, so

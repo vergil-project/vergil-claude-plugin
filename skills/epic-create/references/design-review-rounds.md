@@ -108,7 +108,21 @@ round. The human decides every round. Each round has seven steps:
    interaction doctrine above says. Each ends accepted, rejected or dropped;
    security findings stay in the terminal
    ([§2.7](../../../docs/paad-review-doctrine.md#27-security-findings)).
-5. **Commit** the round's changes as one `vrg-commit --type docs --scope
+
+   The main session also checks that each diagram in the document under
+   review agrees with the document, opening any `diagrams/*.d2` source the
+   document embeds, and raises any disagreement as a finding of the round,
+   walked through like the others. The reviewer prompt is unchanged: it is
+   frozen ([section 2.3](../../../docs/paad-review-doctrine.md#23-the-reviewer-prompt)),
+   so this check is the main session's own, as with reset points.
+5. **Commit.** If the round changed the delivery table of a plan that carries
+   the graph markers (`<!-- vrg-diagram:task-graph -->` and
+   `<!-- /vrg-diagram:task-graph -->`), run
+   `vrg-container-run -- vrg-diagram task-graph <plan>` first, so the graph is
+   in the round commit. A plan without the markers is left alone: never run
+   `task-graph` on it or convert its table, and say in the round comment that
+   the plan has no graph to regenerate. Then commit the round's changes as one
+   `vrg-commit --type docs --scope
    epic-<N>` whose message names only the change
    ([§2.2](../../../docs/paad-review-doctrine.md#22-one-round), step 5). Never
    rebase the docs branch between rounds. If the round changed the spec or

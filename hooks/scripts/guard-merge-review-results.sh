@@ -52,7 +52,7 @@ esac
 protected_re='/build/\.vergil-state/issue-implement/[^/]+/merge-review/(result-[^/]*\.md|reply-[^/]*\.md|capture-[^/]*\.json)$'
 
 is_protected() {
-	printf '%s' "$1" | grep -Eq "$protected_re"
+	grep -Eq "$protected_re" <<<"$1"
 }
 
 resolved=""

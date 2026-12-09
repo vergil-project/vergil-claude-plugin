@@ -80,7 +80,7 @@ payload() {
 }
 
 reset_dir() {
-	rm -f "$DIR"/* "$DIR"/.capture-* 2>/dev/null
+	rm -f "${DIR:?}"/* "${DIR:?}"/.capture-* 2>/dev/null
 	export STUB_ENSURED="$DIR"
 	unset STUB_EXIT
 }

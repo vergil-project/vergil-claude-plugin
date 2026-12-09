@@ -1092,6 +1092,20 @@ details, step 0's public-wording rule) goes into it.
      conversation already happened. Ask only about gaps that materially change
      the outcome, or, if there are none, offer to draft the design straight
      from the documents.
+   - **Draw the context diagram early, by default.** Early in every
+     brainstorm, draw the change's context diagram: where the change sits in
+     the fleet, meaning the repos, tools and skills it touches. Show it in the
+     visual companion without waiting for the companion's own trigger, and
+     without brainstorming's just-in-time offer. This is a deliberate
+     override, recorded in the
+     [Superpowers usage policy](../../docs/superpowers-policy.md#3-epic-creates-overrides),
+     and the human iterates on the diagram there. Follow the
+     [visuals convention](https://vergil-project.github.io/vergil-tooling/latest/standards/visuals/#brainstorm-companion):
+     a Mermaid source is shown in a companion screen that loads mermaid.js
+     pinned to 11.17.2; a D2 source is rendered with
+     `vrg-container-run -- vrg-diagram render` and its SVG shown in a screen.
+     The agreed source is the one step 3 writes into the spec, so the scratch
+     screen and the committed diagram share one source.
    - **Never skip it implicitly.** "Skip the questions", "go fast" or "don't
      ask why" mean fewer questions, answered from the issue where possible —
      never no brainstorm. A design is still presented and approved before
@@ -1163,6 +1177,15 @@ details, step 0's public-wording rule) goes into it.
      round or decision produced which text, no review section. **Why:** the
      next reviewer reads the artifact, and provenance in it would bring back
      the deference to earlier rounds that fresh reviewers exist to avoid.
+   - **The context diagram.** Every spec carries a context diagram, in Mermaid
+     or D2, with the source agreed in the brainstorm. A D2 source is committed
+     beside the spec in `epics/<N>-<slug>/diagrams/`, together with its SVG
+     render, produced with `vrg-container-run -- vrg-diagram render <path>`,
+     and the spec embeds the SVG as an image. Where the human asked to waive
+     the diagram, a line of prose takes its place and records the waiver, so
+     the absence is visible. Never record a waiver the human did not ask for.
+     The [visuals convention](https://vergil-project.github.io/vergil-tooling/latest/standards/visuals/#required-visuals-and-the-waiver)
+     covers the rest.
    - **Write the epic body**, a one-time step, separate from the epic body
      sync. Read the body with `vrg-issue-read <home>#<N> --json` (its
      `issue.body`; exit 3 or 1 stops for the human, writing nothing).
@@ -1180,7 +1203,10 @@ details, step 0's public-wording rule) goes into it.
      checkpoint pause.
 4. **`spec-pushback`: Stage 1, spec pushback rounds** (see "Design review
    rounds" above), until the human stops the stage. The stop posts the
-   stage's progress comment, then ticks `spec-pushback`.
+   stage's progress comment, then ticks `spec-pushback`. Each round's
+   walk-through also checks the spec's diagrams, as step 4 of
+   [the round procedure](references/design-review-rounds.md#design-review-rounds)
+   says.
 5. **`spec-review`: human review** of the spec. Commit any edits as an
    ordinary commit, then run the epic body sync (above). Once the human says
    the review is done, post the stage's progress comment (recording that
@@ -1207,6 +1233,19 @@ details, step 0's public-wording rule) goes into it.
    Checkpoints, because `epic-create` uses that word for its own stages
    (`vrg-checkpoint` and its checkpoint pauses). Its layout and position in
    the plan are the writer's call within that.
+
+   The delivery table follows the
+   [delivery-table format](https://vergil-project.github.io/vergil-tooling/latest/standards/visuals/#delivery-table-format)
+   of the visuals convention. The plan carries the generated task graph
+   directly after the table: write the table, then run
+   `vrg-container-run -- vrg-diagram task-graph <plan>` on the plan file, and
+   it inserts the graph between the two marker lines. `task-graph` refuses a
+   table that breaks the format, naming the rule and the line: fix the table
+   and run it again, never draw the graph by hand. Where the human asked to
+   waive the graph, the plan has instead a line of prose in the graph's place,
+   with no markers (see the
+   [convention](https://vergil-project.github.io/vergil-tooling/latest/standards/visuals/#required-visuals-and-the-waiver)).
+   Never waive on your own judgment.
 
    Commit it as an ordinary commit.
 
@@ -1308,6 +1347,11 @@ details, step 0's public-wording rule) goes into it.
    ungrouped, and require a release group instead, where the group rules of
    step 6 allow one. When a pushback or alignment finding is about tasks that
    must reach a release together, the fix it proposes is a group, not a hold.
+   Every round's walk-through also checks the diagrams of the documents under
+   review, and a round that changes the delivery table of a plan carrying the
+   graph markers reruns `task-graph` before its round commit, as steps 4 and 5
+   of [the round procedure](references/design-review-rounds.md#design-review-rounds)
+   say.
 8. **`file-tasks`: file the tasks** from the plan, each in the repo where its PR
    lands and linked under the epic: born linked via `vrg-issue-create --epic
    <org>/.github#N --repo <owner>/<repo> …`, or linked after the fact with
@@ -1447,6 +1491,18 @@ details, step 0's public-wording rule) goes into it.
      planning issue, before step 9 hands it off.
 9. **Docs PR.** Run the epic body sync (above) a last time, against the spec
    and plan the PR publishes.
+   Before validating, if `epics/<N>-<slug>/diagrams/` holds any `.d2` source,
+   re-render only those, each named by its explicit path
+   (`vrg-container-run -- vrg-diagram render
+   epics/<N>-<slug>/diagrams/<name>.d2 ...`),
+   never a bare `render`, which renders every `.d2` in the repository. An
+   epic with no `.d2` source (a Mermaid-only one) skips the render. Then, if
+   the plan carries the graph markers, rerun
+   `vrg-container-run -- vrg-diagram task-graph epics/<N>-<slug>/plan.md`; a
+   plan without them is left alone, and the stage's progress comment says the
+   plan has no graph to regenerate. Commit any change the render or the rerun
+   makes (`vrg-commit --type docs --scope epic-<N>`), so the committed SVG and
+   graph match their sources.
    Validate (`vrg-container-run -- vrg-validate`) to green on the
    committed branch, then run the **`merge-review`** skill
    (`vergil:merge-review`) on the documentation task (`--issue

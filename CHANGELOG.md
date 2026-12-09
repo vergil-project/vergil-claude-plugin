@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.1.117] - 2026-12-09
+
+### Bug fixes
+
+- make the hook scripts clean under shellcheck 0.12.0 (#1766)
+
+### CI
+
+- move to the dev container images (temporary) (#1767)
+
+### Documentation
+
+- drop mypy from the standards example (#1764)
+
+### Features
+
+- produce and keep visuals by default (#1729)
+- regenerate the task graph in the draft (#1730)
+
 ## [2.1.116] - 2026-12-08
 
 ### Bug fixes

@@ -109,4 +109,4 @@ of finalize.
 
 - No primary language — this repo contains only Markdown, JSON, and shell
   scripts for Claude Code plugin configuration.
-- No language-specific CI (no ruff, mypy, pytest, etc.).
+- No language-specific CI (no ruff, ty, pytest, etc.).
