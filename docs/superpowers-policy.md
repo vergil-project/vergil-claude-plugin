@@ -44,7 +44,7 @@ today.
 
 | Skill | Status | What replaces it / how used |
 | --- | --- | --- |
-| `brainstorming` | Used | Inside epic-create's `brainstorm` stage. epic-create overrides its ending (section 3). |
+| `brainstorming` | Used | Inside epic-create's `brainstorm` stage. epic-create overrides its ending and the visual companion's offer (section 3). |
 | `writing-plans` | Used | Inside epic-create's `plan` stage. epic-create sets the plan's location and content (section 3). |
 | `systematic-debugging` | Used | Used as it ships, for finding what broke. |
 | `diagnosing-superpowers` | Not used | Available as a debugging tool for Superpowers sessions; not part of vergil's flow. |
