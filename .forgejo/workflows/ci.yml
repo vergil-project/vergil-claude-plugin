@@ -1,0 +1,9 @@
+# Placeholder required check for the Forgejo cutover (vergil-project/.github#2172).
+# Replaced by the real CI in fix-forward; GitHub ignores this directory.
+name: ci
+on: pull_request
+jobs:
+  validate:
+    runs-on: debian
+    steps:
+      - run: "true"
